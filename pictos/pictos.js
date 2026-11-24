@@ -1,0 +1,334 @@
+// CLYAR - ventana de pictogramas ARASAAC.
+// Los pictogramas ya no se meten en el texto de la página: se consultan aquí, aparte.
+// La ventana sigue a la pestaña que el usuario está leyendo.
+(async () => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const TAMANOS = { pequeno: 64, mediano: 96, grande: 140 };
+  const NO_APTA = 'Esta página no es apta (páginas internas de Chrome, PDF o pestañas vacías). Abre una noticia o un artículo.';
+
+  let ajustes = await ClyarStorage.leerAjustes();
+  let pestanaActual = null;
+  let pidiendo = 0; // para descartar respuestas de cargas anteriores
+
+  // ------------------------------------------------------------ utilidades
+  function toast(texto) {
+    const t = $('toast');
+    t.textContent = texto;
+    t.hidden = false;
+    clearTimeout(toast.temporizador);
+    toast.temporizador = setTimeout(() => (t.hidden = true), 3000);
+  }
+
+  function luminancia(hex) {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+
+  // Mismos colores y letra que el usuario eligió en Alto Contraste
+  function aplicarTema() {
+    const r = document.documentElement.style;
+    const c = ajustes.contrast;
+    if (c.enabled) {
+      r.setProperty('--fondo', c.bg);
+      r.setProperty('--tarjeta', `color-mix(in srgb, ${c.fg} 6%, ${c.bg})`);
+      r.setProperty('--texto', c.fg);
+      r.setProperty('--texto-2', `color-mix(in srgb, ${c.fg} 80%, ${c.bg})`);
+      r.setProperty('--borde', `color-mix(in srgb, ${c.fg} 38%, ${c.bg})`);
+      r.setProperty('--acento', c.link);
+      r.setProperty('--acento-claro', `color-mix(in srgb, ${c.link} 16%, ${c.bg})`);
+      r.setProperty('--sobre-acento', luminancia(c.link) > 0.35 ? '#000000' : '#ffffff');
+      $('logo').src = luminancia(c.bg) < 0.35 ? '../img/logo-oscuro.png' : '../img/logo-claro.png';
+    } else {
+      ['--fondo', '--tarjeta', '--texto', '--texto-2', '--borde', '--acento', '--acento-claro', '--sobre-acento'].forEach((v) => r.removeProperty(v));
+      $('logo').src = '../img/logo-claro.png';
+    }
+    const fuentes = { atkinson: "'Clyar Atkinson', Verdana, sans-serif", opendyslexic: "'Clyar OpenDyslexic', sans-serif", verdana: 'Verdana, sans-serif', arial: 'Arial, sans-serif' };
+    if (ajustes.typo.enabled && fuentes[ajustes.typo.font]) r.setProperty('--fuente', fuentes[ajustes.typo.font]);
+    else r.removeProperty('--fuente');
+    r.setProperty('--img', `${TAMANOS[ajustes.pictos.size] || 96}px`);
+    document.querySelectorAll('.seg[data-ajuste]').forEach((s) => {
+      s.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === ajustes.pictos[s.dataset.ajuste])));
+    });
+  }
+
+  // ---------------------------------------- la pestaña que se está leyendo
+  async function pestanaLectura() {
+    try {
+      const win = await chrome.windows.getLastFocused({ windowTypes: ['normal'] });
+      const [t] = await chrome.tabs.query({ active: true, windowId: win.id });
+      return t || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function enviar(msg) {
+    const t = pestanaActual;
+    if (!t || !t.url || !/^(https?|file):/.test(t.url)) throw new Error(NO_APTA);
+    try {
+      return await chrome.tabs.sendMessage(t.id, msg);
+    } catch (e) {
+      try {
+        await chrome.scripting.insertCSS({ target: { tabId: t.id }, files: ['content/content.css'] });
+        await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['lib/mock.js', 'lib/profiles.js', 'reglas/cosmeticos.js', 'content/content.js'] });
+        return await chrome.tabs.sendMessage(t.id, msg);
+      } catch (e2) {
+        throw new Error(NO_APTA);
+      }
+    }
+  }
+
+  // ------------------------------------------------------------- tarjetas
+  function crearTarjeta(palabra, explicacion) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'picto';
+    b.dataset.palabra = palabra;
+    b.setAttribute('aria-label', `${palabra}${explicacion ? `: ${explicacion}` : ''}. Pulsa para verla en la página`);
+    const caja = document.createElement('span');
+    caja.className = 'picto-img cargando';
+    caja.setAttribute('aria-hidden', 'true');
+    const nombre = document.createElement('span');
+    nombre.className = 'picto-palabra';
+    nombre.textContent = palabra;
+    b.append(caja, nombre);
+    if (explicacion) {
+      const exp = document.createElement('span');
+      exp.className = 'picto-exp';
+      exp.textContent = explicacion;
+      b.append(exp);
+    }
+    return { boton: b, caja };
+  }
+
+  // Rellena la imagen: ARASAAC (vía background, con caché) o icono estándar
+  async function ponerImagen(palabra, caja) {
+    caja.classList.remove('cargando');
+    if (ajustes.pictos.type === 'estandar') {
+      const emoji = ClyarMock.EMOJI[palabra.toLowerCase()];
+      if (emoji) caja.innerHTML = `<span class="emoji">${emoji}</span>`;
+      else {
+        caja.classList.add('vacio');
+        caja.textContent = 'Sin icono';
+      }
+      return !!emoji;
+    }
+    caja.classList.add('cargando');
+    let r = null;
+    try {
+      r = await chrome.runtime.sendMessage({ type: 'arasaac', word: palabra });
+    } catch (e) {
+      r = null;
+    }
+    caja.classList.remove('cargando');
+    if (r && r.url) {
+      const img = document.createElement('img');
+      img.src = r.url;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.onerror = () => {
+        caja.classList.add('vacio');
+        caja.textContent = 'Sin conexión';
+      };
+      caja.append(img);
+      return true;
+    }
+    caja.classList.add('vacio');
+    caja.textContent = 'Sin pictograma';
+    return false;
+  }
+
+  // Carga las imágenes de 4 en 4 para no saturar ARASAAC
+  async function cargarImagenes(lista) {
+    let encontradas = 0;
+    for (let i = 0; i < lista.length; i += 4) {
+      const res = await Promise.all(lista.slice(i, i + 4).map(([p, caja]) => ponerImagen(p, caja)));
+      encontradas += res.filter(Boolean).length;
+    }
+    return encontradas;
+  }
+
+  // ------------------------------------------------------- palabras de la página
+  async function cargar() {
+    const id = ++pidiendo;
+    const estado = $('estado');
+    const rejilla = $('rejilla');
+    estado.className = 'estado';
+    estado.textContent = 'Cargando los pictogramas de la página…';
+    rejilla.innerHTML = '';
+    $('rejilla-iconos').innerHTML = '';
+    $('rejilla-lugares').innerHTML = '';
+    $('sec-iconos').hidden = true;
+    $('sec-lugares').hidden = true;
+    pestanaActual = await pestanaLectura();
+    $('pagina').textContent = pestanaActual ? `Página: ${pestanaActual.title || pestanaActual.url}` : 'No hay ninguna página abierta';
+    let r;
+    try {
+      r = await enviar({ type: 'pictoPalabras', density: ajustes.pictos.density });
+    } catch (e) {
+      if (id !== pidiendo) return;
+      estado.className = 'estado error';
+      estado.textContent = e.message;
+      return;
+    }
+    if (id !== pidiendo) return; // ya se pidió otra página
+    if (!r || !r.ok) {
+      estado.className = 'estado error';
+      estado.textContent = (r && r.error) || NO_APTA;
+      return;
+    }
+    pintarIconos(r.iconos || []);
+    if (!r.palabras.length) {
+      estado.textContent = 'No se han encontrado palabras clave en esta página.';
+      return;
+    }
+    const explicaciones = new Map((r.vocab || []).map((v) => [String(v.palabra).toLowerCase(), v.explicacion]));
+    const pendientes = r.palabras.map((p) => {
+      const { boton, caja } = crearTarjeta(p, explicaciones.get(p.toLowerCase()));
+      rejilla.append(boton);
+      return [p, caja];
+    });
+    // Lugares y nombres propios (p. ej. «España» → bandera de ARASAAC)
+    const lugares = r.lugares || [];
+    $('sec-lugares').hidden = !lugares.length;
+    lugares.forEach((p) => {
+      const { boton, caja } = crearTarjeta(p);
+      $('rejilla-lugares').append(boton);
+      pendientes.push([p, caja]);
+    });
+    estado.textContent = '';
+    const encontradas = await cargarImagenes(pendientes);
+    if (id !== pidiendo) return;
+    if (!encontradas && ajustes.pictos.type === 'arasaac') {
+      estado.className = 'estado error';
+      estado.textContent = navigator.onLine ? 'ARASAAC no ha devuelto pictogramas para estas palabras.' : 'Sin conexión con ARASAAC: comprueba tu conexión a internet.';
+    }
+  }
+
+  // Emojis e iconos que la web tenía dentro del texto (ya no se ven allí)
+  function pintarIconos(lista) {
+    const rej = $('rejilla-iconos');
+    const vistos = new Set();
+    lista.forEach((ic, i) => {
+      const clave = `${ic.tipo}|${ic.valor}`;
+      if (vistos.has(clave)) return; // cada icono una sola vez
+      vistos.add(clave);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'picto picto-icono';
+      b.dataset.icono = i;
+      b.setAttribute('aria-label', `${ic.alt || ic.valor}. Pulsa para ver dónde estaba en el texto`);
+      const caja = document.createElement('span');
+      caja.className = 'picto-img';
+      caja.setAttribute('aria-hidden', 'true');
+      if (ic.tipo === 'emoji') {
+        const e = document.createElement('span');
+        e.className = 'emoji';
+        e.textContent = ic.valor;
+        caja.append(e);
+      } else {
+        const img = document.createElement('img');
+        img.src = ic.valor;
+        img.alt = '';
+        caja.append(img);
+      }
+      const nombre = document.createElement('span');
+      nombre.className = 'picto-palabra';
+      nombre.textContent = ic.alt || 'Icono del texto';
+      b.append(caja, nombre);
+      rej.append(b);
+    });
+    $('sec-iconos').hidden = !vistos.size;
+  }
+
+  // ---------------------------------------------------------------- búsqueda
+  async function buscar(q) {
+    q = String(q || '').trim();
+    if (!q) return;
+    $('q').value = q;
+    const sec = $('busqueda');
+    const rejilla = $('rejilla-busqueda');
+    sec.hidden = false;
+    rejilla.innerHTML = '';
+    const { boton, caja } = crearTarjeta(q);
+    rejilla.append(boton);
+    const ok = await ponerImagen(q, caja);
+    if (!ok) toast(`No hay pictograma para «${q}». Prueba con otra palabra.`);
+  }
+
+  // ---------------------------------------------------------------- eventos
+  // Pulsar un pictograma: la página baja hasta esa palabra y la ilumina
+  document.addEventListener('click', async (e) => {
+    const icono = e.target.closest('.picto-icono');
+    if (icono) {
+      try {
+        await enviar({ type: 'resaltarIcono', i: Number(icono.dataset.icono) });
+      } catch (err) {
+        toast(err.message);
+      }
+      return;
+    }
+    const tarjeta = e.target.closest('.picto');
+    if (tarjeta) {
+      try {
+        const r = await enviar({ type: 'resaltarPalabra', palabra: tarjeta.dataset.palabra });
+        if (!r || !r.ok) toast(`«${tarjeta.dataset.palabra}» no aparece en esta página.`);
+      } catch (err) {
+        toast(err.message);
+      }
+      return;
+    }
+    const b = e.target.closest('.seg[data-ajuste] button');
+    if (b) {
+      const clave = b.closest('.seg').dataset.ajuste;
+      ajustes = await ClyarStorage.leerAjustes();
+      ajustes.pictos[clave] = b.dataset.v;
+      await ClyarStorage.guardarAjustes(ajustes);
+      aplicarTema();
+      if (clave !== 'size') {
+        cargar();
+        if ($('q').value) buscar($('q').value);
+      }
+    }
+  });
+
+  $('buscador').addEventListener('submit', (e) => {
+    e.preventDefault();
+    buscar($('q').value);
+  });
+  $('recargar').addEventListener('click', cargar);
+
+  // Sigue a la pestaña que se está leyendo
+  let temporizador = null;
+  const cargarLuego = () => {
+    clearTimeout(temporizador);
+    temporizador = setTimeout(cargar, 300);
+  };
+  const miVentana = await chrome.windows.getCurrent();
+  chrome.tabs.onActivated.addListener((info) => {
+    if (info.windowId !== miVentana.id) cargarLuego();
+  });
+  chrome.tabs.onUpdated.addListener((id, info, tab) => {
+    if (info.status === 'complete' && tab.active && tab.windowId !== miVentana.id) cargarLuego();
+  });
+  chrome.windows.onFocusChanged.addListener((winId) => {
+    if (winId !== chrome.windows.WINDOW_ID_NONE && winId !== miVentana.id) cargarLuego();
+  });
+  // Colores o letra cambiados desde el panel
+  chrome.storage.onChanged.addListener(async (c, zona) => {
+    if (zona === 'local' && c.settings) {
+      ajustes = await ClyarStorage.leerAjustes();
+      aplicarTema();
+    }
+  });
+  // "Ver pictograma de…" desde el menú del botón derecho con la ventana ya abierta
+  chrome.runtime.onMessage.addListener((msg) => {
+    if (msg && msg.type === 'pictos-buscar') buscar(msg.q);
+  });
+
+  aplicarTema();
+  cargar();
+  const q = new URLSearchParams(location.search).get('q');
+  if (q) buscar(q);
+})();

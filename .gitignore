@@ -1,0 +1,9 @@
+# Generado por Chrome al cargar la extensión (índices de reglas)
+_metadata/
+# Archivos del sistema y de editores
+Thumbs.db
+desktop.ini
+.DS_Store
+*.tmp
+# Salidas temporales de las pruebas
+tests/salida/

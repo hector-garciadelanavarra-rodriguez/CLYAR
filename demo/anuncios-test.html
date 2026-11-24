@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prueba de «Sin anuncios» · CLYAR</title>
+  <style>
+    body { margin: 0; font: 17px/1.6 Georgia, serif; color: #222; background: #fff; }
+    .pagina { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 24px; max-width: 1300px; margin: 20px auto; padding: 0 16px; }
+    .caja { border: 1px dashed #999; padding: 6px; margin: 12px 0; }
+    /* Etiqueta pintada con CSS, como hace Marca (no es texto del DOM) */
+    .zona-publi::before { content: "PUBLICIDAD"; display: block; font: 700 11px Arial, sans-serif; color: #666; text-align: center; }
+    .video-player { position: relative; width: 640px; height: 360px; background: #000; }
+    .video-player video { width: 100%; height: 100%; display: block; }
+    .ima-ad-container { position: absolute; left: 80px; right: 80px; bottom: 50px; height: 90px; background: #1b7f2c; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; }
+    .controles { position: absolute; left: 0; right: 0; bottom: 0; height: 36px; background: rgba(0, 0, 0, .5); color: #fff; font: 13px Arial; padding: 8px; }
+  </style>
+</head>
+<body>
+  <!-- NO OCULTAR: enlace «Publicidad» del menú (es «Anúnciate con nosotros», no un anuncio) -->
+  <nav id="menu"><ul><li id="menu-publicidad"><a href="#">Publicidad</a></li><li><a href="#">Contacto</a></li></ul></nav>
+  <div class="pagina">
+    <main>
+      <article id="articulo">
+        <h1>Luis de la Fuente recibe el MARCA Leyenda</h1>
+
+        <!-- NO OCULTAR: foto editorial con carga diferida dentro de figure -->
+        <figure id="foto-editorial">
+          <img loading="lazy" data-src="../img/emblema-claro.png" width="800" height="450" alt="Foto del seleccionador"
+               src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==">
+          <figcaption>Luis de la Fuente, con el MARCA Leyenda.</figcaption>
+        </figure>
+
+        <p id="texto-1">El seleccionador nacional recibió anoche el premio MARCA Leyenda en una gala celebrada en Madrid ante cientos de invitados, donde repasó su trayectoria y agradeció el apoyo de su familia y de sus jugadores durante todo el camino.</p>
+
+        <!-- OCULTAR: reproductor con un anuncio superpuesto (IMA / AdChoices). El vídeo debe seguir reproduciéndose -->
+        <div class="video-player" id="reproductor">
+          <video id="video" muted playsinline></video>
+          <div class="ima-ad-container" id="ad-en-video">
+            <span>¡Ponle luz al Black Friday! 125 €</span>
+            <button type="button" aria-label="AdChoices">i</button>
+          </div>
+          <div class="controles" id="controles">▶ 0:12 / 5:29</div>
+        </div>
+
+        <!-- NO TOCAR: párrafo con un contenido incrustado (tuit, vídeo…) en un iframe con sandbox.
+             Si CLYAR lo reescribiera con innerHTML, Chrome avisaría y el contenido se recargaría. -->
+        <p id="texto-embed">El seleccionador compartió un mensaje en sus redes sociales tras la gala, agradeciendo a todos los aficionados su apoyo durante este año.
+          <iframe id="embed" sandbox="allow-scripts allow-same-origin" width="400" height="120" srcdoc="<body style='margin:0;font:14px Arial;background:#eef'>Publicación incrustada</body>"></iframe></p>
+
+        <!-- NO OCULTAR: foto con clase «banner» (es la portada del artículo, no un anuncio) -->
+        <div class="banner" id="foto-banner"><img src="../img/logo-claro.png" width="640" height="180" alt="Cabecera del especial"></div>
+
+        <p id="texto-2">Durante su discurso, De la Fuente recordó a su familia y a sus amigos y aseguró que el equipo peleará por el Mundial, aunque el objetivo inmediato es conquistar la Nations League el próximo verano.</p>
+
+        <!-- OCULTAR: banner con etiqueta de texto -->
+        <div class="caja" id="ad-texto"><span>Publicidad</span><iframe width="728" height="90" srcdoc="<body style='margin:0;background:#fde68a'>Anuncio 728x90</body>"></iframe></div>
+
+        <!-- OCULTAR: hueco con atributos data-ad* -->
+        <div class="slot-ad caja" id="ad-data" data-ad-unit="articulo-medio" style="height:90px;background:#e0f2fe">Hueco data-ad</div>
+
+        <!-- NO OCULTAR: noticias relacionadas con foto (clase «related») -->
+        <section class="related" id="relacionadas"><h2>Te puede interesar</h2><a href="#"><img src="../img/emblema-claro.png" width="300" height="200" alt="Noticia relacionada"></a></section>
+      </article>
+    </main>
+
+    <aside id="columna">
+      <!-- OCULTAR: etiqueta pintada con ::before (como Marca) -->
+      <div class="zona-publi caja" id="ad-before"><div style="width:450px;height:75px;background:#fecaca">Banner 450x75</div></div>
+
+      <!-- OCULTAR: creatividad grande con etiqueta (la etiqueta gana a la imagen grande) -->
+      <div class="caja" id="ad-grande"><span>PUBLICIDAD</span><img src="../img/logo-oscuro.png" width="450" height="600" alt=""></div>
+
+      <!-- NO OCULTAR: bloque editorial con foto que comparte un nombre de clase con los anuncios (caso real de Marca) -->
+      <aside class="ue-c-cover-content ue-c-ad--sticky" id="editorial-sticky"><img src="../img/emblema-claro.png" width="300" height="200" alt="Noticia destacada"><h3>María Pombo y Laura Matamoros, en la gala</h3></aside>
+    </aside>
+  </div>
+
+  <script>
+    // Vídeo de prueba generado con un canvas (sin archivos externos)
+    const c = document.createElement('canvas');
+    c.width = 320; c.height = 180;
+    const x = c.getContext('2d');
+    let f = 0;
+    setInterval(() => { x.fillStyle = `hsl(${f++ % 360},70%,50%)`; x.fillRect(0, 0, 320, 180); }, 40);
+    const v = document.getElementById('video');
+    v.srcObject = c.captureStream(25);
+    v.play().catch(() => {});
+    // Simula la carga diferida de la foto editorial al cabo de 1,5 s
+    setTimeout(() => { const i = document.querySelector('#foto-editorial img'); i.src = i.dataset.src; }, 1500);
+  </script>
+</body>
+</html>

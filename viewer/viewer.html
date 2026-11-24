@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resumen · CLYAR</title>
+  <style>
+    @font-face { font-family: 'Clyar Atkinson'; src: url('../fonts/AtkinsonHyperlegible-Regular.ttf'); }
+    @font-face { font-family: 'Clyar OpenDyslexic'; src: url('../fonts/OpenDyslexic-Regular.otf'); }
+    :root {
+      --bg: #f8fafc; --papel: #ffffff; --fg: #0f172a; --fg2: #475569; --link: #1d4ed8; --borde: #e2e8f0;
+      --azul: #1e3a8a; --fuente: Verdana, Arial, sans-serif; --tam: 18px; --lh: 1.7; --ls: normal;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: var(--tam)/var(--lh) var(--fuente); letter-spacing: var(--ls); }
+    a { color: var(--link); }
+    :focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+    .barra {
+      position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between;
+      padding: 10px 20px; background: var(--papel); border-bottom: 1px solid var(--borde); font: 14px/1.4 'Segoe UI', system-ui, sans-serif; letter-spacing: normal;
+    }
+    .marca-img { height: 38px; width: auto; display: block; }
+    .datos { display: flex; flex-wrap: wrap; gap: 6px; }
+    .datos span { padding: 2px 10px; border-radius: 999px; background: #eef2ff; color: #1e3a8a; font: 600 14px 'Segoe UI', sans-serif; border: 1px solid #c7d2fe; }
+    .acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+    .acciones button { padding: 7px 12px; border-radius: 8px; border: 1px solid #93c5fd; background: #eff6ff; color: var(--azul); font: 600 14px 'Segoe UI', sans-serif; cursor: pointer; }
+    .acciones button[aria-pressed="true"] { background: var(--azul); color: #fff; border-color: var(--azul); }
+    main { max-width: 820px; margin: 24px auto; padding: 0 16px; }
+    main.ancho { max-width: 1200px; }
+    .papel { background: var(--papel); border: 1px solid var(--borde); border-radius: 14px; padding: 28px; }
+    h1 { font-size: 1.5em; line-height: 1.3; margin: 0 0 6px; }
+    .meta { color: var(--fg2); font-size: 14px; margin: 0 0 16px; }
+    .etiqueta { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #ede9fe; color: #5b21b6; font-size: 12px; font-weight: 700; }
+    .idea { display: flex; gap: 12px; padding: 14px 18px; margin: 16px 0; border-radius: 12px; background: #eef2ff; border: 1px solid #c7d2fe; color: #1e1b4b; }
+    .idea b { display: block; color: var(--azul); font-size: 14px; }
+    h2 { font-size: 1.05em; color: var(--azul); margin: 26px 0 8px; }
+    .comparar { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; }
+    .comparar .cab { padding: 10px 16px; font: 700 14px 'Segoe UI', sans-serif; letter-spacing: normal; }
+    .comparar .cab.o { background: #f1f5f9; color: #334155; }
+    .comparar .cab.a { background: var(--azul); color: #fff; }
+    .comparar .celda { padding: 12px 16px; border-top: 1px solid var(--borde); }
+    .comparar .celda.o { color: var(--fg2); background: var(--papel); }
+    .comparar .celda.a { background: var(--papel); border-left: 4px solid #2563eb; }
+    .sin { font-style: italic; color: var(--fg2); }
+    .error { padding: 24px; border-radius: 12px; background: #fee2e2; color: #b91c1c; font-weight: 700; }
+    @media (max-width: 700px) {
+      .comparar { grid-template-columns: 1fr; }
+      .comparar .cab.a { display: none; }
+      .comparar .celda.o::before { content: 'Original: '; font-weight: 700; }
+      .comparar .celda.a::before { content: 'Adaptado: '; font-weight: 700; color: var(--azul); }
+    }
+    @media print { .barra { display: none; } .papel { border: 0; } }
+  </style>
+</head>
+<body>
+  <div class="barra">
+    <img class="marca-img" id="marca" src="../img/logo-claro.png" alt="CLYAR · Accesibilidad y lectura fácil">
+    <div class="acciones">
+      <button type="button" id="ver-resumen">Resumen</button>
+      <button type="button" id="ver-comparar">Comparar con el original</button>
+      <button type="button" id="escuchar">🔊 Escuchar</button>
+      <button type="button" id="descargar">💾 Descargar</button>
+      <button type="button" id="imprimir">🖨️ Imprimir</button>
+    </div>
+  </div>
+  <main id="main"></main>
+  <script src="../lib/mock.js"></script>
+  <script src="../lib/profiles.js"></script>
+  <script src="../lib/storage.js"></script>
+  <script src="../lib/export.js"></script>
+  <script src="viewer.js"></script>
+</body>
+</html>

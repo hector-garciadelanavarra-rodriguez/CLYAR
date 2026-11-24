@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pictogramas ARASAAC · CLYAR</title>
+  <link rel="stylesheet" href="pictos.css">
+</head>
+<body>
+  <header class="cab">
+    <img id="logo" src="../img/logo-claro.png" alt="CLYAR · Accesibilidad y lectura fácil" class="logo">
+    <div>
+      <h1>🧩 Pictogramas ARASAAC</h1>
+      <p class="pagina" id="pagina" aria-live="polite">Buscando la página que estás leyendo…</p>
+    </div>
+  </header>
+
+  <main>
+    <form class="buscador" id="buscador" role="search">
+      <label for="q" class="sr">Buscar un pictograma</label>
+      <input type="search" id="q" placeholder="Buscar un pictograma (p. ej. «trofeo»)" autocomplete="off">
+      <button type="submit" class="btn">Buscar</button>
+    </form>
+    <section id="busqueda" class="bloque" hidden aria-live="polite">
+      <h2>Resultado de la búsqueda</h2>
+      <div class="rejilla" id="rejilla-busqueda"></div>
+    </section>
+
+    <details class="opciones">
+      <summary>⚙️ Opciones de los pictogramas</summary>
+      <div class="opcion">
+        <span>Tamaño</span>
+        <div class="seg" data-ajuste="size" role="group" aria-label="Tamaño">
+          <button type="button" data-v="pequeno">Pequeño</button><button type="button" data-v="mediano">Mediano</button><button type="button" data-v="grande">Grande</button>
+        </div>
+      </div>
+      <div class="opcion">
+        <span>Cantidad</span>
+        <div class="seg" data-ajuste="density" role="group" aria-label="Cantidad">
+          <button type="button" data-v="clave">Palabras clave</button><button type="button" data-v="todas">Más conceptos</button>
+        </div>
+      </div>
+      <div class="opcion">
+        <span>Tipo de icono</span>
+        <div class="seg" data-ajuste="type" role="group" aria-label="Tipo de icono">
+          <button type="button" data-v="arasaac">ARASAAC</button><button type="button" data-v="estandar">Estándar</button>
+        </div>
+      </div>
+    </details>
+
+    <section class="bloque" id="sec-iconos" hidden>
+      <h2>Iconos del texto</h2>
+      <p class="ayuda">Los emojis e iconos que tenía el texto. Se han quitado del texto para que se lea mejor.</p>
+      <div class="rejilla" id="rejilla-iconos"></div>
+    </section>
+
+    <section class="bloque">
+      <div class="bloque-cab">
+        <h2>Palabras de esta página</h2>
+        <button type="button" class="btn-link" id="recargar">↻ Actualizar</button>
+      </div>
+      <p class="ayuda">Pulsa un pictograma para ver dónde aparece esa palabra en la página.</p>
+      <div id="estado" class="estado" role="status" aria-live="polite">Cargando…</div>
+      <div class="rejilla" id="rejilla"></div>
+    </section>
+
+    <section class="bloque" id="sec-lugares" hidden>
+      <h2>Lugares y nombres</h2>
+      <p class="ayuda">Países, ciudades, personas y equipos que aparecen en la página.</p>
+      <div class="rejilla" id="rejilla-lugares"></div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    Pictogramas de <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a> (Sergio Palao, Gobierno de Aragón), licencia CC BY-NC-SA.
+  </footer>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="../lib/mock.js"></script>
+  <script src="../lib/profiles.js"></script>
+  <script src="../lib/storage.js"></script>
+  <script src="pictos.js"></script>
+</body>
+</html>

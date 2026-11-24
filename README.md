@@ -1,0 +1,124 @@
+# CLYAR · Lectura Clara (prototipo)
+
+Extensión de Chrome de la práctica de IPO (equipo C-02). Ayuda a leer textos densos: resume, simplifica a Lectura Fácil, añade pictogramas ARASAAC, adapta la tipografía y el contraste, y todo se puede deshacer con un botón.
+
+> **Estado del proyecto y traspaso entre sesiones:** ver [`CLAUDE.md`](CLAUDE.md) (versión actual, decisiones, pendientes y cómo probar). Se actualiza con cada cambio.
+
+## Instalar (2 minutos)
+1. Abre `chrome://extensions`.
+2. Activa **Modo de desarrollador** (arriba a la derecha).
+3. Pulsa **Cargar descomprimida** y elige esta carpeta (`proyecto_1`).
+4. Fija el icono de CLYAR con la chincheta 📌 y púlsalo: se abre el panel lateral con los 4 perfiles.
+5. Pulsa un perfil para ver sus opciones; púlsalo otra vez para cerrarlo. Cada perfil tiene una guía corta con *Saltar tutorial*.
+
+Para probar con el artículo de ejemplo (`demo/articulo.html`) abriéndolo como archivo, activa en la tarjeta de la extensión **"Permitir el acceso a URLs de archivo"**. También funciona en cualquier noticia real.
+
+Después de cambiar código: botón ↻ de la extensión en `chrome://extensions` y recarga la página que estés probando.
+
+## Motor de texto: IA de Chrome o modo demo
+- Si el Chrome del ordenador tiene la **IA integrada** (Gemini Nano, Chrome 138+ con requisitos de hardware), el panel muestra **✦ IA local**. Si sale el aviso *"Activar IA"*, púlsalo una vez para descargar el modelo. Estado del modelo: `chrome://on-device-internals`.
+- Si no la tiene, el panel muestra **Modo demo**: se simplifica con reglas (diccionario de palabras difíciles, frases cortas, palabras clave por frecuencia). La demo funciona siempre.
+
+## Qué hace cada parte
+| Archivo | Qué hace |
+|---|---|
+| `manifest.json` | Configuración de la extensión (Manifest V3) |
+| `background.js` | Abre el panel y la ventana de pictogramas, menú del botón derecho, busca pictogramas en ARASAAC |
+| `reglas/` | Lista propia de bloqueo de anuncios (97 dominios de 66 redes publicitarias) para el bloqueo de red de Chrome (`declarativeNetRequest`). Ver `reglas/LEEME.md` |
+| `lib/ventanas.js` | Abre la ventana de pictogramas (una sola) desde el panel o el menú del botón derecho |
+| `pictos/` | Ventana aparte con los pictogramas ARASAAC de la página que se está leyendo (no se insertan en el texto) |
+| `sidepanel/vistas.js` | Plantillas del panel: una vista distinta por perfil (inicio, Lectura Fácil, Dislexia, TDAH, Alto Contraste) |
+| `sidepanel/sidepanel.js` | Lógica común del panel: ajustes, acciones, resúmenes, archivos, historial |
+| `sidepanel/sidepanel.css` | Estilos, con un tema por perfil |
+| `img/` | Logos de CLYAR (versión clara y oscura, fondo transparente) |
+| `docs/analisis.md` | Análisis de algoritmos de resumen y de las necesidades de cada perfil |
+| `content/` | Lo que se hace sobre la página: botón *Simplificar* al seleccionar, párrafos adaptados, resaltado, modo foco, regla, voz, *Restablecer* |
+| `lib/ai.js` | Capa de IA: IA de Chrome → si no hay, `lib/mock.js` |
+| `lib/mock.js` | Motor del modo demo |
+| `lib/profiles.js` | Ajustes de los 4 perfiles (Lectura Fácil, Dislexia, Foco TDAH, Alto Contraste) |
+| `lib/storage.js` | Ajustes e historial en `chrome.storage.local` |
+| `viewer/` | Pestaña con el resumen de un archivo/página y la vista **Comparar** original vs. adaptado |
+| `fonts/` | Atkinson Hyperlegible y OpenDyslexic (licencia OFL) |
+| `lib/pdf.min.js` | pdf.js 3.11 para leer PDF |
+
+## Cómo probar las 9 tareas críticas
+| # | Tarea | Cómo probarla | Caso de error |
+|---|---|---|---|
+| 1 | Resumir texto | Selecciona un párrafo → botón flotante **✨ Simplificar / 📝 Resumir**. También en el panel y con el botón derecho | Selecciona 2-3 palabras → aviso "muy corto" |
+| 2 | Leer archivos | Panel → *Leer y resumir documentos* → arrastra un PDF o TXT | Sube un `.docx` o `.exe` → aviso con formatos válidos |
+| 3 | Simplificar web | Panel → *Simplificar página web completa* (se adapta al bajar) | Ábrelo en `chrome://settings` → "página no apta" |
+| 4 | Guardar resumen | Panel → *Guardar resumen de esta página* (historial + descarga .html) | Almacenamiento lleno → aviso |
+| 5 | Personalizar configuración | Panel → *Personalizar texto y tipografía* / *Color y contraste* | El contraste insuficiente se marca en rojo |
+| 6 | Personalizar fuente actual | Cambia tamaño o fuente: se aplica al momento en la página y en el visor | — |
+| 7 | Perfil inicial | Pulsa uno de los 4 perfiles del panel; pulsarlo otra vez lo cierra | Sin perfil elegido → la página no cambia |
+| 8 | Comparar | Panel → *Comparar con el texto original* | — |
+| 9 | Resaltar palabras | Panel → interruptor *Subrayar ideas principales* y *Volver a analizar* | — |
+
+Siempre: **↺ Restablecer vista** deja la página exactamente como estaba, y cada párrafo adaptado tiene su botón **Ver original**.
+
+## Rendimiento (para no romperlo al cambiar código)
+- **Ajustes en la página** (`content.js`):
+  - Cada parte (tipografía, contraste, puntero…) solo se recalcula si su ajuste ha cambiado.
+  - Los cambios seguidos se agrupan en un solo fotograma (`requestAnimationFrame`).
+  - Las pestañas que no se ven esperan a que el usuario vuelva a ellas.
+- **Tamaño de letra**: primero se leen todos los tamaños y luego se escriben. Mezclar lecturas y escrituras de estilos bloquea la página.
+- **IA**:
+  - Como mucho 2 peticiones a la vez desde la página.
+  - La IA de Chrome atiende las peticiones en cola, de una en una.
+  - Los resultados se guardan en caché: el mismo texto no se procesa dos veces.
+- **Modo demo**:
+  - Las expresiones regulares del diccionario se compilan una sola vez.
+  - En textos largos, TextRank se calcula por bloques de 150 frases.
+- **Simplificar la página con la IA**:
+  - Un párrafo solo se envía a la IA si se queda en pantalla un momento. Si el usuario pasa de largo haciendo scroll, se descarta su turno y se adaptará cuando vuelva a él.
+  - En pestañas ocultas no se gasta IA.
+- **Relevo de versiones** (`window.__clyar`): al recargar la extensión, el script antiguo que sigue en las pestañas abiertas se retira y limpia lo que había insertado. Antes bloqueaba al nuevo.
+- **Panel**: el lector de PDF solo se carga cuando se abre un PDF.
+- **Pictogramas**: caché en memoria y guardado agrupado cada 2 s.
+
+## Sin anuncios
+- Interruptor **«🚫 Sin anuncios»** en los 4 perfiles, activado al elegir cualquiera.
+- **Dos capas**:
+  1. Chrome bloquea las peticiones a las redes de publicidad de `reglas/anuncios.json`. El anuncio no llega a descargarse y la página va más rápida.
+  2. `content.js` oculta los huecos que quedan con unos 40 selectores y dos heurísticas: etiquetas «Publicidad» o «Patrocinado» y marcos con tamaño estándar de anuncio. En páginas en directo revisa lo nuevo cada 500 ms.
+- El icono de CLYAR muestra cuántos anuncios se han bloqueado en la página.
+- Si una web deja de funcionar: **«Permitir anuncios en esta web»** y recargar.
+- **Protecciones para no quitar contenido** (versión 0.3.1):
+  - Los selectores usan clases exactas, no trozos de texto: antes `ad-container` también ocultaba `head-container` o `video-ad-container`.
+  - Nunca se oculta nada dentro de una figura, foto o reproductor de vídeo, ni un bloque que contenga una foto grande.
+  - Una imagen que aún no ha cargado no se toma por icono.
+  - No se bloquean los archivos de vídeo publicitario, porque eso deja algunos reproductores en negro.
+- **Alto contraste**: las zonas de foto y vídeo no reciben color de fondo, para no tapar la imagen con capas opacas.
+- El panel muestra «En esta página: N anuncios ocultos» y avisa si hay que recargar la página para usar la versión nueva.
+- **Versión 0.4.0**:
+  - Selectores por sitio en `reglas/cosmeticos.js` (Unidad Editorial: Marca, El Mundo, Expansión…).
+  - Etiquetas «Publicidad» detectadas también en atributos y en `::before`, porque Marca la pinta con CSS.
+  - La etiqueta gana a «contiene una imagen grande».
+  - Veto: nunca se oculta lo que es o contiene una figura, un pie de foto, un vídeo o texto del artículo.
+  - Los anuncios dentro de un reproductor se hacen invisibles sin parar el vídeo.
+  - «Ocultar distracciones» usa clases exactas y no oculta nada con fotos.
+  - El enlace «Publicidad» de menús y pies de página ya no se toma por anuncio.
+  - Red: 105 dominios, más una regla de rutas publicitarias (`/pagead/`, `/gampad/`…).
+- **Versión 0.4.1**: CLYAR ya no recrea los iframes de la página (tuits, vídeos incrustados) al restablecer o al pausar.
+  - Antes, Chrome avisaba de «iframe … sandbox … can escape its sandboxing» y el contenido incrustado se recargaba.
+  - Los párrafos con contenido incrustado (`iframe`, `video`…) no se adaptan.
+  - Al restablecer solo se reescribe el párrafo que se sustituyó por el texto adaptado; las marcas se deshacen sin tocar el resto.
+- **Prueba automática**: `demo/anuncios-test.html` reúne los casos que deben ocultarse y los que no.
+- Sin listas externas (EasyList): no hay licencias que cumplir y apenas hay mantenimiento.
+
+## Emojis e iconos de la web
+Mientras haya un perfil activo, los emojis (🇪🇸…) y las imágenes pequeñas que la web pone dentro del texto se quitan del texto. Se ven en la ventana de pictogramas, en «Iconos del texto». «Restablecer» los devuelve.
+
+## Personalización compartida
+Lo que se cambia en **Alto Contraste** (colores, letra, bordes, puntero, brillo) se guarda solo, en `personal` dentro de `chrome.storage.local`. Se aplica también a Lectura Fácil, Dislexia y Foco TDAH, en la página y en el propio panel. "Restablecer" desde Alto Contraste borra esa personalización.
+
+## Depurar
+- Errores de la página: F12 en la pestaña (consola del content script).
+- Errores del panel: clic derecho dentro del panel → *Inspeccionar*.
+- Errores del background: enlace *service worker* en `chrome://extensions`.
+
+## Pendiente / fuera del prototipo
+- Versión móvil (fuera del alcance según el documento).
+- Sugerencias de otros usuarios (Req. 13): necesitaría un servidor.
+- Hacer preguntas al texto: función posterior.
+- Pictogramas: se ven en su propia ventana (botón «🧩 Pictogramas» o botón derecho → «Ver pictograma de…»), nunca dentro del texto. Son de [ARASAAC](https://arasaac.org) (Gobierno de Aragón), licencia CC BY-NC-SA; hace falta conexión a internet.

@@ -1,0 +1,157 @@
+/* CLYAR - estilos que se inyectan en la página. Todo lleva el prefijo .clyar- */
+
+.clyar-ui, .clyar-ui * {
+  box-sizing: border-box;
+  font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif !important;
+  letter-spacing: normal !important;
+  word-spacing: normal !important;
+}
+
+/* ---------- Tarjeta "Idea clave" ---------- */
+.clyar-idea {
+  display: flex; gap: 12px; align-items: flex-start;
+  margin: 16px 0; padding: 14px 16px;
+  background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 12px;
+  color: #1e1b4b; line-height: 1.5;
+}
+.clyar-idea-icono {
+  flex: none; width: 32px; height: 32px; border-radius: 8px;
+  background: #1e3a8a; color: #fff; display: grid; place-items: center; font-size: 16px;
+}
+.clyar-idea-titulo { font-size: 13px; font-weight: 700; color: #1e3a8a; margin-bottom: 4px; }
+.clyar-idea-texto { font-size: 16px; font-weight: 500; }
+
+/* ---------- Párrafos adaptados ---------- */
+.clyar-adaptado {
+  border-left: 4px solid #2563eb !important;
+  padding-left: 12px !important;
+  background: rgba(37, 99, 235, 0.04);
+  border-radius: 0 6px 6px 0;
+}
+.clyar-cargando { opacity: 0.55; animation: clyar-pulso 1.2s ease-in-out infinite; }
+@keyframes clyar-pulso { 50% { opacity: 0.3; } }
+.clyar-ver-original {
+  display: inline-block; margin-left: 8px; padding: 2px 8px;
+  font-size: 12px !important; line-height: 1.6 !important;
+  background: #fff; color: #1e3a8a; border: 1px solid #93c5fd; border-radius: 999px; cursor: pointer;
+  vertical-align: middle;
+}
+.clyar-ver-original:hover, .clyar-ver-original:focus-visible { background: #dbeafe; outline: 2px solid #1e3a8a; }
+
+/* ---------- Botón flotante al seleccionar ---------- */
+.clyar-flotante {
+  position: absolute; z-index: 2147483646; display: flex; gap: 4px; padding: 4px;
+  background: #1e3a8a; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.25);
+}
+.clyar-flotante button {
+  all: unset; cursor: pointer; padding: 6px 10px; border-radius: 7px;
+  color: #fff; font-size: 14px; font-weight: 600;
+}
+.clyar-flotante button:hover, .clyar-flotante button:focus-visible { background: rgba(255,255,255,.18); }
+
+/* ---------- Tarjeta de resultado ---------- */
+.clyar-tarjeta {
+  margin: 12px 0; border: 2px solid #2563eb; border-radius: 12px; overflow: hidden;
+  background: #fff; color: #111827; box-shadow: 0 4px 16px rgba(30,58,138,.12);
+}
+.clyar-tarjeta-cab {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 14px; background: #1e3a8a; color: #fff; font-size: 14px; font-weight: 700;
+}
+.clyar-motor { font-weight: 500; font-size: 12px; opacity: .85; }
+.clyar-tarjeta-cuerpo { padding: 12px 16px; font-size: 17px; line-height: 1.6; }
+.clyar-tarjeta-cuerpo p { margin: 0 0 8px; }
+.clyar-tarjeta-cuerpo ul { margin: 0; padding-left: 20px; }
+.clyar-tarjeta-cuerpo li { margin-bottom: 6px; }
+.clyar-original { margin: 10px 0 0; padding: 8px 12px; border-left: 4px solid #9ca3af; color: #4b5563; font-size: 15px; background: #f9fafb; }
+.clyar-error { color: #b91c1c; font-weight: 700; }
+.clyar-tarjeta-pie { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 14px 12px; }
+.clyar-tarjeta-pie button {
+  all: unset; cursor: pointer; padding: 6px 12px; border-radius: 8px;
+  border: 1px solid #93c5fd; color: #1e3a8a; background: #eff6ff; font-size: 14px; font-weight: 600;
+}
+.clyar-tarjeta-pie button:hover, .clyar-tarjeta-pie button:focus-visible { background: #dbeafe; outline: 2px solid #1e3a8a; }
+
+/* ---------- Ideas clave ---------- */
+.clyar-kw { background: none; color: inherit; }
+html.clyar-kw-marcar .clyar-kw { background: #fde68a !important; color: #111827 !important; border-radius: 3px; padding: 0 2px; }
+html.clyar-kw-negrita .clyar-kw { font-weight: 800 !important; }
+
+/* ---------- Vocabulario difícil ---------- */
+.clyar-vocab { text-decoration: underline dotted #2563eb 2px !important; text-underline-offset: 3px; cursor: help; }
+.clyar-vocab:focus-visible { outline: 2px solid #2563eb; border-radius: 2px; }
+.clyar-tooltip {
+  position: absolute; z-index: 2147483646; display: flex; gap: 10px; max-width: 300px;
+  padding: 10px 12px; background: #fff; color: #111827; border: 1px solid #c7d2fe; border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.18); font-size: 14px; line-height: 1.4;
+}
+.clyar-tooltip p { margin: 4px 0; }
+.clyar-tooltip small { color: #4b5563; }
+
+/* Los pictogramas ARASAAC ya no van dentro del texto: están en su ventana aparte (pictos/) */
+
+/* Emojis e iconos de la web: fuera del texto (se ven en la ventana de pictogramas) */
+.clyar-icono-oculto { display: none !important; }
+
+/* Anuncios detectados por las heurísticas (etiqueta «Publicidad», tamaños estándar) */
+.clyar-anuncio-oculto { display: none !important; }
+/* Anuncios dentro de un reproductor: invisibles, pero sin quitarlos para no parar el vídeo */
+.clyar-anuncio-invisible { opacity: 0 !important; pointer-events: none !important; }
+
+/* ---------- Regla de lectura ---------- */
+.clyar-regla {
+  --clyar-regla-rgb: 125, 211, 252;
+  position: fixed; left: 0; right: 0; top: 0; height: 74px; z-index: 2147483645; pointer-events: none; will-change: transform;
+  background: rgba(var(--clyar-regla-rgb), 0.22);
+  border-top: 2px solid rgba(var(--clyar-regla-rgb), 0.9); border-bottom: 2px solid rgba(var(--clyar-regla-rgb), 0.9);
+}
+
+/* ---------- Brillo y antirreflejo ---------- */
+.clyar-velo { position: fixed; inset: 0; z-index: 2147483644; pointer-events: none; }
+
+/* ---------- Ir a una parte del esquema ---------- */
+.clyar-destello { animation: clyar-destello 1.6s ease-out; }
+@keyframes clyar-destello { 0%, 40% { background: #fde68a; outline: 3px solid #f59e0b; } 100% { background: transparent; outline-color: transparent; } }
+
+/* ---------- Resumen dentro de la tarjeta ---------- */
+.clyar-res-idea { font-weight: 700; color: #1e3a8a; }
+.clyar-datos { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+.clyar-datos-tit { font-size: 13px; font-weight: 700; color: #374151; }
+.clyar-chip { padding: 2px 9px; border-radius: 999px; background: #eef2ff; color: #1e3a8a; font-size: 13px; font-weight: 600; border: 1px solid #c7d2fe; }
+
+/* ---------- Modo foco (TDAH) ---------- */
+html.clyar-foco [data-clyar-p]:not(.clyar-foco-actual) { opacity: 0.22 !important; transition: opacity .25s; }
+html.clyar-foco img:not(.clyar-ui img) { opacity: 0.35; }
+html.clyar-foco .clyar-foco-actual {
+  opacity: 1 !important; background: #fffbeb !important; color: #111827 !important;
+  outline: 3px solid #f59e0b; outline-offset: 6px; border-radius: 4px;
+}
+.clyar-foco-barra {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 2147483646;
+  display: flex; align-items: center; gap: 6px; padding: 10px 12px 10px 20px;
+  background: #1e3a8a; color: #fff; border-radius: 18px; box-shadow: 0 8px 24px rgba(0,0,0,.3); font-size: 14px;
+}
+.clyar-foco-textos { display: flex; flex-direction: column; gap: 3px; min-width: 190px; padding-right: 6px; }
+.clyar-foco-info { font-weight: 700; }
+.clyar-foco-tiempo { font-size: 12px; opacity: .9; }
+.clyar-foco-progreso { display: block; height: 5px; border-radius: 99px; background: rgba(255,255,255,.25); overflow: hidden; }
+.clyar-foco-progreso span { display: block; height: 100%; width: 0; background: #fbbf24; transition: width .3s; }
+.clyar-foco-barra button {
+  all: unset; cursor: pointer; width: 34px; height: 34px; display: grid; place-items: center;
+  border-radius: 50%; background: rgba(255,255,255,.15); color: #fff; font-size: 16px;
+}
+.clyar-foco-barra button:hover, .clyar-foco-barra button:focus-visible { background: rgba(255,255,255,.3); }
+
+/* Ocultar distracciones: el CSS se inyecta desde content.js solo cuando está activado */
+
+/* ---------- Lectura en voz alta ---------- */
+.clyar-leyendo { background: #dcfce7 !important; color: #111827 !important; outline: 2px solid #16a34a; border-radius: 4px; }
+
+/* ---------- Avisos ---------- */
+.clyar-toast {
+  position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 2147483647;
+  padding: 10px 16px; border-radius: 10px; color: #fff; font-size: 14px; font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0,0,0,.25); background: #1e3a8a;
+}
+.clyar-toast-ok { background: #166534; }
+.clyar-toast-error { background: #b91c1c; }

@@ -1,0 +1,74 @@
+/* CLYAR - ventana de pictogramas ARASAAC */
+@font-face { font-family: 'Clyar Atkinson'; src: url('../fonts/AtkinsonHyperlegible-Regular.ttf'); }
+@font-face { font-family: 'Clyar OpenDyslexic'; src: url('../fonts/OpenDyslexic-Regular.otf'); }
+
+:root {
+  --fondo: #f8fafc;
+  --tarjeta: #ffffff;
+  --texto: #0f172a;
+  --texto-2: #475569;
+  --borde: #e2e8f0;
+  --acento: #1e3a8a;
+  --sobre-acento: #ffffff;
+  --acento-claro: #eff6ff;
+  --fuente: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+  --img: 96px; /* tamaño del pictograma (pequeño 64, mediano 96, grande 140) */
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { font: 15px/1.5 var(--fuente); color: var(--texto); background: var(--fondo); }
+:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+a { color: var(--acento); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.cab { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--tarjeta); border-bottom: 1px solid var(--borde); position: sticky; top: 0; z-index: 2; }
+.logo { height: 34px; width: auto; }
+h1 { margin: 0; font-size: 17px; }
+.pagina { margin: 0; font-size: 12.5px; color: var(--texto-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+
+main { padding: 12px 16px 20px; }
+
+.buscador { display: flex; gap: 8px; }
+.buscador input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 10px; border: 2px solid var(--borde); background: var(--tarjeta); color: var(--texto); font: inherit; }
+.buscador input:focus { border-color: var(--acento); }
+.btn { padding: 9px 14px; border-radius: 10px; border: 0; background: var(--acento); color: var(--sobre-acento); font: inherit; font-weight: 700; cursor: pointer; }
+.btn-link { background: none; border: 0; padding: 0; color: var(--acento); font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; }
+
+.opciones { margin-top: 12px; padding: 8px 12px; border-radius: 10px; background: var(--tarjeta); border: 1px solid var(--borde); }
+.opciones summary { cursor: pointer; font-weight: 700; }
+.opcion { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-weight: 600; }
+.seg { display: flex; gap: 4px; padding: 3px; border-radius: 9px; background: color-mix(in srgb, var(--texto) 7%, var(--fondo)); }
+.seg button { flex: 1; padding: 6px; border: 0; border-radius: 7px; background: transparent; color: var(--texto-2); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--tarjeta); color: var(--acento); box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+
+.bloque { margin-top: 16px; }
+.bloque-cab { display: flex; justify-content: space-between; align-items: center; }
+h2 { margin: 0 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--acento); }
+.ayuda { margin: 0 0 10px; font-size: 13px; color: var(--texto-2); }
+.estado { padding: 10px 12px; border-radius: 10px; background: var(--acento-claro); color: var(--texto); font-weight: 600; margin-bottom: 10px; }
+.estado:empty { display: none; }
+.estado.error { background: #fee2e2; color: #b91c1c; }
+
+.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--img) + 30px), 1fr)); gap: 10px; }
+.picto {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 8px;
+  border-radius: 12px; border: 2px solid var(--borde); background: var(--tarjeta); color: var(--texto);
+  font: inherit; cursor: pointer; text-align: center;
+}
+.picto:hover { border-color: var(--acento); }
+.picto-img { width: var(--img); height: var(--img); display: grid; place-items: center; border-radius: 8px; background: #fff; }
+.picto-img img { width: 100%; height: 100%; object-fit: contain; }
+.picto-img .emoji { font-size: calc(var(--img) * .6); line-height: 1; }
+.picto-img.cargando { background: linear-gradient(90deg, #f1f5f9, #e2e8f0, #f1f5f9); background-size: 200% 100%; animation: brillo 1.2s infinite linear; }
+.picto-img.vacio { background: color-mix(in srgb, var(--texto) 6%, var(--fondo)); color: var(--texto-2); font-size: 12px; padding: 6px; }
+@keyframes brillo { to { background-position: -200% 0; } }
+.picto-palabra { font-weight: 800; font-size: 15px; }
+.picto-exp { font-size: 12.5px; color: var(--texto-2); }
+
+.pie { padding: 12px 16px 16px; font-size: 12px; color: var(--texto-2); border-top: 1px solid var(--borde); }
+
+.toast { position: fixed; left: 12px; right: 12px; bottom: 14px; padding: 10px 14px; border-radius: 10px; background: #1e3a8a; color: #fff; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+
+@media (prefers-reduced-motion: reduce) { .picto-img.cargando { animation: none; } }

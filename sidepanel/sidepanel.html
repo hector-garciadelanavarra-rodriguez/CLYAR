@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CLYAR</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body class="tema-inicio">
+  <header class="cab">
+    <img id="logo" class="logo-img" src="../img/logo-claro.png" alt="CLYAR · Accesibilidad y lectura fácil">
+    <div class="cab-der">
+      <button type="button" class="chip-btn" data-accion="voz" id="btn-voz-cab" title="Leer la página en voz alta">🔊 Voz TTS</button>
+      <button type="button" class="chip-btn" data-accion="abrir-pictos" title="Abrir la ventana de pictogramas ARASAAC">🧩 Pictogramas</button>
+      <span id="motor" class="chip" title="Qué motor procesa el texto">…</span>
+      <label class="switch-activo" title="Activar o pausar CLYAR en las páginas">
+        <input type="checkbox" id="activo" checked>
+        <span class="chip chip-ok" id="activo-txt">● Activo</span>
+      </label>
+    </div>
+  </header>
+
+  <div id="activar-ia" class="banner banner-ia" hidden>
+    <span>Tu Chrome puede usar IA local, gratis y privada.</span>
+    <button type="button" class="btn btn-sec" data-accion="activar-ia" id="btn-activar-ia">Activar IA</button>
+  </div>
+
+  <!-- La vista cambia según el perfil: inicio, lectura, dislexia, tdah o contraste -->
+  <main id="vista"></main>
+  <footer id="pie" class="pie"></footer>
+
+  <input type="file" id="archivo" accept=".txt,.md,.pdf,text/plain,application/pdf" hidden>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="../lib/mock.js"></script>
+  <script src="../lib/profiles.js"></script>
+  <script src="../lib/storage.js"></script>
+  <script src="../lib/export.js"></script>
+  <script src="../lib/ai.js"></script>
+  <script src="../lib/ventanas.js"></script>
+  <script src="vistas.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

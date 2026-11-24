@@ -1,0 +1,201 @@
+# CLYAR · Estado del proyecto (leer antes de tocar nada)
+
+Este archivo es el traspaso entre sesiones de Claude. Claude Code lo carga solo al abrir esta carpeta.
+El `README.md` es para las personas (instalar, probar, qué hace cada archivo). Este archivo recoge el estado del trabajo, las decisiones tomadas y lo pendiente.
+
+## ⚠️ Regla obligatoria: mantener este archivo al día
+**Cada vez que se cambie algo del proyecto** (código, manifest, reglas, docs, decisiones del usuario), en la misma sesión y antes de terminar:
+1. Actualiza este `CLAUDE.md`: estado actual, versión, historial de cambios, pendientes y decisiones nuevas.
+2. Actualiza `README.md` si cambia algo visible para el usuario o el equipo (funciones, instalación, archivos).
+3. Si el cambio afecta al comportamiento del content script, sube la versión en `manifest.json` (ver «Relevo de versiones»).
+
+No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplica a las sesiones futuras: mantenla en el archivo.
+
+---
+
+## Qué es
+- Extensión de Chrome (Manifest V3) para la práctica de **IPO** de la UFV, curso 2026-2027, **equipo C-02** de 6 personas.
+- Sirve para leer textos densos: resume, simplifica a Lectura Fácil, muestra pictogramas ARASAAC y adapta la tipografía, el contraste y el foco.
+- Tiene **4 perfiles**: Lectura Fácil, Dislexia, Foco TDAH y Alto Contraste.
+- Toda la interfaz está **en español**, y el usuario escribe en español.
+
+## Restricciones y preferencias del usuario (respetarlas siempre)
+- Código: **HTML, CSS y JS plano, sin build** (sin npm, bundlers ni frameworks).
+- **Coste 0 y sin mantenimiento**:
+  - IA: la integrada en Chrome (Gemini Nano: Prompt API y Summarizer) con **«Modo demo»** de respaldo por reglas (`lib/mock.js`).
+  - Sin servidores ni claves de API.
+  - **Sin EasyList ni listas externas** (por licencias).
+- **No romper lo que ya funciona.**
+- **Avisar** si un cambio pide permisos nuevos en `manifest.json`.
+- **Diagnosticar antes de tocar código** («no adivines»): reproducir el fallo y explicar la causa antes de cambiar nada.
+- Si pide ver el código o los diffs, mostrarlo completo y literal.
+- Hacer commits de git solo si lo pide.
+  - Desde el 24/11/2026 la carpeta es un **repositorio git local** (rama `main`, sin remoto ni push).
+  - El usuario autorizó **un commit por fase** del plan 0.5.0.
+  - Vigilar que OneDrive no dé conflictos con `.git`. Si los da, avisar y proponer `git init --separate-git-dir` fuera de OneDrive.
+- Nunca aceptar avisos de cookies o consentimiento en webs de terceros en nombre del usuario.
+- No meter datos personales del usuario en peticiones externas.
+
+## Versión actual: **0.4.1** (24/11/2026)
+- Todo lo de abajo funciona y está probado de forma automática.
+- Último cambio: corrección del aviso de Chrome «An iframe which has both allow-scripts and allow-same-origin… can escape its sandboxing».
+  - Lo producía `restablecer()` al reescribir párrafos con `innerHTML`, lo que recreaba los iframes incrustados.
+  - Probado: 0 avisos y 0 errores en Marca y en la demo.
+  - El usuario recargó la extensión (ya marca 0.4.1). Está comprobando en su Chrome que el botón «Errores» no vuelve a aparecer.
+
+## Arquitectura (archivos clave)
+| Archivo | Papel |
+|---|---|
+| `manifest.json` | Configuración MV3, ver detalle abajo |
+| `background.js` | Service worker, ver detalle abajo |
+| `lib/ventanas.js` | `ClyarVentanas.abrirVentanaPictos(q)`: una sola ventana popup. La busca con `chrome.runtime.getContexts` y, si falla, usa `tabs.create` |
+| `lib/profiles.js` | `DEFAULTS`, los 4 perfiles (todos con `sinAnuncios: true`), `TEMAS` (incluye daltonismo), `mezclar`, `ajustesDePerfil` |
+| `lib/ai.js` | IA de Chrome con cola de concurrencia 1 y caché LRU; si no hay IA, usa `mock.js` |
+| `lib/mock.js` | Modo demo, ver detalle abajo |
+| `lib/storage.js`, `lib/export.js` | Ajustes e historial en `chrome.storage.local`; exportar el resumen a .html |
+| `content/content.js` | Todo lo que se hace sobre la página, ver la sección siguiente |
+| `content/content.css` | Estilos inyectados en la página (clases `clyar-*`) |
+| `reglas/anuncios.json` | Regla 1 y regla 2 de bloqueo, ver detalle abajo |
+| `reglas/cosmeticos.js` | `globalThis.ClyarCosmeticos`: selectores por sitio para Unidad Editorial (marca, elmundo, expansion, telva, diariomedico) |
+| `sidepanel/` | Panel lateral, ver detalle abajo |
+| `pictos/` | Ventana aparte de pictogramas ARASAAC, ver detalle abajo |
+| `viewer/` | Pestaña de resumen de archivo o página y vista «Comparar» |
+| `demo/articulo.html` | Artículo de ejemplo |
+| `demo/anuncios-test.html` | Casos de «Sin anuncios»: los que deben ocultarse y los que **no** (incluye el párrafo `#texto-embed` con iframe sandbox) |
+| `docs/analisis.md` | Análisis de algoritmos de resumen y de los perfiles |
+| `docs/justificacion-pantallas.md` | Justificación de los cambios en los mockups |
+| `fonts/` | Atkinson Hyperlegible y OpenDyslexic (OFL) |
+| `img/` | Logos claro y oscuro |
+
+**`manifest.json`**
+- Permisos: `sidePanel, storage, unlimitedStorage, activeTab, scripting, contextMenus, downloads, tabs, declarativeNetRequest`.
+- `host_permissions`: `<all_urls>`.
+- Ruleset estático `anuncios`, desactivado por defecto: lo enciende `background.js`.
+- `content_scripts`, en este orden: `lib/mock.js`, `lib/profiles.js`, `reglas/cosmeticos.js` y `content/content.js` (más `content.css`).
+
+**`background.js`**
+- Menú contextual: simplificar, resumir y «Ver pictograma de «%s»».
+- Búsqueda en ARASAAC con caché.
+- `sincronizarAnuncios()`: enciende o apaga el ruleset según `settings.sinAnuncios`.
+- `aplicarSitiosPermitidos()`: regla dinámica `allowAllRequests`, id 1000.
+- Contador en el icono.
+
+**`lib/mock.js`**
+- TextRank por bloques de 150 frases, MMR, cobertura de entidades y esquema tipo TextTiling.
+- Diccionario de palabras difíciles con las regex precompiladas.
+
+**`reglas/anuncios.json`**
+- Lo genera un script Python (ver «Pruebas»), igual que `reglas/LEEME.md`.
+- Regla 1: 105 dominios de terceros, **sin `media`**, porque deja reproductores en negro.
+- Regla 2: regex de rutas `/pagead|gampad|adserver|adframe|prebid/` y `/ads.js`.
+
+**`sidepanel/`**
+- `vistas.js`: plantillas por perfil. Sin pantalla de inicio: solo las 4 tarjetas. Pulsar una abre su vista y pulsarla otra vez la cierra.
+- `sidepanel.js`: lógica común.
+- `sidepanel.css`: estilos.
+
+**`pictos/`**
+- Sigue a la pestaña activa.
+- Secciones: «Iconos del texto», «Palabras de esta página», «Lugares y nombres», buscador y opciones.
+- Pulsar un pictograma resalta la palabra en la página.
+
+### `content/content.js`: mecanismos importantes
+- **Relevo de versiones**: `window.__clyar` con `vivo()`, `version` y `retirar()`.
+  - Al recargar la extensión, el script nuevo retira al antiguo, que sigue huérfano en las pestañas abiertas.
+  - Por eso conviene subir `version` en el manifest cuando cambia el content script.
+- **Guardas «clave»**: cada paso (tipografía, contraste, visual…) solo se recalcula si su ajuste cambió.
+- **Agrupación de cambios**:
+  - Los cambios se agrupan en un `requestAnimationFrame`, y las pestañas ocultas esperan.
+  - Escalar letra: primero lee todos los tamaños y luego escribe.
+- **IA desde la página**: como mucho 2 peticiones a la vez (`MAX_IA = 2`). Un párrafo solo se adapta si sigue en pantalla 350 ms.
+- **`parrafos()`**:
+  - Usa `p, li, blockquote, dd` con más de 60 caracteres, fuera de `nav, footer, aside, form` y `.clyar-ui`. La lista se guarda en caché 1,5 s.
+  - **Excluye los que contienen `iframe, video, audio, object, embed, ins`** (0.4.1).
+- **`originales`** (`Map` de párrafo a `innerHTML`):
+  - `restablecer()` **solo reescribe los párrafos adaptados**.
+  - Las marcas (`.clyar-kw`, `.clyar-vocab`, iconos) se deshacen con `desenvolver` o `quitarIconos`, sin `innerHTML`.
+  - `datosPagina()` analiza el HTML con `<template>`, que es inerte.
+  - **No volver a reescribir párrafos enteros con `innerHTML`**: recrea iframes y vuelve el aviso de sandbox.
+- **`aplicarAjustes`**: cada paso va en su propio try/catch.
+- **Sin anuncios**, con dos capas:
+  1. Red: `declarativeNetRequest`.
+  2. Ocultado cosmético:
+     - `SELECTORES_ANUNCIO` exactos, más los cosméticos del sitio.
+     - Etiquetas «Publicidad» detectadas en el texto, en atributos y en `::before`/`::after`. Solo se buscan en candidatos, dentro de `requestIdleCallback`.
+     - `NO_ES_ETIQUETA` descarta los enlaces de menús y pies de página.
+     - **VETO**: nunca se oculta lo que es o contiene `figure`, `figcaption`, `video`, `picture` o texto de artículo (un `p` de más de 120 caracteres). La etiqueta «Publicidad» gana a «contiene una imagen grande».
+     - Dentro de un reproductor, el anuncio se hace invisible con `.clyar-anuncio-invisible` (`opacity: 0`), sin pararlo.
+     - Un `MutationObserver` agrupa los cambios cada 500 ms.
+     - «Permitir anuncios en esta web» se guarda en `sitiosPermitidos`.
+- **Alto contraste**: las zonas de foto y vídeo se marcan con `clyar-medio` y no reciben fondo.
+- **Emojis e iconos**: se quitan del texto mientras hay un perfil activo y se muestran solo en la ventana de pictogramas.
+- **Personalización compartida**: lo que se cambia en Alto Contraste se guarda en `personal` y se aplica a los otros 3 perfiles.
+
+## Historial de versiones (resumen)
+- **0.1–0.2**: prototipo, 4 perfiles, panel lateral sin pantalla de inicio, logos, algoritmo de resumen (modo demo), rendimiento.
+- **0.3.x**: ventana de pictogramas aparte, emojis fuera del texto, «Sin anuncios» (red y cosmético), relevo de versiones.
+- **0.4.0**: «Sin anuncios» rehecho tras el diagnóstico en marca.com:
+  - cosméticos por sitio, etiquetas en `::before` y VETO;
+  - anuncios en reproductor con `opacity: 0`;
+  - 105 dominios más la regla de rutas;
+  - `demo/anuncios-test.html`.
+- **0.4.1**: sin aviso de iframe sandbox. Los párrafos con incrustados no se adaptan y `restablecer` no reescribe HTML innecesariamente.
+
+## En curso: plan 0.5.0 «Resumen y Lectura Fácil naturales y fieles» (aprobado el 24/11/2026)
+- **Plan completo**: `C:\Users\Administrador\.claude\plans\quiero-que-leas-todos-memoized-brook-of-a24a747f-9204-4ad9-8350-818a0b2584fe.md`.
+- **Diagnóstico**:
+  - La salida mala del caso MARCA Leyenda («Sintió orgullo. Por hacer historia. Por su trabajo.») viene de **Gemini Nano**. Su `SISTEMA` en `lib/ai.js` pide «máximo 15 palabras» y «una idea por frase», lo que lleva a trocear e inventar.
+  - `Mock.simplificar` devuelve esa frase **sin cambios**: tiene 21 palabras y el corte de `partirFrase` es a partir de 22.
+- **Orden de fases acordado** (commit en cada una):
+  - **0.** Preparación: git, Node portable, línea base y corpus.
+  - **1.** `lib/nlp.js` mínimo (sílabas, INFLESZ y detector de verbo) + `lib/calidad.js` (`revisar` / `reparar`).
+  - **2.** Prompt nuevo de Lectura Fácil en `lib/ai.js`, probado con un `LanguageModel` simulado.
+  - **3.** `lib/simplificar.js` para el modo demo.
+  - **4.** Stemmer Snowball, BM25, tipo de texto y palabras clave YAKE.
+  - **Cierre**: versión 0.5.0.
+- **Decisiones del usuario**:
+  - **INFLESZ solo informativo**, con alarma si empeora; no es criterio de aceptación.
+  - **Métrica principal de naturalidad**: % de frases de menos de 6 palabras, longitud media entre 8 y 18 y repeticiones.
+  - **Detector de «sin verbo»**: solo marca con alta confianza. Antes de activar la regeneración con IA, enseñar al usuario cuántas frases del corpus salen sospechosas.
+  - **Sin palabras añadidas en el modo demo** (p. ej. «premio») salvo que estén en la tabla de paráfrasis. Tiempo verbal coherente.
+  - **`tests/REVISION_MANUAL.md`**: 10 salidas para que el usuario las puntúe del 1 al 5.
+  - **Node portable**: solo desde nodejs.org, con el SHA-256 verificado, en `%LOCALAPPDATA%\clyar-node`.
+  - **Corpus**: BOE, Wikipedia (citada) y textos redactados. Fuentes en `tests/corpus/FUENTES.md`.
+  - **Todo configurable** desde `lib/config.js`.
+- **Estado (pausa pedida por el usuario el 24/11/2026)**:
+  - Fase 0 empezada: hechos `git init`, `.gitignore`, `.gitattributes` y el commit de la línea base 0.4.1 sin cambios de código.
+  - Falta: Node portable, `tests/baseline/mock-0.4.1.js`, el corpus de 30 textos y las 10 referencias, el `evaluar.js` mínimo y confirmar el diagnóstico ejecutando el Mock.
+
+## Pendiente
+- **Comprobación del usuario en su Chrome** de la 0.4.1: que no vuelva a salir el botón «Errores» en `chrome://extensions` tras usar los perfiles, la pausa y la recarga en Marca.
+- **Parte B del plan de anuncios**, sin hacer:
+  - El anuncio superpuesto de Marca está **dentro del iframe de Dailymotion** (otro origen) y el content script no llega a él. Opción prevista: un content script `all_frames` **solo para Dailymotion** (YouTube no).
+  - Decidir si se bloquea `imasdk.googleapis.com` y `media`, comprobando que el vídeo no quede en negro ni sonando.
+- **Funding Choices** (`fundingchoicesmessages.google.com`, bloqueado): falta comprobarlo en una web que lo use como aviso de cookies, para ver que no rompe el consentimiento.
+- **Prioridad C**, solo si quedan huecos: puntuación de anuncios y barridos extra.
+- **Manual del usuario en Marca**, con el consentimiento dado por él: anuncios ocultos, fotos visibles y vídeo reproduciéndose.
+- **Publicación**, solo conceptual. El usuario pidió un plan, no ejecutarlo: subir a GitHub (rama main) y a la Chrome Web Store. No se ha creado ningún repo.
+
+## Pruebas
+- **Las herramientas de prueba están fuera del proyecto**, en el scratchpad temporal de la sesión anterior, y pueden haberse borrado:
+  - Chrome for Testing más CDP con Python (`websocket-client`);
+  - scripts `cdp.py` (clase `Navegador`), `cdp_demo.py`, `cdp_sandbox.py`, `cdp_flujo.py`, `cdp_errores.py`, `cdp_webs.py`;
+  - el generador de reglas `reglas.py`.
+- Si hacen falta, se recrean así:
+  - Lanzar Chrome for Testing con `--load-extension=<proyecto>` y un perfil temporal.
+  - Escribir los ajustes en `chrome.storage.local` desde una página de la extensión (`chrome-extension://ID/pictos/pictos.html`).
+  - El ID se obtiene del contexto aislado llamado «CLYAR…».
+- **Criterios que deben seguir cumpliéndose**:
+  - En `demo/anuncios-test.html`:
+    - se ocultan `#ad-texto, #ad-data, #ad-before, #ad-grande, #ad-en-video`;
+    - siguen visibles `#menu-publicidad, #foto-editorial, #texto-1, #texto-2, #reproductor, #video, #controles, #foto-banner, #relacionadas, #editorial-sticky`;
+    - el vídeo sigue avanzando;
+    - al desactivar, la página queda idéntica;
+    - 0 avisos de sandbox, y el `#embed` no se recrea.
+  - En marca.com: 0 errores atribuibles a CLYAR y las fotos editoriales visibles.
+  - En elmundo.es: ninguna foto de `figure` oculta.
+  - En Wikipedia: nada cambia.
+- **Prueba manual rápida**:
+  1. ↻ en `chrome://extensions` y recargar la pestaña.
+  2. Recorrer los 4 perfiles, la pausa y «Restablecer».
+  3. Mirar que no aparezca el botón «Errores».

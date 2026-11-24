@@ -1,0 +1,1415 @@
+// CLYAR - content script: todo lo que se hace sobre la página web.
+// Regla de oro: antes de cambiar un párrafo se guarda su HTML original,
+// así "Restablecer vista" deja la página exactamente como estaba.
+(() => {
+  'use strict';
+  // Conexión con la extensión de ESTA instancia: al recargar la extensión, la de la
+  // instancia antigua deja de ser válida (id vacío) aunque el script siga en la página.
+  const miRuntime = chrome.runtime;
+  const version = (() => {
+    try {
+      return miRuntime.getManifest().version;
+    } catch (e) {
+      return '';
+    }
+  })();
+  const vivo = () => {
+    try {
+      return !!(miRuntime && miRuntime.id);
+    } catch (e) {
+      return false;
+    }
+  };
+  const previa = window.__clyar;
+  if (previa && previa.vivo() && previa.version === version) return; // ya hay una instancia igual funcionando
+  if (previa) previa.retirar(); // instancia de una versión anterior: se retira
+  else if (window.__clyarCargado) {
+    // versión muy antigua sin relevo: se quita lo que insertó (p. ej. pictogramas en el texto)
+    document.querySelectorAll('.clyar-ui, .clyar-picto').forEach((x) => x.remove());
+  }
+  window.__clyarCargado = true;
+  let retirado = false;
+  window.__clyar = {
+    vivo,
+    version,
+    retirar: () => {
+      retirado = true;
+      try {
+        restablecer();
+        ['clyar-typo-estilo', 'clyar-contraste-estilo', 'clyar-visual-estilo', 'clyar-calma-estilo'].forEach((id) => estilo(id, null));
+        quitarTamanos();
+        ['clyar-typo', 'clyar-contraste', 'clyar-foco', 'clyar-calma'].forEach((c) => document.documentElement.classList.remove(c));
+      } catch (e) {
+        /* nada que limpiar */
+      }
+    }
+  };
+
+  const Mock = globalThis.ClyarMock;
+  let ajustes = null;
+  const originales = new Map(); // elemento -> innerHTML original
+  let observador = null;
+  let palabrasClave = null; // caché por página
+  let ultimoVocab = []; // palabras difíciles ya explicadas (para la ventana de pictogramas)
+  const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  // ---------------------------------------------------------------- IA
+  // Pide el trabajo al panel lateral (que tiene la IA de Chrome).
+  // Si el panel está cerrado o no responde, usa el modo demo.
+  const MAX_IA = 2;
+  let iaEnCurso = 0;
+  const iaEsperando = [];
+  async function turnoIA() {
+    if (iaEnCurso < MAX_IA) iaEnCurso++;
+    else await new Promise((r) => iaEsperando.push(r)); // el hueco lo cede liberarIA
+  }
+  function liberarIA() {
+    const siguiente = iaEsperando.shift();
+    if (siguiente) siguiente();
+    else iaEnCurso--;
+  }
+
+  // seguirSi: si al llegar su turno ya no hace falta (el usuario siguió bajando), no se pide
+  async function ia(tarea, texto, seguirSi) {
+    await turnoIA();
+    if (seguirSi && !seguirSi()) {
+      liberarIA();
+      return null;
+    }
+    try {
+      const r = await chrome.runtime.sendMessage({ type: 'clyar-ai', task: tarea, text: texto });
+      if (r && r.ok) return r;
+    } catch (e) {
+      /* panel cerrado */
+    } finally {
+      liberarIA();
+    }
+    const demo = {
+      simplificar: Mock.simplificar,
+      resumir: Mock.resumirCompleto,
+      ideaPrincipal: Mock.ideaPrincipal,
+      ideasClave: Mock.ideasClave,
+      vocabulario: Mock.vocabulario,
+      esquema: Mock.esquema
+    };
+    return { ok: true, resultado: demo[tarea](texto), motor: 'demo' };
+  }
+
+  // ---------------------------------------------------------- utilidades
+  function el(tag, clase, texto) {
+    const e = document.createElement(tag);
+    if (clase) e.className = clase;
+    if (texto !== undefined) e.textContent = texto;
+    return e;
+  }
+
+  function raiz() {
+    return document.querySelector('article') || document.querySelector('main') || document.querySelector('[role="main"]') || document.body;
+  }
+
+  function textoLimpio(nodo) {
+    // solo se clona si hay elementos de CLYAR o scripts dentro (clonar es caro en páginas grandes)
+    if (!nodo.querySelector('.clyar-ui, script, style')) return nodo.textContent.replace(/\s+/g, ' ').trim();
+    const c = nodo.cloneNode(true);
+    c.querySelectorAll('.clyar-ui, script, style').forEach((x) => x.remove());
+    return c.textContent.replace(/\s+/g, ' ').trim();
+  }
+
+  // La lista de párrafos se guarda 1,5 s: el panel la pide varias veces seguidas
+  let cacheParrafos = null;
+  let cacheParrafosT = 0;
+  function invalidarParrafos() {
+    cacheParrafos = null;
+  }
+  function parrafos() {
+    if (cacheParrafos && performance.now() - cacheParrafosT < 1500 && cacheParrafos.every((p) => p.isConnected)) {
+      return cacheParrafos.slice();
+    }
+    cacheParrafos = calcularParrafos();
+    cacheParrafosT = performance.now();
+    return cacheParrafos.slice();
+  }
+  function calcularParrafos() {
+    return [...raiz().querySelectorAll('p, li, blockquote, dd')].filter((p) => {
+      if (p.closest('nav, footer, aside, form, [contenteditable], .clyar-ui')) return false;
+      if (p.querySelector('p, li')) return false;
+      // Párrafos con contenido incrustado (tuits, vídeos, anuncios): no son texto de lectura y
+      // reescribirlos recrearía sus iframes (Chrome avisa del sandbox y el contenido se recarga)
+      if (p.querySelector('iframe, video, audio, object, embed, ins')) return false;
+      if (p.offsetParent === null && getComputedStyle(p).position !== 'fixed') return false;
+      return textoLimpio(p).length > 60;
+    });
+  }
+
+  function textoPagina() {
+    return parrafos().map(textoLimpio).join('\n');
+  }
+
+  function guardarOriginal(p) {
+    if (!originales.has(p)) originales.set(p, p.innerHTML);
+  }
+
+  function desenvolver(selector) {
+    document.querySelectorAll(selector).forEach((m) => m.replaceWith(document.createTextNode(m.textContent)));
+    document.querySelectorAll('[data-clyar-p]').forEach((p) => p.normalize());
+  }
+
+  // Envuelve palabras sueltas de los nodos de texto de un elemento
+  function envolver(contenedor, palabras, crear) {
+    if (!palabras.length) return;
+    const re = new RegExp(`(^|[^\\p{L}])(${palabras.map(escapeRe).join('|')})(?=[^\\p{L}]|$)`, 'giu');
+    const walker = document.createTreeWalker(contenedor, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) =>
+        n.parentElement.closest('.clyar-ui, .clyar-kw, .clyar-vocab, script, style, a, button')
+          ? NodeFilter.FILTER_REJECT
+          : NodeFilter.FILTER_ACCEPT
+    });
+    const nodos = [];
+    while (walker.nextNode()) nodos.push(walker.currentNode);
+    for (const n of nodos) {
+      const txt = n.nodeValue;
+      re.lastIndex = 0;
+      let m;
+      let ultimo = 0;
+      let frag = null;
+      while ((m = re.exec(txt))) {
+        const ini = m.index + m[1].length;
+        frag = frag || document.createDocumentFragment();
+        frag.append(txt.slice(ultimo, ini));
+        frag.append(crear(m[2]));
+        ultimo = ini + m[2].length;
+      }
+      if (frag) {
+        frag.append(txt.slice(ultimo));
+        n.replaceWith(frag);
+      }
+    }
+  }
+
+  function aviso(texto, tipo = 'info', ms = 3500) {
+    const t = el('div', `clyar-ui clyar-toast clyar-toast-${tipo}`, texto);
+    t.setAttribute('role', 'status');
+    document.body.append(t);
+    setTimeout(() => t.remove(), ms);
+  }
+
+  function marcarParrafos(ps) {
+    ps.forEach((p) => (p.dataset.clyarP = '1'));
+  }
+
+  // ------------------------------------------------ Tarea 3: simplificar página
+  async function simplificarPagina() {
+    const ps = parrafos();
+    if (!ps.length) return { ok: false, error: 'Esta página no tiene texto suficiente para adaptarla. Prueba en un artículo o noticia.' };
+    marcarParrafos(ps);
+
+    if (!document.querySelector('.clyar-idea')) {
+      const tarjeta = el('div', 'clyar-ui clyar-idea');
+      tarjeta.innerHTML =
+        '<div class="clyar-idea-icono" aria-hidden="true">💡</div><div><div class="clyar-idea-titulo">Idea clave de esta sección (Lectura Fácil)</div><div class="clyar-idea-texto">Analizando…</div></div>';
+      const destino = ps[0].closest('ul, ol') || ps[0];
+      destino.before(tarjeta);
+      ia('ideaPrincipal', ps.map(textoLimpio).join('\n')).then((r) => {
+        tarjeta.querySelector('.clyar-idea-texto').textContent = r.resultado;
+        tarjeta.title = r.motor === 'ia' ? 'Generado con la IA de Chrome' : 'Generado en modo demo';
+      });
+    }
+
+    if (observador) observador.disconnect();
+    // Un párrafo se adapta solo si se queda en pantalla un momento (no al pasar de largo
+    // haciendo scroll), así la IA no acumula trabajo que nadie va a leer.
+    observador = new IntersectionObserver(
+      (entradas) => {
+        for (const e of entradas) {
+          if (e.isIntersecting) {
+            enPantalla.add(e.target);
+            setTimeout(() => {
+              if (enPantalla.has(e.target) && !e.target.dataset.clyarAdaptado) adaptarParrafo(e.target);
+            }, 350);
+          } else enPantalla.delete(e.target);
+        }
+      },
+      { rootMargin: '150px 0px' }
+    );
+    ps.forEach((p) => !p.dataset.clyarAdaptado && observador.observe(p));
+    return { ok: true, total: ps.length };
+  }
+
+  const enPantalla = new Set();
+  const esperarVisible = () =>
+    document.hidden ? new Promise((r) => document.addEventListener('visibilitychange', r, { once: true })) : null;
+
+  async function adaptarParrafo(p) {
+    if (p.dataset.clyarAdaptado || retirado) return;
+    p.dataset.clyarAdaptado = 'cargando';
+    guardarOriginal(p);
+    p.classList.add('clyar-cargando');
+    const original = textoLimpio(p);
+    await esperarVisible(); // en pestañas ocultas no se gasta IA
+    const r = await ia('simplificar', original, () => enPantalla.has(p) && !retirado);
+    p.classList.remove('clyar-cargando');
+    if (!r) {
+      // ya no estaba en pantalla: se adaptará cuando el usuario vuelva a él
+      delete p.dataset.clyarAdaptado;
+      if (observador) observador.observe(p);
+      return;
+    }
+    if (!originales.has(p)) return; // se restableció mientras tanto
+
+    p.innerHTML = '';
+    const texto = el('span', 'clyar-texto', r.resultado);
+    const btn = el('button', 'clyar-ui clyar-ver-original', 'Ver original');
+    btn.type = 'button';
+    btn.title = 'Cambiar entre el texto adaptado y el original';
+    let viendoOriginal = false;
+    btn.addEventListener('click', () => {
+      viendoOriginal = !viendoOriginal;
+      if (viendoOriginal) texto.innerHTML = originales.get(p);
+      else texto.textContent = r.resultado;
+      btn.textContent = viendoOriginal ? 'Ver adaptado' : 'Ver original';
+      p.classList.toggle('clyar-adaptado', !viendoOriginal);
+    });
+    p.append(texto, btn);
+    p.dataset.clyarAdaptado = '1';
+    p.dataset.clyarAdaptadoTexto = r.resultado;
+    p.classList.add('clyar-adaptado');
+    // volver a poner decoraciones que estuvieran activas
+    if (document.querySelector('.clyar-kw')) envolverClave([p]);
+    // el texto adaptado puede traer de nuevo los emojis del original: también fuera
+    if (ajustes && ajustes.profile) sacarIconosDe(p, parrafos().indexOf(p));
+  }
+
+  // ---------------------------------------- Tarea 1: tarjeta sobre la selección
+  function bloqueDe(nodo) {
+    let e = nodo.nodeType === 1 ? nodo : nodo.parentElement;
+    return e.closest('p, li, blockquote, dd, h1, h2, h3, div') || e;
+  }
+
+  async function tarjetaSeleccion(tarea, texto, rango) {
+    texto = (texto || '').trim();
+    const ancla = rango ? bloqueDe(rango.endContainer) : parrafos()[0] || document.body.firstElementChild;
+    const t = el('div', 'clyar-ui clyar-tarjeta');
+    t.setAttribute('role', 'region');
+    t.setAttribute('aria-label', tarea === 'resumir' ? 'Resumen de CLYAR' : 'Texto simplificado por CLYAR');
+    t.innerHTML = `
+      <div class="clyar-tarjeta-cab">
+        <span>${tarea === 'resumir' ? '📝 Resumen' : '✨ Texto simplificado'}</span>
+        <span class="clyar-motor"></span>
+      </div>
+      <div class="clyar-tarjeta-cuerpo">Procesando…</div>
+      <div class="clyar-tarjeta-pie">
+        <button type="button" data-a="original">Ver original</button>
+        <button type="button" data-a="voz">🔊 Escuchar</button>
+        <button type="button" data-a="cerrar">Cerrar ✕</button>
+      </div>`;
+    ancla.after(t);
+    const cuerpo = t.querySelector('.clyar-tarjeta-cuerpo');
+
+    const nPalabras = texto.split(/\s+/).filter(Boolean).length;
+    if (nPalabras < 8) {
+      cuerpo.innerHTML = '';
+      cuerpo.append(
+        el('p', 'clyar-error', '⚠️ El texto seleccionado es muy corto para simplificarlo.'),
+        el('p', '', `Has seleccionado: «${texto}». Selecciona al menos una frase completa y vuelve a probar.`)
+      );
+      t.querySelector('[data-a="original"]').remove();
+      t.querySelector('[data-a="voz"]').remove();
+    } else {
+      const r = await ia(tarea, texto);
+      const resultado = r.resultado;
+      cuerpo.innerHTML = '';
+      if (resultado && typeof resultado === 'object') {
+        // resumen: idea + puntos + datos importantes
+        if (resultado.idea) cuerpo.append(el('p', 'clyar-res-idea', `💡 ${resultado.idea}`));
+        const ul = el('ul');
+        (resultado.puntos || []).forEach((x) => ul.append(el('li', '', x)));
+        cuerpo.append(ul);
+        if (resultado.datos && resultado.datos.length) {
+          const d = el('div', 'clyar-datos');
+          d.append(el('span', 'clyar-datos-tit', 'Datos importantes:'));
+          resultado.datos.forEach((x) => d.append(el('span', 'clyar-chip', x)));
+          cuerpo.append(d);
+        }
+        t.dataset.texto = [resultado.idea, ...(resultado.puntos || [])].join(' ');
+      } else {
+        cuerpo.append(el('p', '', resultado));
+        t.dataset.texto = resultado;
+      }
+      t.querySelector('.clyar-motor').textContent = r.motor === 'ia' ? 'IA de Chrome' : 'Modo demo';
+      const orig = el('blockquote', 'clyar-original', texto);
+      orig.hidden = true;
+      cuerpo.append(orig);
+    }
+
+    t.addEventListener('click', (e) => {
+      const a = e.target.dataset.a;
+      if (a === 'cerrar') t.remove();
+      if (a === 'original') {
+        const o = t.querySelector('.clyar-original');
+        o.hidden = !o.hidden;
+        e.target.textContent = o.hidden ? 'Ver original' : 'Ocultar original';
+      }
+      if (a === 'voz') leer([t.dataset.texto]);
+    });
+    t.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // Botón flotante al seleccionar texto
+  let flotante = null;
+  function quitarFlotante() {
+    if (flotante) flotante.remove();
+    flotante = null;
+  }
+
+  document.addEventListener('mouseup', (e) => {
+    if (retirado) return;
+    if (!ajustes || !ajustes.active) return;
+    if (e.target.closest && e.target.closest('.clyar-ui')) return;
+    setTimeout(() => {
+      const sel = window.getSelection();
+      const texto = sel ? sel.toString().trim() : '';
+      quitarFlotante();
+      if (!texto || sel.rangeCount === 0) return;
+      const rango = sel.getRangeAt(0).cloneRange();
+      const rect = rango.getBoundingClientRect();
+      flotante = el('div', 'clyar-ui clyar-flotante');
+      flotante.innerHTML =
+        '<button type="button" data-t="simplificar">✨ Simplificar</button><button type="button" data-t="resumir">📝 Resumir</button>';
+      flotante.style.top = `${window.scrollY + rect.bottom + 8}px`;
+      flotante.style.left = `${Math.max(8, window.scrollX + rect.left)}px`;
+      flotante.addEventListener('mousedown', (ev) => ev.preventDefault());
+      flotante.addEventListener('click', (ev) => {
+        const t = ev.target.dataset.t;
+        if (!t) return;
+        quitarFlotante();
+        tarjetaSeleccion(t, texto, rango);
+      });
+      document.body.append(flotante);
+    }, 10);
+  });
+  document.addEventListener('mousedown', (e) => {
+    if (retirado) return;
+    if (flotante && !flotante.contains(e.target)) quitarFlotante();
+  });
+
+  // ------------------------------------------- Tarea 9: resaltar ideas clave
+  async function obtenerClave() {
+    if (!palabrasClave) {
+      const r = await ia('ideasClave', textoPagina());
+      palabrasClave = (r.resultado || []).map((w) => String(w).toLowerCase().trim()).filter((w) => w.length > 2);
+    }
+    return palabrasClave;
+  }
+
+  function envolverClave(ps) {
+    if (!palabrasClave) return;
+    ps.forEach((p) => {
+      guardarOriginal(p);
+      envolver(p, palabrasClave, (w) => el('mark', 'clyar-kw', w));
+    });
+  }
+
+  async function resaltar(reanalizar = false) {
+    const ps = parrafos();
+    if (!ps.length) return { ok: false, error: 'No hay texto para analizar en esta página.' };
+    marcarParrafos(ps);
+    desenvolver('.clyar-kw');
+    if (reanalizar) palabrasClave = null;
+    await obtenerClave();
+    envolverClave(ps);
+    document.documentElement.classList.add('clyar-kw-marcar');
+    return { ok: true, palabras: palabrasClave };
+  }
+
+  function quitarResaltado() {
+    document.documentElement.classList.remove('clyar-kw-marcar');
+    if (!ajustes || !(ajustes.typo.enabled && ajustes.typo.boldKeywords)) desenvolver('.clyar-kw');
+  }
+
+  // ------------------------------------------ Sinónimos y vocabulario difícil
+  let tooltip = null;
+  async function vocabulario() {
+    const ps = parrafos();
+    if (!ps.length) return { ok: false, error: 'No hay texto para analizar en esta página.' };
+    marcarParrafos(ps);
+    desenvolver('.clyar-vocab');
+    const r = await ia('vocabulario', textoPagina());
+    const lista = (r.resultado || []).filter((x) => x && x.palabra);
+    ultimoVocab = lista;
+    const mapa = new Map(lista.map((x) => [x.palabra.toLowerCase(), x.explicacion]));
+    ps.forEach((p) => {
+      guardarOriginal(p);
+      envolver(p, [...mapa.keys()], (w) => {
+        const s = el('span', 'clyar-vocab', w);
+        s.tabIndex = 0;
+        s.dataset.exp = mapa.get(w.toLowerCase()) || '';
+        return s;
+      });
+    });
+    return { ok: true, total: mapa.size, motor: r.motor };
+  }
+
+  // Solo texto: los pictogramas están en su ventana aparte, no dentro del texto
+  function mostrarTooltip(span) {
+    ocultarTooltip();
+    tooltip = el('div', 'clyar-ui clyar-tooltip');
+    tooltip.setAttribute('role', 'tooltip');
+    tooltip.innerHTML = '<div><strong></strong><p></p><small>Nivel léxico: básico</small></div>';
+    tooltip.querySelector('strong').textContent = span.textContent;
+    tooltip.querySelector('p').textContent = span.dataset.exp;
+    const r = span.getBoundingClientRect();
+    tooltip.style.top = `${window.scrollY + r.bottom + 6}px`;
+    tooltip.style.left = `${Math.max(8, window.scrollX + r.left - 20)}px`;
+    document.body.append(tooltip);
+  }
+  function ocultarTooltip() {
+    if (tooltip) tooltip.remove();
+    tooltip = null;
+  }
+  document.addEventListener('mouseover', (e) => {
+    if (retirado) return;
+    const s = e.target.closest && e.target.closest('.clyar-vocab');
+    if (s) mostrarTooltip(s);
+  });
+  document.addEventListener('mouseout', (e) => {
+    if (retirado) return;
+    if (e.target.closest && e.target.closest('.clyar-vocab')) ocultarTooltip();
+  });
+  document.addEventListener('focusin', (e) => {
+    if (retirado) return;
+    if (e.target.classList && e.target.classList.contains('clyar-vocab')) mostrarTooltip(e.target);
+  });
+  document.addEventListener('focusout', (e) => {
+    if (retirado) return;
+    if (e.target.classList && e.target.classList.contains('clyar-vocab')) ocultarTooltip();
+  });
+
+  // ----------------------------------------------------- Pictogramas ARASAAC
+  // Los pictogramas ya NO se meten en el texto: se muestran en su propia ventana
+  // (pictos/pictos.html). Aquí solo se dan las palabras y se señala dónde están.
+  let claveAmplia = null;
+  async function obtenerClaveAmplia() {
+    if (!claveAmplia) {
+      const base = await obtenerClave();
+      claveAmplia = [...new Set([...base, ...Mock.ideasClave(textoPagina(), 30)])];
+    }
+    return claveAmplia;
+  }
+
+  async function palabrasParaPictos(density) {
+    const ps = parrafos();
+    if (!ps.length) return { ok: false, error: 'Esta página no tiene texto suficiente.' };
+    const palabras = density === 'todas' ? await obtenerClaveAmplia() : await obtenerClave();
+    // lugares y nombres propios (p. ej. «España»: ARASAAC tiene su bandera)
+    const yaEsta = new Set(palabras.map((w) => w.toLowerCase()));
+    const lugares = Mock.entidades(textoPagina())
+      .filter((e) => !/\d/.test(e) && !/^[A-ZÁÉÍÓÚÑ]{2,}$/.test(e) && !yaEsta.has(e.toLowerCase()))
+      .slice(0, 20);
+    return { ok: true, title: document.title, palabras, lugares, iconos, vocab: ultimoVocab };
+  }
+
+  // Baja hasta el primer párrafo que contiene la palabra y lo ilumina un momento
+  function resaltarPalabra(palabra) {
+    const re = new RegExp(`(^|[^\\p{L}])${escapeRe(palabra)}(?=[^\\p{L}]|$)`, 'iu');
+    const ps = parrafos();
+    const p = ps.find((x) => re.test(textoLimpio(x)));
+    if (!p) return { ok: false };
+    if (foco) {
+      const k = foco.ps.indexOf(p);
+      if (k >= 0) {
+        irA(k);
+        return { ok: true };
+      }
+    }
+    p.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    p.classList.remove('clyar-destello');
+    void p.offsetWidth; // reinicia la animación si se pulsa dos veces
+    p.classList.add('clyar-destello');
+    setTimeout(() => p.classList.remove('clyar-destello'), 1600);
+    return { ok: true };
+  }
+
+  // ----------------------------------------------------------- Tipografía
+  const FUENTES = {
+    atkinson: "'Clyar Atkinson', 'Atkinson Hyperlegible', Verdana, sans-serif",
+    opendyslexic: "'Clyar OpenDyslexic', 'OpenDyslexic', 'Comic Sans MS', sans-serif",
+    verdana: 'Verdana, Tahoma, sans-serif',
+    arial: 'Arial, Helvetica, sans-serif'
+  };
+  const SELECTOR_TEXTO = 'p, li, blockquote, dd, dt, td, th, figcaption, h1, h2, h3, h4, h5, h6, label';
+
+  function estilo(id, css) {
+    let s = document.getElementById(id);
+    if (css === null) return s && s.remove();
+    if (!s) {
+      s = el('style');
+      s.id = id;
+      (document.head || document.documentElement).append(s);
+    }
+    s.textContent = css;
+  }
+
+  function cargarFuentes() {
+    if (document.getElementById('clyar-fuentes')) return;
+    estilo(
+      'clyar-fuentes',
+      `@font-face{font-family:'Clyar Atkinson';src:url('${chrome.runtime.getURL('fonts/AtkinsonHyperlegible-Regular.ttf')}')}
+       @font-face{font-family:'Clyar OpenDyslexic';src:url('${chrome.runtime.getURL('fonts/OpenDyslexic-Regular.otf')}')}`
+    );
+  }
+
+  function quitarTamanos() {
+    document.querySelectorAll('[data-clyar-fs]').forEach((e) => {
+      e.style.removeProperty('font-size');
+      if (e.dataset.clyarFsInline) e.style.fontSize = e.dataset.clyarFsInline;
+      if (!e.getAttribute('style')) e.removeAttribute('style');
+      delete e.dataset.clyarFs;
+      delete e.dataset.clyarFsInline;
+    });
+  }
+
+  // Claves de lo último aplicado: si un ajuste no cambia, no se vuelve a calcular
+  let claveTypo = '';
+  let claveContraste = '';
+  let claveVisual = '';
+  let claveCalma = '';
+  function olvidarClaves() {
+    claveTypo = claveContraste = claveVisual = claveCalma = claveAnuncios = claveIconos = '';
+  }
+
+  function aplicarTipografia() {
+    const t = ajustes.typo;
+    const clave = JSON.stringify(t);
+    if (clave === claveTypo) return;
+    claveTypo = clave;
+    const html = document.documentElement;
+    // tamaño: se escala cada bloque de texto respecto a su tamaño original
+    quitarTamanos();
+    if (!t.enabled) {
+      html.classList.remove('clyar-typo');
+      estilo('clyar-typo-estilo', null);
+      html.classList.remove('clyar-kw-negrita');
+      if (!html.classList.contains('clyar-kw-marcar')) desenvolver('.clyar-kw');
+      return;
+    }
+    cargarFuentes();
+    html.classList.add('clyar-typo');
+    const fuente = FUENTES[t.font];
+    estilo(
+      'clyar-typo-estilo',
+      `html.clyar-typo :is(${SELECTOR_TEXTO}):not(.clyar-ui):not(.clyar-ui *) {
+        ${fuente ? `font-family: ${fuente} !important;` : ''}
+        line-height: ${t.lineHeight} !important;
+        ${t.spacing ? 'letter-spacing: 0.08em !important; word-spacing: 0.16em !important;' : ''}
+        ${t.align === 'izquierda' ? 'text-align: left !important; hyphens: manual !important; font-style: normal !important; max-width: 70ch;' : ''}
+      }
+      ${t.weight && t.weight !== 'normal' ? `html.clyar-typo :is(p, li, blockquote, dd, dt, td, th, figcaption, label, span, a):not(.clyar-ui):not(.clyar-ui *) { font-weight: ${t.weight === 'negrita' ? 700 : 600} !important; }` : ''}`
+    );
+    if (t.size !== 100) {
+      const cajas = [...raiz().querySelectorAll(SELECTOR_TEXTO)].filter((e) => !e.closest('.clyar-ui') && !e.parentElement.closest(SELECTOR_TEXTO));
+      // fase 1: leer todos los tamaños (un solo cálculo de estilos)
+      const tamanos = cajas.map((e) => parseFloat(getComputedStyle(e).fontSize));
+      // fase 2: escribir todos los tamaños nuevos
+      cajas.forEach((e, k) => {
+        const actual = tamanos[k];
+        e.dataset.clyarFs = actual;
+        e.dataset.clyarFsInline = e.style.fontSize || '';
+        e.style.setProperty('font-size', `${(actual * t.size) / 100}px`, 'important');
+      });
+    }
+    html.classList.toggle('clyar-kw-negrita', !!t.boldKeywords);
+    if (t.boldKeywords && !document.querySelector('.clyar-kw')) {
+      obtenerClave().then(() => {
+        const ps = parrafos();
+        marcarParrafos(ps);
+        envolverClave(ps);
+      });
+    }
+  }
+
+  // --------------------------------------------------------- Alto contraste
+  // Zonas de foto y vídeo: el contraste NO les pinta fondo. Si no, las capas transparentes
+  // que los reproductores ponen encima de la imagen se volvían opacas y la tapaban.
+  const ZONA_MEDIO = 'figure, picture, video, [class*="player"], [class*="Player"], [class*="__media"], [class*="video-"]';
+  let observadorMedios = null;
+  function marcarMedios(raizBusqueda) {
+    if (!raizBusqueda || !raizBusqueda.querySelectorAll) return;
+    const zonas = [...raizBusqueda.querySelectorAll(ZONA_MEDIO)];
+    if (raizBusqueda.matches && raizBusqueda.matches(ZONA_MEDIO)) zonas.push(raizBusqueda);
+    for (const z of zonas) {
+      if (z.closest('.clyar-ui')) continue;
+      [z, ...z.querySelectorAll('*')].forEach((e) => {
+        // los pies de foto sí se colorean (son texto)
+        if (!e.closest('figcaption')) e.classList.add('clyar-medio');
+      });
+    }
+  }
+  function vigilarMedios() {
+    if (observadorMedios) return;
+    let pendientes = [];
+    let temporizador = null;
+    observadorMedios = new MutationObserver((cambios) => {
+      for (const c of cambios) for (const n of c.addedNodes) if (n.nodeType === 1) pendientes.push(n);
+      if (temporizador || !pendientes.length) return;
+      temporizador = setTimeout(() => {
+        const lote = pendientes;
+        pendientes = [];
+        temporizador = null;
+        lote.forEach((n) => {
+          if (!n.isConnected) return;
+          // nodos nuevos dentro de una zona de medio ya marcada, o zonas nuevas
+          if (n.parentElement && n.parentElement.closest('.clyar-medio')) [n, ...n.querySelectorAll('*')].forEach((e) => e.classList.add('clyar-medio'));
+          else marcarMedios(n);
+        });
+      }, 400);
+    });
+    observadorMedios.observe(document.body, { childList: true, subtree: true });
+  }
+  function desmarcarMedios() {
+    if (observadorMedios) observadorMedios.disconnect();
+    observadorMedios = null;
+    document.querySelectorAll('.clyar-medio').forEach((e) => {
+      e.classList.remove('clyar-medio');
+      if (!e.classList.length) e.removeAttribute('class');
+    });
+  }
+
+  function aplicarContraste() {
+    const c = ajustes.contrast;
+    const clave = JSON.stringify(c);
+    if (clave === claveContraste) return;
+    claveContraste = clave;
+    const html = document.documentElement;
+    if (!c.enabled) {
+      html.classList.remove('clyar-contraste');
+      estilo('clyar-contraste-estilo', null);
+      desmarcarMedios();
+      return;
+    }
+    html.classList.add('clyar-contraste');
+    marcarMedios(document.body);
+    vigilarMedios();
+    const borde = { normal: '1px', marcado: '2px', ultra: '4px' }[c.border] || '2px';
+    estilo(
+      'clyar-contraste-estilo',
+      `html.clyar-contraste, html.clyar-contraste body,
+       html.clyar-contraste body :not(img, video, svg, picture, canvas, iframe, .clyar-regla, .clyar-velo, .clyar-medio) {
+         background-color: ${c.bg} !important; color: ${c.fg} !important; border-color: ${c.fg} !important;
+         text-shadow: none !important; box-shadow: none !important;
+       }
+       html.clyar-contraste body a, html.clyar-contraste body a * { color: ${c.link} !important; text-decoration: underline !important; }
+       html.clyar-contraste mark.clyar-kw { background: ${c.link} !important; color: ${c.bg} !important; }
+       html.clyar-contraste img { outline: ${borde} solid ${c.fg}; }
+       html.clyar-contraste :is(button, input, select, textarea) { outline: ${borde} solid ${c.fg} !important; }
+       html.clyar-contraste .clyar-adaptado { border-left-color: ${c.link} !important; }`
+    );
+  }
+
+  // ------------------------------------- Puntero, foco, enlaces y grises
+  function cursorSVG(px) {
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${px}' height='${px}' viewBox='0 0 24 24'><path d='M3 2l7 19 2.6-7.4L20 11z' fill='%23facc15' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'/></svg>`;
+    return `url("data:image/svg+xml;utf8,${svg}") 2 2, auto`;
+  }
+  function aplicarVisual() {
+    const v = ajustes.visual || {};
+    const color = ajustes.contrast.enabled ? ajustes.contrast.link : '#facc15';
+    const clave = JSON.stringify(v) + color;
+    if (clave === claveVisual) return;
+    claveVisual = clave;
+    const css = [];
+    if (v.cursor === 'grande' || v.cursor === 'enorme') css.push(`html, html * { cursor: ${cursorSVG(v.cursor === 'enorme' ? 64 : 44)} !important; }`);
+    if (v.anilloFoco) css.push(`html *:focus { outline: 4px solid ${color} !important; outline-offset: 3px !important; box-shadow: 0 0 0 7px #000 !important; }`);
+    if (v.subrayarEnlaces) css.push('html a:not(.clyar-ui *) { text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: 3px !important; }');
+    if (v.grises) css.push('html { filter: grayscale(1) !important; }');
+    estilo('clyar-visual-estilo', css.length ? css.join('\n') : null);
+  }
+
+  // ------------------------------------------------------- Regla de lectura
+  let regla = null;
+  const COLORES_REGLA = { celeste: '125, 211, 252', amarillo: '250, 204, 21', rosa: '249, 168, 212', verde: '134, 239, 172' };
+  let reglaY = 0;
+  let reglaPendiente = false;
+  const altoRegla = () => 22 + 26 * ((ajustes && ajustes.regla && ajustes.regla.lineas) || 2);
+  function moverRegla(e) {
+    if (retirado) return;
+    reglaY = e.clientY;
+    if (reglaPendiente || !regla) return;
+    reglaPendiente = true;
+    requestAnimationFrame(() => {
+      reglaPendiente = false;
+      if (regla) regla.style.transform = `translateY(${reglaY - altoRegla() / 2}px)`;
+    });
+  }
+  function aplicarRegla() {
+    if (ajustes.ruler && !regla) {
+      regla = el('div', 'clyar-ui clyar-regla');
+      regla.setAttribute('aria-hidden', 'true');
+      document.body.append(regla);
+      document.addEventListener('mousemove', moverRegla);
+    }
+    if (ajustes.ruler && regla) {
+      const rgb = COLORES_REGLA[ajustes.regla.color] || COLORES_REGLA.celeste;
+      regla.style.setProperty('--clyar-regla-rgb', rgb);
+      regla.style.height = `${altoRegla()}px`;
+    } else if (!ajustes.ruler && regla) {
+      regla.remove();
+      regla = null;
+      document.removeEventListener('mousemove', moverRegla);
+    }
+  }
+
+  // ---------------------------------------------------- Modo foco (TDAH)
+  let foco = null; // { ps, i, barra }
+  function aplicarFoco() {
+    const html = document.documentElement;
+    if (ajustes.focus && !foco) {
+      const ps = parrafos();
+      if (!ps.length) return;
+      marcarParrafos(ps);
+      const barra = el('div', 'clyar-ui clyar-foco-barra');
+      barra.setAttribute('role', 'toolbar');
+      barra.setAttribute('aria-label', 'Lectura enfocada');
+      barra.innerHTML = `<div class="clyar-foco-textos"><span class="clyar-foco-info"></span><span class="clyar-foco-tiempo"></span>
+        <span class="clyar-foco-progreso" aria-hidden="true"><span></span></span></div>
+        <button type="button" data-d="-1" aria-label="Párrafo anterior">↑</button>
+        <button type="button" data-d="1" aria-label="Párrafo siguiente">↓</button>
+        <button type="button" data-d="0" aria-label="Leer en voz alta este párrafo">🔊</button>`;
+      document.body.append(barra);
+      foco = { ps, i: 0, barra, palabras: ps.map((p) => textoLimpio(p).split(/\s+/).length) };
+      barra.addEventListener('click', (e) => {
+        const d = e.target.dataset.d;
+        if (d === undefined) return;
+        if (d === '0') leer([textoLimpio(foco.ps[foco.i])]);
+        else irA(foco.i + Number(d));
+      });
+      html.classList.add('clyar-foco');
+      irA(0);
+    } else if (!ajustes.focus && foco) {
+      foco.barra.remove();
+      document.querySelectorAll('.clyar-foco-actual').forEach((p) => p.classList.remove('clyar-foco-actual'));
+      html.classList.remove('clyar-foco');
+      foco = null;
+      chrome.runtime.sendMessage({ type: 'clyar-estado', foco: null }).catch(() => {});
+    }
+  }
+  function irA(i) {
+    if (!foco) return;
+    foco.i = Math.max(0, Math.min(foco.ps.length - 1, i));
+    foco.ps.forEach((p, k) => p.classList.toggle('clyar-foco-actual', k === foco.i));
+    foco.ps[foco.i].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const est = estadoFoco();
+    foco.barra.querySelector('.clyar-foco-info').textContent = `Párrafo enfocado · ${est.actual} de ${est.total}`;
+    foco.barra.querySelector('.clyar-foco-tiempo').textContent = est.minutos > 0 ? `Te quedan ~${est.minutos} min` : '¡Último párrafo!';
+    foco.barra.querySelector('.clyar-foco-progreso span').style.width = `${est.porcentaje}%`;
+    chrome.runtime.sendMessage({ type: 'clyar-estado', foco: est }).catch(() => {});
+  }
+
+  // Lectura media en pantalla: ~200 palabras por minuto
+  function estadoFoco() {
+    if (!foco) return null;
+    const restantes = foco.palabras.slice(foco.i).reduce((a, b) => a + b, 0);
+    return {
+      actual: foco.i + 1,
+      total: foco.ps.length,
+      porcentaje: Math.round(((foco.i + 1) / foco.ps.length) * 100),
+      minutos: foco.i === foco.ps.length - 1 ? 0 : Math.max(1, Math.round(restantes / 200))
+    };
+  }
+
+  // ---------------------------------------------------- Pausas (TDAH)
+  let temporizadorPausa = null;
+  let minutosPausa = 0;
+  function aplicarPausas() {
+    if (ajustes.pausas === minutosPausa) return;
+    minutosPausa = ajustes.pausas;
+    clearInterval(temporizadorPausa);
+    temporizadorPausa = null;
+    if (!minutosPausa) return;
+    temporizadorPausa = setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      aviso(`⏸️ Llevas ${minutosPausa} minutos leyendo. ¡Buen trabajo! Haz una pausa corta si lo necesitas.`, 'ok', 9000);
+    }, minutosPausa * 60000);
+  }
+
+  // ---------------------------------------------- Brillo y antirreflejo
+  let velo = null;
+  function aplicarFiltro() {
+    const f = ajustes.filtro || { brillo: 100, antirreflejo: false };
+    const necesita = f.brillo < 100 || f.antirreflejo;
+    if (!necesita) {
+      if (velo) velo.remove();
+      velo = null;
+      return;
+    }
+    if (!velo) {
+      velo = el('div', 'clyar-ui clyar-velo');
+      velo.setAttribute('aria-hidden', 'true');
+      document.documentElement.append(velo);
+    }
+    const oscuridad = (100 - f.brillo) / 100;
+    // capa negra para bajar el brillo + tono cálido suave para reducir el reflejo azul
+    velo.style.background = f.antirreflejo
+      ? `linear-gradient(rgba(255, 170, 60, 0.10), rgba(255, 170, 60, 0.10)), rgba(0, 0, 0, ${oscuridad})`
+      : `rgba(0, 0, 0, ${oscuridad})`;
+  }
+
+  // ---------------------------------------------- Estadísticas para el panel
+  function estadisticas() {
+    const ps = parrafos();
+    const palabras = ps.map(textoLimpio).join(' ').split(/\s+/).filter(Boolean).length;
+    return {
+      ok: true,
+      parrafos: ps.length,
+      adaptados: document.querySelectorAll('[data-clyar-adaptado="1"]').length,
+      pictos: (palabrasClave || []).length, // pictogramas disponibles en su ventana
+      claves: document.querySelectorAll('.clyar-kw').length,
+      anunciosOcultos: claveAnuncios === 'true' ? document.querySelectorAll(`.clyar-anuncio-oculto, .clyar-anuncio-invisible, :is(${selectorAnuncios()})`).length : 0,
+      version,
+      palabras,
+      minutos: Math.max(1, Math.round(palabras / 200)),
+      foco: estadoFoco()
+    };
+  }
+
+  function irAParrafo(i) {
+    const ps = parrafos();
+    const p = ps[Math.max(0, Math.min(ps.length - 1, i))];
+    if (!p) return;
+    if (foco) {
+      const k = foco.ps.indexOf(p);
+      if (k >= 0) return irA(k);
+    }
+    p.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    p.classList.add('clyar-destello');
+    setTimeout(() => p.classList.remove('clyar-destello'), 1600);
+  }
+  document.addEventListener('keydown', (e) => {
+    if (retirado) return;
+    if (!foco || e.target.closest('input, textarea, [contenteditable]')) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      irA(foco.i + 1);
+    }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      irA(foco.i - 1);
+    }
+  });
+
+  // «Ocultar distracciones»: clases EXACTAS (~=) en vez de trozos de texto, y nunca se oculta
+  // nada que sea o contenga una figura, una foto, un vídeo o texto del artículo.
+  const CSS_CALMA = `:is(aside, iframe:not(main iframe, article iframe), [class^="ad-"], [class*=" ad-"], [id^="ad-"],
+      [class~="advert"], [class~="advertisement"], [id^="advert"], [class~="banner"], [class~="ad-banner"], [id~="banner"],
+      [class~="newsletter"], [class~="newsletter-box"], [class~="sidebar"], [id~="sidebar"], [class~="related"],
+      [class~="related-articles"], [class~="related-posts"], [class~="popup"], [class~="modal-popup"])
+    :not(.clyar-ui, figure, picture, img, :has(figure, figcaption, picture, img, video)) { display: none !important; }
+    video { filter: grayscale(1); }`;
+  function aplicarCalma() {
+    const on = !!ajustes.hideDistractions;
+    const clave = String(on);
+    if (clave === claveCalma) return;
+    claveCalma = clave;
+    document.documentElement.classList.toggle('clyar-calma', on);
+    estilo('clyar-calma-estilo', on ? CSS_CALMA : null);
+    invalidarParrafos();
+  }
+
+  // ------------------------------------------------------- Voz (lectura)
+  let leyendo = null;
+  function leer(textos, elementos = []) {
+    pararVoz();
+    const voces = speechSynthesis.getVoices();
+    const voz = voces.find((v) => v.lang === 'es-ES') || voces.find((v) => v.lang.startsWith('es'));
+    textos.forEach((t, i) => {
+      // frases cortas: Chrome corta las locuciones muy largas
+      Mock.frases(t).forEach((f, j) => {
+        const u = new SpeechSynthesisUtterance(f);
+        u.lang = 'es-ES';
+        if (voz) u.voice = voz;
+        u.rate = (ajustes && ajustes.voice.rate) || 0.9;
+        if (elementos[i] && j === 0) {
+          u.onstart = () => {
+            document.querySelectorAll('.clyar-leyendo').forEach((x) => x.classList.remove('clyar-leyendo'));
+            elementos[i].classList.add('clyar-leyendo');
+            elementos[i].scrollIntoView({ behavior: 'smooth', block: 'center' });
+          };
+        }
+        speechSynthesis.speak(u);
+      });
+    });
+    leyendo = true;
+  }
+  function pararVoz() {
+    speechSynthesis.cancel();
+    document.querySelectorAll('.clyar-leyendo').forEach((x) => x.classList.remove('clyar-leyendo'));
+    leyendo = null;
+  }
+
+  // ----------------------------------------------------------- Sin anuncios
+  // El bloqueo de red lo hace Chrome (reglas/anuncios.json). Aquí se ocultan los huecos que
+  // quedan y los anuncios que sirve la propia web:
+  //  · selectores precisos (clases exactas ~=, prefijos de id de redes publicitarias),
+  //  · selectores por sitio (reglas/cosmeticos.js),
+  //  · heurísticas: etiqueta «Publicidad» (texto, atributo o ::before/::after) y tamaños IAB.
+  // Veto: nunca se oculta un elemento que ES o CONTIENE una figura, un pie de foto, un vídeo
+  // o texto del artículo. La etiqueta de publicidad gana a «contiene una imagen grande».
+  const SELECTORES_ANUNCIO = [
+    'ins.adsbygoogle', '[id^="div-gpt-ad"]', '[id^="google_ads_iframe"]', '[id^="gpt-ad-"]', '[id^="dfp-ad"]',
+    'iframe[src*="doubleclick.net"]', 'iframe[src*="googlesyndication"]', 'iframe[id^="google_ads"]', 'iframe[name^="google_ads"]',
+    '[id^="taboola-"]', '.trc_related_container', '.OUTBRAIN', '[id^="outbrain_widget"]',
+    '.publicidad', '[id^="publicidad"]', '.ue-c-ad', '.ue-c-ad--label', '[class~="ad-slot"]', '[class~="adslot"]',
+    '[class~="ad-container"]', '[class~="ad-wrapper"]', '[class~="ad-banner"]', '[class~="advertisement"]', '[id^="ad-slot"]',
+    '[data-ad-slot]', '[data-adunit]', '[data-google-query-id]', '[aria-label="Publicidad"]', '[aria-label="Advertisement"]',
+    '[aria-roledescription="Publicidad"]', '.seedtag-container', '[id^="sas_"]', '[id^="teads"]', '[class~="patrocinado"]',
+    '[class~="sponsored-content"]'
+  ].join(', ');
+  // Lo que nunca se oculta (el elemento lo es o lo contiene)
+  const VETO = 'figure, figcaption, video, picture';
+  // Reproductores de vídeo: lo que haya de anuncio dentro se hace invisible, sin display:none
+  const REPRODUCTOR = 'video, [class*="player"], [class*="Player"]';
+  // Marcadores inequívocos de anuncio dentro de un reproductor (IMA / VAST / AdChoices)
+  const ANUNCIO_EN_REPRODUCTOR = [
+    '[class*="ima-ad"]', '.videoAdUi', '[class*="ad-overlay"]', '[class*="adOverlay"]', 'iframe[id^="aswift"]',
+    'iframe[src*="googlesyndication"]', 'iframe[src*="doubleclick.net"]', 'iframe[src*="2mdn.net"]',
+    '[aria-label*="AdChoices" i]', '[title*="AdChoices" i]'
+  ].join(', ');
+  // Fotos y reproductores: para los iconos del texto (no se tocan las imágenes de ahí)
+  const PROTEGIDO = 'figure, video, picture, [class*="player"], [class*="Player"], [class*="__media"]';
+  // Candidatos para mirar su ::before y sus data-ad* (solo estos, para no recorrer toda la página)
+  const CANDIDATOS = '[class*="publi" i], [class*="advert" i], [class*="sponsor" i], [class*="patrocin" i], [class~="ad"], [class*="-ad" i], [class*="ad-" i], [class*="_ad" i], [id*="-ad" i], [id*="ad-" i], [id*="publi" i]';
+
+  function selectoresDelSitio() {
+    const h = location.hostname.replace(/^www\./, '');
+    const mapa = globalThis.ClyarCosmeticos || {};
+    return Object.entries(mapa)
+      .filter(([d]) => h === d || h.endsWith(`.${d}`))
+      .flatMap(([, sel]) => sel);
+  }
+  function selectorAnuncios() {
+    return [SELECTORES_ANUNCIO, ...selectoresDelSitio()].join(', ');
+  }
+  function cssAnuncios() {
+    const sel = selectorAnuncios();
+    return `
+  :is(${sel}):not(.clyar-ui, ${VETO}, :has(${VETO}), :is(${REPRODUCTOR}) *) { display: none !important; }
+  :is(${REPRODUCTOR}) :is(${sel}, ${ANUNCIO_EN_REPRODUCTOR}):not(video, :has(video)) { opacity: 0 !important; pointer-events: none !important; }`;
+  }
+
+  const ETIQUETA_ANUNCIO = /^(publicidad|anuncio|anuncios|patrocinado|contenido patrocinado|advertisement|sponsored)$/i;
+  const TAMANOS_IAB = [[300, 250], [728, 90], [970, 250], [970, 90], [320, 50], [320, 100], [300, 600], [160, 600], [336, 280], [468, 60], [300, 50]];
+  let claveAnuncios = '';
+  let observadorAnuncios = null;
+  let sitioPermitido = false;
+
+  // ¿Contiene una foto o un vídeo de verdad? Entiende la carga diferida: una foto que aún
+  // no ha llegado mide 0×0, pero sus atributos (width/height, data-src, srcset…) la delatan.
+  function tieneMedioGrande(e) {
+    for (const m of e.querySelectorAll('video, img, picture')) {
+      const r = m.getBoundingClientRect();
+      if (r.width >= 200 && r.height >= 120) return true;
+      if (m.tagName !== 'IMG') continue;
+      const w = Number(m.getAttribute('width')) || m.naturalWidth;
+      const h = Number(m.getAttribute('height')) || m.naturalHeight;
+      if (w >= 200 && h >= 120) return true;
+      const diferida = m.loading === 'lazy' || m.hasAttribute('data-src') || m.hasAttribute('data-srcset') || m.hasAttribute('srcset') || /lazy/i.test(m.className);
+      if (diferida && (!m.complete || m.naturalWidth <= 2)) return true; // foto todavía sin cargar
+    }
+    return false;
+  }
+
+  function tieneTextoArticulo(e) {
+    if (e.matches('p') && e.textContent.trim().length > 120) return true;
+    for (const p of e.querySelectorAll('p')) if (p.textContent.trim().length > 120) return true;
+    return false;
+  }
+
+  // porEtiqueta: la etiqueta «Publicidad» es señal fuerte y gana a «contiene imagen grande»
+  function ocultarAnuncio(e, porEtiqueta = false) {
+    if (!e || e === document.body || e === document.documentElement || e.closest('.clyar-ui')) return;
+    if (e.matches(VETO) || e.querySelector(VETO) || tieneTextoArticulo(e)) return; // veto absoluto
+    if (!porEtiqueta && (e.matches('img') || tieneMedioGrande(e))) return;
+    if (e.matches('video') || e.querySelector('video')) return; // nunca el vídeo ni sus controles
+    // dentro de un reproductor: invisible pero sin quitarlo (no se para el vídeo)
+    e.classList.add(e.parentElement && e.parentElement.closest(REPRODUCTOR) ? 'clyar-anuncio-invisible' : 'clyar-anuncio-oculto');
+  }
+
+  // Menús, pies de página y enlaces: «Publicidad» ahí es el enlace «Anúnciate con nosotros»,
+  // no un anuncio (falso positivo encontrado en marca.com y elmundo.es)
+  const NO_ES_ETIQUETA = 'a, button, nav, footer, header, menu, [role="navigation"], [role="menu"], [role="menubar"], [role="contentinfo"]';
+
+  // Etiqueta → oculta el contenedor si solo tiene la etiqueta y el hueco del anuncio
+  function ocultarPorEtiqueta(et) {
+    if (et.closest(NO_ES_ETIQUETA)) return;
+    const cont = et.parentElement;
+    if (cont && cont !== document.body && cont.textContent.trim().length <= 30 && !cont.querySelector('figcaption')) ocultarAnuncio(cont, true);
+    else ocultarAnuncio(et, true);
+  }
+
+  // Heurísticas baratas (se ejecutan al momento)
+  function buscarAnuncios(raizBusqueda) {
+    if (!raizBusqueda || !raizBusqueda.querySelectorAll) return;
+    // 1) etiquetas de texto
+    const walker = document.createTreeWalker(raizBusqueda, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.nodeValue.length < 40 && ETIQUETA_ANUNCIO.test(n.nodeValue.trim()) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT)
+    });
+    const etiquetas = [];
+    while (walker.nextNode()) etiquetas.push(walker.currentNode.parentElement);
+    etiquetas.forEach((et) => et && ocultarPorEtiqueta(et));
+    // 2) etiquetas en atributos (aria-roledescription, aria-label, title)
+    for (const e of raizBusqueda.querySelectorAll('[aria-roledescription], [aria-label], [title]')) {
+      const v = (e.getAttribute('aria-roledescription') || e.getAttribute('aria-label') || e.getAttribute('title') || '').trim();
+      if (v.length < 40 && ETIQUETA_ANUNCIO.test(v) && !e.closest(NO_ES_ETIQUETA)) ocultarAnuncio(e, true);
+    }
+    // 3) marcos con tamaño estándar de anuncio
+    for (const f of raizBusqueda.querySelectorAll('iframe')) {
+      const w = Number(f.getAttribute('width')) || f.offsetWidth;
+      const h = Number(f.getAttribute('height')) || f.offsetHeight;
+      if (TAMANOS_IAB.some(([a, b]) => Math.abs(a - w) <= 2 && Math.abs(b - h) <= 2)) ocultarAnuncio(f);
+    }
+    // 4) lo caro (::before y data-ad*) solo sobre candidatos y cuando el navegador esté libre
+    programarCandidatos(raizBusqueda);
+  }
+
+  const enEspera = typeof requestIdleCallback === 'function' ? (f) => requestIdleCallback(f, { timeout: 2000 }) : (f) => setTimeout(f, 200);
+  function programarCandidatos(raizBusqueda) {
+    enEspera(() => {
+      if (claveAnuncios !== 'true' || !raizBusqueda.isConnected) return;
+      const lista = [...raizBusqueda.querySelectorAll(CANDIDATOS)];
+      if (raizBusqueda.matches && raizBusqueda.matches(CANDIDATOS)) lista.push(raizBusqueda);
+      for (const e of lista.slice(0, 400)) {
+        if (e.classList.contains('clyar-anuncio-oculto') || e.closest('.clyar-ui')) continue;
+        const antes = getComputedStyle(e, '::before').content;
+        const despues = getComputedStyle(e, '::after').content;
+        const texto = `${antes} ${despues}`.replace(/["']|none|normal/g, '').trim();
+        if (texto && ETIQUETA_ANUNCIO.test(texto)) {
+          ocultarAnuncio(e, true); // la etiqueta «PUBLICIDAD» la pinta el CSS de la web
+          continue;
+        }
+        if ([...e.attributes].some((a) => /^data-(ad|ads)([-_]|$)/i.test(a.name))) ocultarAnuncio(e);
+      }
+    });
+  }
+
+  function aplicarSinAnuncios() {
+    const on = !!ajustes.sinAnuncios && !sitioPermitido;
+    const clave = String(on);
+    if (clave === claveAnuncios) return;
+    claveAnuncios = clave;
+    if (!on) return quitarSinAnuncios();
+    estilo('clyar-anuncios-estilo', cssAnuncios());
+    buscarAnuncios(document.body);
+    // páginas en directo: lo nuevo se revisa agrupado cada 500 ms
+    let pendientes = [];
+    let temporizador = null;
+    observadorAnuncios = new MutationObserver((cambios) => {
+      for (const c of cambios) for (const n of c.addedNodes) if (n.nodeType === 1 && !n.classList.contains('clyar-ui')) pendientes.push(n);
+      if (temporizador || !pendientes.length) return;
+      temporizador = setTimeout(() => {
+        const lote = pendientes;
+        pendientes = [];
+        temporizador = null;
+        lote.forEach((n) => n.isConnected && buscarAnuncios(n));
+      }, 500);
+    });
+    observadorAnuncios.observe(document.body, { childList: true, subtree: true });
+  }
+
+  function quitarSinAnuncios() {
+    if (observadorAnuncios) observadorAnuncios.disconnect();
+    observadorAnuncios = null;
+    estilo('clyar-anuncios-estilo', null);
+    document.querySelectorAll('.clyar-anuncio-oculto, .clyar-anuncio-invisible').forEach((e) => {
+      e.classList.remove('clyar-anuncio-oculto', 'clyar-anuncio-invisible');
+      if (!e.classList.length) e.removeAttribute('class');
+    });
+  }
+
+  // Webs donde el usuario ha permitido los anuncios
+  const dominioActual = () => location.hostname.replace(/^www\./, '');
+  async function leerSitioPermitido() {
+    try {
+      const { sitiosPermitidos = [] } = await chrome.storage.local.get('sitiosPermitidos');
+      sitioPermitido = sitiosPermitidos.some((d) => dominioActual() === d || dominioActual().endsWith(`.${d}`));
+    } catch (e) {
+      sitioPermitido = false;
+    }
+  }
+
+  // ------------------------------------------------ Emojis e iconos fuera del texto
+  // Los emojis e iconos que pone la propia web dentro del texto (p. ej. 🇪🇸) se ocultan
+  // del texto y se muestran solo en la ventana de pictogramas.
+  const RE_EMOJI = /(?:\p{Regional_Indicator}{2}|[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}](?:️|[\u{1F3FB}-\u{1F3FF}]|‍[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]️?)*)/gu;
+  let iconos = [];
+  let claveIconos = '';
+
+  function sacarIconosDe(p, idx) {
+    // imágenes pequeñas dentro del texto (emojis en imagen, banderas, iconos)
+    p.querySelectorAll('img:not(.clyar-icono-oculto)').forEach((img) => {
+      if (img.closest(`.clyar-ui, ${PROTEGIDO}`)) return; // fotos de figuras y reproductores: nunca
+      const pista = `${img.className} ${img.getAttribute('src') || ''}`;
+      const esEmoji = /emoji|emoticon|twemoji/i.test(pista) || RE_EMOJI.test(img.alt || '');
+      RE_EMOJI.lastIndex = 0;
+      // Una imagen sin cargar todavía (carga diferida) mide 0 o 1 px: NO es un icono,
+      // es una foto que aún no ha llegado. Solo cuenta como icono si ya cargó y es pequeña.
+      const r = img.getBoundingClientRect();
+      const pequena = img.complete && img.naturalWidth > 0 && img.naturalWidth <= 72 && r.width > 0 && r.width <= 48 && r.height <= 48;
+      if (esEmoji || pequena) {
+        img.classList.add('clyar-icono-oculto');
+        iconos.push({ tipo: 'img', valor: img.currentSrc || img.src, alt: img.alt || '', parrafo: idx });
+      }
+    });
+    // emojis escritos como texto
+    RE_EMOJI.lastIndex = 0;
+    if (!RE_EMOJI.test(p.textContent)) return;
+    RE_EMOJI.lastIndex = 0;
+    guardarOriginal(p);
+    const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.parentElement.closest('.clyar-ui, .clyar-icono-oculto, script, style') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT)
+    });
+    const nodos = [];
+    while (walker.nextNode()) nodos.push(walker.currentNode);
+    for (const n of nodos) {
+      const txt = n.nodeValue;
+      RE_EMOJI.lastIndex = 0;
+      if (!RE_EMOJI.test(txt)) continue;
+      RE_EMOJI.lastIndex = 0;
+      const frag = document.createDocumentFragment();
+      let ultimo = 0;
+      let m;
+      while ((m = RE_EMOJI.exec(txt))) {
+        frag.append(txt.slice(ultimo, m.index));
+        const s = el('span', 'clyar-icono-oculto', m[0]);
+        frag.append(s);
+        iconos.push({ tipo: 'emoji', valor: m[0], alt: '', parrafo: idx });
+        ultimo = m.index + m[0].length;
+      }
+      frag.append(txt.slice(ultimo));
+      n.replaceWith(frag);
+    }
+  }
+
+  function aplicarIconos() {
+    const clave = ajustes.profile ? 'fuera' : '';
+    if (clave === claveIconos) return;
+    claveIconos = clave;
+    if (!clave) return quitarIconos();
+    iconos = [];
+    parrafos().forEach((p, i) => sacarIconosDe(p, i));
+  }
+
+  function quitarIconos() {
+    document.querySelectorAll('img.clyar-icono-oculto').forEach((img) => {
+      img.classList.remove('clyar-icono-oculto');
+      if (!img.classList.length) img.removeAttribute('class');
+    });
+    document.querySelectorAll('span.clyar-icono-oculto').forEach((s) => s.replaceWith(document.createTextNode(s.textContent)));
+    document.querySelectorAll('[data-clyar-p]').forEach((p) => p.normalize());
+    iconos = [];
+  }
+
+  // -------------------------------------------------------- Restablecer
+  function restablecer() {
+    if (observador) observador.disconnect();
+    observador = null;
+    enPantalla.clear();
+    pararVoz();
+    quitarFlotante();
+    ocultarTooltip();
+    for (const [p, html] of originales) {
+      // Solo se reescribe el párrafo que se sustituyó por el texto adaptado. Las marcas
+      // (palabras clave, vocabulario, iconos) se deshacen abajo sin tocar el resto del HTML,
+      // para no recrear iframes ni otros elementos vivos de la página.
+      if (p.dataset.clyarAdaptado && p.innerHTML !== html) p.innerHTML = html;
+      p.classList.remove('clyar-adaptado', 'clyar-cargando', 'clyar-foco-actual');
+      delete p.dataset.clyarAdaptado;
+      delete p.dataset.clyarAdaptadoTexto;
+    }
+    originales.clear();
+    document.querySelectorAll('.clyar-ui').forEach((x) => x.remove());
+    desenvolver('.clyar-kw, .clyar-vocab');
+    quitarIconos();
+    quitarSinAnuncios();
+    document.querySelectorAll('.clyar-destello').forEach((e) => {
+      e.classList.remove('clyar-destello');
+      if (!e.classList.length) e.removeAttribute('class');
+    });
+    document.querySelectorAll('[data-clyar-p]').forEach((p) => {
+      delete p.dataset.clyarP;
+      p.classList.remove('clyar-adaptado', 'clyar-cargando', 'clyar-foco-actual', 'clyar-leyendo', 'clyar-destello');
+      if (!p.classList.length) p.removeAttribute('class');
+    });
+    document.documentElement.classList.remove('clyar-kw-marcar', 'clyar-kw-negrita', 'clyar-foco');
+    olvidarClaves();
+    invalidarParrafos();
+    foco = null;
+    regla = null;
+    velo = null;
+    document.removeEventListener('mousemove', moverRegla);
+  }
+
+  // ------------------------------------------------------ Aplicar ajustes
+  async function aplicarAjustes(nuevos) {
+    ajustes = nuevos;
+    if (!ajustes.active) {
+      restablecer();
+      ['clyar-typo', 'clyar-contraste', 'clyar-foco', 'clyar-calma'].forEach((c) => document.documentElement.classList.remove(c));
+      ['clyar-typo-estilo', 'clyar-contraste-estilo', 'clyar-visual-estilo', 'clyar-calma-estilo'].forEach((id) => estilo(id, null));
+      olvidarClaves();
+      quitarTamanos();
+      desmarcarMedios();
+      clearInterval(temporizadorPausa);
+      minutosPausa = 0;
+      return;
+    }
+    // Cada paso va protegido: si uno falla en una web concreta, los demás se aplican igual
+    // (antes un fallo cortaba la cadena y, por ejemplo, «Sin anuncios» no llegaba a aplicarse)
+    const pasos = [aplicarSinAnuncios, aplicarTipografia, aplicarContraste, aplicarRegla, aplicarFoco, aplicarCalma, aplicarFiltro, aplicarPausas, aplicarVisual, aplicarIconos];
+    for (const paso of pasos) {
+      try {
+        paso();
+      } catch (e) {
+        console.warn(`CLYAR: ${paso.name} falló en esta página`, e);
+      }
+    }
+  }
+
+  // ------------------------------------------------------ Datos de la página
+  function datosPagina() {
+    const ps = parrafos();
+    return {
+      title: document.title,
+      url: location.href,
+      parrafos: ps.map((p) => {
+        let original = textoLimpio(p);
+        if (originales.has(p)) {
+          // <template> es inerte: no crea iframes ni carga imágenes al analizar el HTML guardado
+          const t = document.createElement('template');
+          t.innerHTML = originales.get(p);
+          original = textoLimpio(t.content);
+        }
+        return { original, adaptado: p.dataset.clyarAdaptadoTexto || null };
+      })
+    };
+  }
+
+  // -------------------------------------------------------------- Mensajes
+  chrome.runtime.onMessage.addListener((msg, sender, responder) => {
+    if (retirado) return false;
+    const t = msg && msg.type;
+    const async = (p) => {
+      Promise.resolve(p).then(responder, (e) => responder({ ok: false, error: String(e.message || e) }));
+      return true;
+    };
+    switch (t) {
+      case 'ping':
+        responder({ ok: true });
+        return false;
+      case 'simplifyPage':
+        return async(simplificarPagina());
+      case 'highlight':
+        return async(msg.off ? (quitarResaltado(), { ok: true }) : resaltar(!!msg.reanalizar));
+      case 'vocab':
+        return async(vocabulario());
+      case 'getSelection':
+        responder({ ok: true, text: String(window.getSelection() || '').trim() });
+        return false;
+      case 'getPageData':
+        responder({ ok: true, ...datosPagina() });
+        return false;
+      case 'cardForSelection': {
+        const sel = window.getSelection();
+        const rango = sel && sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null;
+        tarjetaSeleccion(msg.task, msg.text || String(sel || ''), rango);
+        responder({ ok: true });
+        return false;
+      }
+      case 'tts': {
+        const sel = String(window.getSelection() || '').trim();
+        if (sel) leer([sel]);
+        else {
+          const ps = foco ? foco.ps.slice(foco.i) : parrafos();
+          if (!ps.length) {
+            responder({ ok: false, error: 'No hay texto para leer en esta página.' });
+            return false;
+          }
+          leer(ps.map(textoLimpio), ps);
+        }
+        responder({ ok: true });
+        return false;
+      }
+      case 'ttsStop':
+        pararVoz();
+        responder({ ok: true });
+        return false;
+      case 'reset':
+        restablecer();
+        aviso('Página restablecida: todo vuelve a estar como al principio.', 'ok');
+        responder({ ok: true });
+        return false;
+      case 'stats':
+        responder(estadisticas());
+        return false;
+      case 'focusMove':
+        if (foco) irA(foco.i + (msg.d || 0));
+        responder({ ok: !!foco, foco: estadoFoco() });
+        return false;
+      case 'focusRead':
+        if (foco) leer([textoLimpio(foco.ps[foco.i])]);
+        responder({ ok: !!foco });
+        return false;
+      case 'pictoPalabras':
+        return async(palabrasParaPictos(msg.density));
+      case 'resaltarIcono': {
+        const ic = iconos[msg.i];
+        if (ic) irAParrafo(ic.parrafo);
+        responder({ ok: !!ic });
+        return false;
+      }
+      case 'resaltarPalabra':
+        responder(resaltarPalabra(String(msg.palabra || '')));
+        return false;
+      case 'irAParrafo':
+        irAParrafo(msg.i || 0);
+        responder({ ok: true });
+        return false;
+      case 'toast':
+        aviso(msg.text, msg.kind);
+        responder({ ok: true });
+        return false;
+    }
+    return false;
+  });
+
+  // Cambios de ajustes (desde el panel o la bienvenida) se aplican en todas las pestañas
+  // requestAnimationFrame: varios cambios seguidos se aplican una sola vez, y en las
+  // pestañas que no se están viendo no se ejecuta hasta que el usuario vuelve a ellas.
+  let ajustesPendientes = null;
+  let aplicacionProgramada = false;
+  function programarAjustes(s) {
+    ajustesPendientes = s;
+    if (aplicacionProgramada) return;
+    aplicacionProgramada = true;
+    requestAnimationFrame(() => {
+      aplicacionProgramada = false;
+      const x = ajustesPendientes;
+      ajustesPendientes = null;
+      if (x) aplicarAjustes(x);
+    });
+  }
+  chrome.storage.onChanged.addListener((cambios, zona) => {
+    if (retirado || zona !== 'local') return;
+    if (cambios.settings) programarAjustes(mezclarDefecto(cambios.settings.newValue));
+    if (cambios.sitiosPermitidos && ajustes) {
+      leerSitioPermitido().then(() => {
+        claveAnuncios = '';
+        aplicarSinAnuncios();
+      });
+    }
+  });
+
+  const mezclarDefecto = (s) => ClyarPerfiles.mezclar(ClyarPerfiles.DEFAULTS, s);
+
+  Promise.all([leerSitioPermitido(), chrome.storage.local.get('settings')]).then(([, { settings }]) =>
+    programarAjustes(mezclarDefecto(settings))
+  );
+})();
