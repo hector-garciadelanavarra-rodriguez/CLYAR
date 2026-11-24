@@ -1,0 +1,3 @@
+No se ha podido completar la actualización del sistema. Error 0x80070643: se ha producido un error irrecuperable durante la instalación del paquete de seguridad KB5034441.
+Es posible que la partición de recuperación no disponga de espacio suficiente para almacenar los archivos necesarios. Antes de volver a intentarlo, verifique que dispone de al menos 250 MB libres en dicha partición y reinicie el dispositivo.
+Si el problema persiste, no apague el equipo durante el proceso y póngase en contacto con el servicio técnico indicando el código de error.

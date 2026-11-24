@@ -1,0 +1,3 @@
+No se puede acceder a este sitio web. La conexión ha sido rechazada por el servidor (ERR_CONNECTION_REFUSED).
+Compruebe que la dirección está escrita correctamente, que su conexión a internet funciona y que la configuración del proxy o del cortafuegos no está bloqueando el acceso al navegador.
+Si utiliza una red corporativa, es posible que el administrador haya restringido el acceso a determinados dominios; en ese caso, solicite la autorización correspondiente.

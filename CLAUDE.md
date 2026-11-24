@@ -162,9 +162,21 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
   - **Node portable**: solo desde nodejs.org, con el SHA-256 verificado, en `%LOCALAPPDATA%\clyar-node`.
   - **Corpus**: BOE, Wikipedia (citada) y textos redactados. Fuentes en `tests/corpus/FUENTES.md`.
   - **Todo configurable** desde `lib/config.js`.
-- **Estado (pausa pedida por el usuario el 24/11/2026)**:
-  - Fase 0 empezada: hechos `git init`, `.gitignore`, `.gitattributes` y el commit de la línea base 0.4.1 sin cambios de código.
-  - Falta: Node portable, `tests/baseline/mock-0.4.1.js`, el corpus de 30 textos y las 10 referencias, el `evaluar.js` mínimo y confirmar el diagnóstico ejecutando el Mock.
+- **Estado**:
+  - **Fase 0 terminada** (24/11/2026, commit «Fase 0»):
+    - Node portable v26.13.1 en `%LOCALAPPDATA%\clyar-node\node-v26.13.1-win-x64\node.exe`, con el SHA-256 verificado contra `SHASUMS256.txt` de nodejs.org. Queda fuera del proyecto.
+    - `tests/corpus/`: 30 textos. `FUENTES.md` recoge las licencias: 6 BOE, 6 Wikipedia y 18 redactados con nombres ficticios.
+    - `tests/referencias/`: 10 adaptaciones escritas a mano.
+    - `tests/baseline/mock-0.4.1.js`: copia literal del motor 0.4.1.
+    - `tests/metricas.js` y `tests/evaluar.js` (`--md`, `--detalle 01,02`, `--solo`) → `tests/RESULTADOS.md`.
+  - **Diagnóstico confirmado ejecutando el Mock**: `Mock.simplificar(MARCA)` devuelve la frase idéntica.
+  - **Fallos de la línea base vistos en el corpus**:
+    - «Así, aprovecha…», en presente cuando el original está en pasado;
+    - «adelanta la presión y cerrando», con el gerundio suelto;
+    - «Mientras que el Sierra Norte…», una subordinada sin oración principal;
+    - la «idea» del resumen repite el primer punto;
+    - `entidades()` parte «MARCA Leyenda» en dos datos.
+  - **Siguiente**: Fase 1, con `lib/config.js`, `lib/nlp.js` (sílabas, INFLESZ y verbo) y `lib/calidad.js`, más el informe de frases sospechosas para el usuario.
 
 ## Pendiente
 - **Comprobación del usuario en su Chrome** de la 0.4.1: que no vuelva a salir el botón «Errores» en `chrome://extensions` tras usar los perfiles, la pausa y la recarga en Marca.
@@ -177,7 +189,13 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
 - **Publicación**, solo conceptual. El usuario pidió un plan, no ejecutarlo: subir a GitHub (rama main) y a la Chrome Web Store. No se ha creado ningún repo.
 
 ## Pruebas
-- **Las herramientas de prueba están fuera del proyecto**, en el scratchpad temporal de la sesión anterior, y pueden haberse borrado:
+- **Motor de texto, dentro del proyecto, en `tests/`** (desde 0.5.0 en curso):
+  - Node no está en el PATH. Se usa `"$LOCALAPPDATA/clyar-node/node-v26.13.1-win-x64/node.exe" tests/evaluar.js --md`.
+  - `evaluar.js` carga cada configuración en un contexto `vm` aislado.
+    - Los scripts de `lib/` salen del manifest, en el mismo orden.
+    - La línea base es `tests/baseline/mock-0.4.1.js`.
+  - Todas las configuraciones se miden con el mismo instrumento: `tests/metricas.js`, más `lib/nlp.js` y `lib/calidad.js` cuando existen.
+- **Las herramientas de prueba de la extensión en Chrome están fuera del proyecto**, en el scratchpad temporal de la sesión anterior, y pueden haberse borrado:
   - Chrome for Testing más CDP con Python (`websocket-client`);
   - scripts `cdp.py` (clase `Navegador`), `cdp_demo.py`, `cdp_sandbox.py`, `cdp_flujo.py`, `cdp_errores.py`, `cdp_webs.py`;
   - el generador de reglas `reglas.py`.

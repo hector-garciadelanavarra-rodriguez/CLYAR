@@ -1,0 +1,3 @@
+La operación no ha podido realizarse. Su entidad bancaria ha denegado el pago porque no se ha completado la autenticación reforzada exigida por la normativa europea de servicios de pago.
+No se ha efectuado ningún cargo en su tarjeta. Para finalizar la compra, vuelva a intentarlo y confirme la operación en la aplicación de su banco en un plazo máximo de 5 minutos.
+Si recibe este mensaje varias veces, compruebe que su tarjeta está habilitada para compras en línea o utilice otro método de pago.

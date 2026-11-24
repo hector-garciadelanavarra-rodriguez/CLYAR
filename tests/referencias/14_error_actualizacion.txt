@@ -1,0 +1,3 @@
+La actualización del sistema no ha terminado. Ha fallado la instalación del paquete de seguridad KB5034441 con el error 0x80070643.
+Puede que la partición de recuperación no tenga espacio suficiente. Antes de volver a intentarlo, comprueba que tiene al menos 250 MB libres y reinicia el aparato.
+Si el problema sigue, no apagues el equipo durante la actualización. Llama al servicio técnico y dales el código de error.

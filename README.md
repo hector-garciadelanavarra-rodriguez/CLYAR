@@ -112,6 +112,17 @@ Mientras haya un perfil activo, los emojis (🇪🇸…) y las imágenes pequeñ
 ## Personalización compartida
 Lo que se cambia en **Alto Contraste** (colores, letra, bordes, puntero, brillo) se guarda solo, en `personal` dentro de `chrome.storage.local`. Se aplica también a Lectura Fácil, Dislexia y Foco TDAH, en la página y en el propio panel. "Restablecer" desde Alto Contraste borra esa personalización.
 
+## Evaluar el motor de texto (`tests/`)
+- `tests/corpus/`: 30 textos en español (noticias, legal, privacidad, errores, recetas y fichas). Las fuentes y licencias están en `tests/corpus/FUENTES.md`.
+- `tests/referencias/`: 10 adaptaciones a Lectura Fácil escritas a mano.
+- `node tests/evaluar.js --md`:
+  - compara la línea base 0.4.1 con el código actual;
+  - mide frases, palabras por frase, frases cortas, repeticiones y cobertura de datos (cifras, fechas y nombres);
+  - escribe la tabla en `tests/RESULTADOS.md`.
+- `node tests/evaluar.js --detalle 01,02` muestra el original y las salidas de esos textos.
+- No hace falta instalar nada con npm: solo Node.
+- La carpeta `tests/` no se usa en la extensión. Hay que excluirla al publicarla en la Chrome Web Store.
+
 ## Depurar
 - Errores de la página: F12 en la pestaña (consola del content script).
 - Errores del panel: clic derecho dentro del panel → *Inspeccionar*.
