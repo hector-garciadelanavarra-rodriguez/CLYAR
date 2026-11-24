@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>CLYAR · Evaluación del motor de texto</title>
+  <style>
+    body { font: 15px/1.5 system-ui, sans-serif; margin: 2rem; color: #111827; max-width: 1200px; }
+    h1 { font-size: 1.4rem; }
+    table { border-collapse: collapse; margin: 1rem 0 2rem; font-size: 14px; }
+    th, td { border: 1px solid #cbd5e1; padding: .35rem .6rem; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .mal { color: #b91c1c; font-weight: 600; }
+    details { margin: .4rem 0; }
+    summary { cursor: pointer; }
+    .par { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .par div { background: #f8fafc; padding: .6rem; border-radius: 6px; white-space: pre-wrap; }
+    .nota { color: #475569; }
+  </style>
+</head>
+<body>
+  <h1>CLYAR · Evaluación del motor de texto (código actual)</h1>
+  <p class="nota">
+    Abre este archivo en Chrome: no hace falta instalar nada. Usa los mismos archivos de <code>lib/</code> que la extensión.
+    La comparación con la línea base 0.4.1 está en <code>tests/RESULTADOS.md</code> (se genera con Node: <code>node tests/evaluar.js --md</code>).
+  </p>
+  <div id="totales"></div>
+  <h2>Detalle por texto</h2>
+  <div id="detalle"></div>
+
+  <script src="../lib/config.js"></script>
+  <script src="../lib/mock.js"></script>
+  <script src="../lib/nlp.js"></script>
+  <script src="../lib/calidad.js"></script>
+  <script src="metricas.js"></script>
+  <script src="corpus/corpus.js"></script>
+  <script>
+    'use strict';
+    const M = ClyarMock;
+    const h = { cobertura: M.cobertura, nlp: globalThis.ClyarNLP || null, calidad: globalThis.ClyarCalidad || null };
+    const f1 = (x) => (x === null || x === undefined ? '—' : x.toFixed(1));
+    const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+
+    const filas = CLYAR_CORPUS.map(({ archivo, texto }) => {
+      const lf = texto.split(/\n+/).map((p) => M.simplificar(p)).join('\n');
+      const r = M.resumirCompleto(texto);
+      const res = [r.idea, ...r.puntos].join('\n');
+      return { archivo, texto, lf, res, mLf: ClyarMetricas.medir(texto, lf, h), mRes: ClyarMetricas.medir(texto, res, h) };
+    });
+
+    function tabla(titulo, clave) {
+      const ms = filas.map((f) => f[clave]);
+      const suma = (k) => ms.reduce((a, m) => a + (m[k] || 0), 0);
+      const media = (k) => suma(k) / ms.length;
+      const cob = (100 * suma('cobPresentes')) / Math.max(1, suma('cobTotal'));
+      const ifz = ms.filter((m) => m.infleszAntes !== null);
+      const empeora = ifz.filter((m) => m.infleszDespues < m.infleszAntes - 0.5).length;
+      return `<h2>${titulo}</h2><table>
+        <tr><th>Frases</th><th>Palabras/frase (objetivo 8-18)</th><th>% frases &lt;6 palabras</th><th>Inicios repetidos</th>
+            <th>Verbo repetido</th><th>Sin verbo (seguro)</th><th>Sospechosas</th><th>Cobertura de datos</th><th>INFLESZ antes → después (informativo)</th><th>INFLESZ empeora</th></tr>
+        <tr><td class="num">${suma('frases')}</td><td class="num">${f1(media('palabrasMedia'))}</td><td class="num">${f1(media('pctCortas'))}</td>
+            <td class="num">${suma('iniciosRepetidos')}</td><td class="num">${suma('verbosRepetidos')}</td>
+            <td class="num ${suma('sinVerbo') ? 'mal' : ''}">${suma('sinVerbo')}</td><td class="num">${suma('sospechosas')}</td>
+            <td class="num">${f1(cob)} %</td>
+            <td class="num">${f1(ifz.reduce((a, m) => a + m.infleszAntes, 0) / ifz.length)} → ${f1(ifz.reduce((a, m) => a + m.infleszDespues, 0) / ifz.length)}</td>
+            <td class="num">${empeora}</td></tr></table>`;
+    }
+    document.getElementById('totales').innerHTML =
+      tabla('Lectura Fácil (párrafo a párrafo)', 'mLf') + tabla('Resumen (idea + puntos)', 'mRes');
+
+    document.getElementById('detalle').innerHTML = filas
+      .map((f) => {
+        const probs = (f.mLf.problemas || []).map((p) => `<li class="${p.grave ? 'mal' : ''}">${esc(p.tipo)}: ${esc(p.detalle)}${p.frase ? ' — «' + esc(p.frase) + '»' : ''}</li>`).join('');
+        return `<details><summary>${esc(f.archivo)} · INFLESZ ${f1(f.mLf.infleszAntes)} → ${f1(f.mLf.infleszDespues)} · problemas: ${(f.mLf.problemas || []).length}</summary>
+          <div class="par"><div><strong>Original</strong>\n${esc(f.texto)}</div><div><strong>Lectura Fácil</strong>\n${esc(f.lf)}</div></div>
+          ${probs ? `<ul>${probs}</ul>` : ''}
+          <div class="par"><div><strong>Resumen</strong>\n${esc(f.res)}</div><div></div></div></details>`;
+      })
+      .join('');
+  </script>
+</body>
+</html>

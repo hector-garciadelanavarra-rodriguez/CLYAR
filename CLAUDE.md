@@ -176,7 +176,27 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
     - «Mientras que el Sierra Norte…», una subordinada sin oración principal;
     - la «idea» del resumen repite el primer punto;
     - `entidades()` parte «MARCA Leyenda» en dos datos.
-  - **Siguiente**: Fase 1, con `lib/config.js`, `lib/nlp.js` (sílabas, INFLESZ y verbo) y `lib/calidad.js`, más el informe de frases sospechosas para el usuario.
+  - **Fase 1 terminada** (24/11/2026, commit «Fase 1»). **La extensión aún no carga estos archivos**: se añadirán al manifest y a los HTML en la Fase 2, cuando `ai.js` los use.
+    - **`lib/config.js`** (`ClyarConfig`):
+      - todos los interruptores comentados;
+      - `aplicar(ajustes)` hace una mezcla profunda;
+      - `log()` escribe solo si `debug` está encendido.
+    - **`lib/nlp.js`** (`ClyarNLP`):
+      - `frases()`, que pega «1.» y «a)» a su frase;
+      - `palabras()`, `silabas()`, `szigriszt()` e `inflesz()` (bandas: <40, 40-55, 55-65, 65-80, >80);
+      - `verboConjugado()` → `'si'|'no'|'duda'`, conservador, más `esTitulo()`, `verbosDe()` y `verbosRepetidos()`.
+    - **`lib/calidad.js`** (`ClyarCalidad`):
+      - `revisar(original, adaptado, perfil)` → `{ ok, problemas[] }`. Los problemas son graves (`sin_verbo`, `invento_frase`, `datos_perdidos`, `negacion_perdida`) o avisos (`subordinada_suelta`, `muchas_cortas`, `inicio_repetido`, `verbo_repetido`, `invento_palabra`, `conector_perdido`, `inflesz_empeora`);
+      - `reparar()` aplica, en orden: unir verbo repetido → quitar frases con >50 % de palabras inventadas → unir fragmentos sin verbo → unir subordinadas sueltas;
+      - tabla `RELACIONES` (temporal, causal, adversativa, condicional, finalidad) y `permitir()`, que usará la tabla de paráfrasis de la Fase 3.
+    - **Pruebas**:
+      - `tests/unit.js`: 20 pruebas, todas pasan;
+      - `tests/informe-verbos.js` → `tests/INFORME_VERBOS.md`;
+      - `tests/evaluar.html`: evaluación en el navegador con `tests/corpus/corpus.js`, que genera `evaluar.js --md`.
+    - **Resultado del detector**: 0 falsos «sin verbo» en las 162 frases originales; los 6 que marca son rótulos reales. Sospechosas: 13 de 162.
+    - **MARCA MALA tras `reparar()`**: «El seleccionador sintió emoción y orgullo. Recibió el MARCA Leyenda por hacer historia.». Pasa la revisión; queda el aviso de la relación temporal perdida.
+  - **Pendiente de decisión del usuario**: activar la regeneración con IA (`ia.regenerar`, apagada) tras ver `tests/INFORME_VERBOS.md`.
+  - **Siguiente**: Fase 2, prompt nuevo de Lectura Fácil en `lib/ai.js` con un `LanguageModel` simulado.
 
 ## Pendiente
 - **Comprobación del usuario en su Chrome** de la 0.4.1: que no vuelva a salir el botón «Errores» en `chrome://extensions` tras usar los perfiles, la pausa y la recarga en Marca.

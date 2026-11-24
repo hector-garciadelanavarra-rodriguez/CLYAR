@@ -202,6 +202,10 @@ function main() {
     ];
     fs.writeFileSync(destino, [...cab, ...md].join('\n'), 'utf8');
     console.log('\nEscrito', path.relative(RAIZ, destino));
+    // Copia del corpus para tests/evaluar.html (el navegador no puede leer la carpeta desde file://)
+    const js = `// Generado por tests/evaluar.js --md. No editar.\nglobalThis.CLYAR_CORPUS = ${JSON.stringify(textos.map(({ archivo, texto }) => ({ archivo, texto })), null, 1)};\n`;
+    fs.writeFileSync(path.join(RAIZ, 'tests', 'corpus', 'corpus.js'), js, 'utf8');
+    console.log('Escrito tests/corpus/corpus.js');
   }
 }
 

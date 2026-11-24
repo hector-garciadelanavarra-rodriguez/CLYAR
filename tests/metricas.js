@@ -7,6 +7,7 @@
 
   // Frases: corta tras . ! ? … (como Mock.frases) y también en los saltos de línea
   function frasesDe(texto) {
+    if (globalThis.ClyarNLP) return globalThis.ClyarNLP.frases(texto); // mismo troceo que el revisor
     return String(texto)
       .split(/\n+/)
       .flatMap((linea) => linea.replace(/\s+/g, ' ').split(/(?<=[.!?…]["»”)]?)\s+(?=[«"“¿¡\p{Lu}\d])/u))
@@ -58,11 +59,15 @@
       problemas: null
     };
     if (h.nlp && h.nlp.verboConjugado) {
-      const v = fs.map((f) => h.nlp.verboConjugado(f));
+      // Solo cuentan las frases que ha creado el adaptado: una frase sin verbo copiada tal cual
+      // del original (un rótulo de ficha, por ejemplo) no la ha estropeado el motor.
+      const deOriginal = new Set(h.nlp.frases(original));
+      const cuerpo = fs.filter((f) => !h.nlp.esTitulo(f) && !deOriginal.has(f));
+      const v = cuerpo.map((f) => h.nlp.verboConjugado(f));
       r.sinVerbo = v.filter((x) => x === 'no').length;
       r.sospechosas = v.filter((x) => x === 'duda').length;
-      r.frasesSinVerbo = fs.filter((f, i) => v[i] === 'no');
-      r.frasesDuda = fs.filter((f, i) => v[i] === 'duda');
+      r.frasesSinVerbo = cuerpo.filter((f, i) => v[i] === 'no');
+      r.frasesDuda = cuerpo.filter((f, i) => v[i] === 'duda');
     }
     if (h.nlp && h.nlp.verbosRepetidos) r.verbosRepetidos = h.nlp.verbosRepetidos(fs);
     if (h.nlp && h.nlp.inflesz) {

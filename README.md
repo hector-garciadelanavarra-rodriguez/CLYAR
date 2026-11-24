@@ -120,6 +120,10 @@ Lo que se cambia en **Alto Contraste** (colores, letra, bordes, puntero, brillo)
   - mide frases, palabras por frase, frases cortas, repeticiones y cobertura de datos (cifras, fechas y nombres);
   - escribe la tabla en `tests/RESULTADOS.md`.
 - `node tests/evaluar.js --detalle 01,02` muestra el original y las salidas de esos textos.
+- `node tests/unit.js`: pruebas unitarias (sílabas, INFLESZ, detector de verbos, revisor y reparación, caso MARCA Leyenda).
+- `node tests/informe-verbos.js` → `tests/INFORME_VERBOS.md`: qué frases marca el detector como «sin verbo» o «dudosas».
+- `tests/evaluar.html`: la misma evaluación abriéndola en Chrome, sin instalar nada (solo el código actual).
+- Los interruptores de cada mejora están en `lib/config.js`.
 - No hace falta instalar nada con npm: solo Node.
 - La carpeta `tests/` no se usa en la extensión. Hay que excluirla al publicarla en la Chrome Web Store.
 
