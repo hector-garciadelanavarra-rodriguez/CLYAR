@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLYAR · Prueba de estilos (temas, imágenes y logos)</title>
+<!--
+  Réplica local de los patrones de maquetación que han dado problemas con los temas de color.
+  Cada caso lleva un id para comprobarlo de forma automática (CDP).
+  Las imágenes son SVG en data URL (sin red) para que la prueba funcione sin conexión.
+-->
+<style>
+  :root { --gris: #e5e7eb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 Arial, Helvetica, sans-serif; color: #222; background: #fff; }
+  header.cab { display: flex; align-items: center; gap: 24px; padding: 10px 24px; border-bottom: 3px solid #e00; }
+  header.cab nav a { color: #111; text-decoration: none; font-weight: 700; margin-right: 16px; }
+  .marco { display: grid; grid-template-columns: 60px minmax(0, 1fr) 320px; gap: 24px; max-width: 1200px; margin: 24px auto; padding: 0 16px; }
+  .sociales { display: flex; flex-direction: column; gap: 10px; }
+  .sociales button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--gris); background: #f3f4f6; cursor: pointer; }
+  article p { margin: 0 0 1em; }
+  article a { color: #0645ad; }
+  .relacionados { background: #f5f7fa; border-left: 4px solid #e00; padding: 10px 14px; margin: 0 0 16px; }
+  .relacionados a { color: #0645ad; text-decoration: none; display: block; }
+  /* Tarjeta tipo Unidad Editorial: un enlace transparente cubre TODA la tarjeta (encima de la foto) */
+  .tarjeta { position: relative; background: #f5f7fa; margin-bottom: 20px; }
+  .tarjeta img { display: block; width: 100%; height: auto; }
+  .tarjeta h3 { margin: 0; padding: 10px 12px 4px; font-size: 17px; }
+  .tarjeta h3 a { color: #222; text-decoration: none; }
+  .tarjeta .capa { position: absolute; inset: 0; z-index: 2; color: transparent; overflow: hidden; }
+  .tarjeta .marca { padding: 4px 12px 10px; }
+  .fondo { height: 160px; background-size: cover; background-position: center; border: 1px solid var(--gris); }
+  .titulares { list-style: none; margin: 0; padding: 0; }
+  .titulares li { border-bottom: 1px solid var(--gris); padding: 8px 0; }
+  .titulares a { color: #111; text-decoration: none; font-weight: 700; }
+  .hueco-anuncio { min-height: 250px; background: #fafafa; border: 1px solid var(--gris); margin: 20px 0; padding: 12px 0; }
+  .logos { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding: 10px 0; }
+  footer { border-top: 1px solid var(--gris); padding: 16px 24px; font-size: 14px; }
+  footer a { color: #444; }
+</style>
+</head>
+<body>
+<header class="cab" id="cabecera">
+  <a href="#" id="logo-cabecera"><img id="logo-png-oscuro" alt="Logo del periódico" width="120" height="32" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='32'%3E%3Ctext x='0' y='25' font-family='Georgia' font-size='26' font-weight='700' fill='%23111'%3EDIARIO%3C/text%3E%3C/svg%3E"></a>
+  <nav id="menu"><a href="#">Portada</a><a href="#">Deportes</a><a href="#">Opinión</a><a href="#">Publicidad</a></nav>
+</header>
+
+<div class="marco">
+  <aside class="sociales" id="sociales" aria-label="Compartir">
+    <button type="button" aria-label="Compartir en X">X</button>
+    <button type="button" aria-label="Compartir en Facebook">f</button>
+    <button type="button" aria-label="Enviar por correo">@</button>
+  </aside>
+
+  <article id="articulo">
+    <h1 id="titular">El ayuntamiento aprueba un plan para renovar las bibliotecas de los barrios</h1>
+    <div class="relacionados" id="relacionados-texto">
+      <a href="#">Las bibliotecas abren por la tarde también en verano</a>
+      <a href="#">Así es la nueva sala de estudio de la plaza mayor</a>
+    </div>
+    <p id="p-negritas">El pleno municipal aprobó ayer, con el apoyo de casi todos los grupos, un plan de cuatro años para renovar las bibliotecas de los barrios. <strong>La inversión total será de doce millones de euros</strong>, que se repartirán entre obras, libros nuevos y más horas de apertura.</p>
+    <p id="p-enlaces">Según el <a href="#" id="enlace-en-texto">informe técnico publicado en la web municipal</a>, la mitad de los edificios necesita cambiar la calefacción. La concejala de Cultura explicó que se empezará por las tres bibliotecas con más visitas, y que <a href="#">el calendario completo</a> se conocerá en enero.</p>
+    <figure id="figura">
+      <a href="#" id="img-en-enlace"><img alt="Sala de lectura" width="640" height="300" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='300'%3E%3Crect width='640' height='300' fill='%23a3c4dc'/%3E%3Crect x='60' y='120' width='520' height='140' fill='%236b8e23'/%3E%3Ccircle cx='520' cy='70' r='40' fill='%23ffd54f'/%3E%3C/svg%3E"></a>
+      <figcaption>La sala de lectura de la biblioteca central, en una imagen de archivo.</figcaption>
+    </figure>
+    <p id="p-diferida">Los vecinos podrán proponer mejoras durante el primer trimestre. Las propuestas se votarán en las juntas de distrito y las más apoyadas entrarán en el presupuesto del año siguiente, junto con las obras ya previstas.</p>
+    <img id="img-diferida" alt="Fachada de la biblioteca" width="640" height="260" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+         data-src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='260'%3E%3Crect width='640' height='260' fill='%23c9a27e'/%3E%3Crect x='80' y='60' width='480' height='200' fill='%238d6e63'/%3E%3C/svg%3E">
+    <div class="hueco-anuncio" id="hueco-anuncio"><div class="ue-c-ad" id="anuncio-vacio"></div></div>
+    <p id="p-final">El plan incluye también talleres de lectura para mayores y un servicio de préstamo de libros a domicilio para las personas que no pueden salir de casa.</p>
+  </article>
+
+  <aside id="columna">
+    <section class="tarjeta" id="tarjeta-capa">
+      <img id="img-tarjeta" alt="Foto de la noticia relacionada" width="300" height="200" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200'%3E%3Crect width='300' height='200' fill='%23455a64'/%3E%3Ccircle cx='90' cy='90' r='45' fill='%23ffccbc'/%3E%3Ccircle cx='210' cy='90' r='45' fill='%23ffe0b2'/%3E%3C/svg%3E">
+      <h3><a href="#">El futuro de las bibliotecas tras la reforma: lo que cambia</a></h3>
+      <div class="marca"><a href="#" id="logo-svg-oscuro-enlace"><svg id="logo-svg-oscuro" aria-label="El Diario" role="img" width="128" height="16" fill="none"><rect x="0" y="2" width="12" height="12" fill="#010101"/><rect x="16" y="2" width="12" height="12" fill="#00568C"/><rect x="32" y="2" width="90" height="12" fill="#010101"/></svg></a></div>
+      <a class="capa" href="#" id="capa-tarjeta">El futuro de las bibliotecas tras la reforma: lo que cambia</a>
+    </section>
+
+    <div class="fondo" id="fondo-imagen" role="img" aria-label="Imagen de fondo" style="background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='160'%3E%3Crect width='300' height='160' fill='%2390a4ae'/%3E%3Ccircle cx='150' cy='80' r='50' fill='%23fff176'/%3E%3C/svg%3E&quot;)"></div>
+
+    <div class="logos" id="logos">
+      <img id="logo-png-transparente" alt="Logo oscuro transparente" width="110" height="30" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='30'%3E%3Ctext x='0' y='23' font-family='Arial' font-size='22' font-weight='700' fill='%23222'%3ENOTICIAS%3C/text%3E%3C/svg%3E">
+      <img id="logo-claro" alt="Logo claro" width="110" height="30" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='30'%3E%3Ctext x='0' y='23' font-family='Arial' font-size='22' font-weight='700' fill='%23f5f5f5'%3ECLARO%3C/text%3E%3C/svg%3E">
+      <img id="logo-otro-origen" alt="Logo de otro origen" width="110" height="30" src="https://upload.wikimedia.org/wikipedia/commons/8/80/Wikipedia-logo-v2.svg">
+    </div>
+
+    <h2>Lo más leído</h2>
+    <ul class="titulares" id="titulares">
+      <li><a href="#">Cortes de tráfico este fin de semana por la carrera popular</a></li>
+      <li><a href="#">Abre el nuevo mercado de abastos tras dos años de obras</a></li>
+      <li><a href="#">La piscina municipal amplía su horario hasta las diez</a></li>
+    </ul>
+  </aside>
+</div>
+
+<footer id="pie">
+  <a href="#">Aviso legal</a> · <a href="#">Política de cookies</a> · <a href="#">Anúnciate con nosotros</a>
+</footer>
+
+<script>
+  // Carga diferida «de verdad»: cambia data-src por src cuando la imagen entra en pantalla
+  const io = new IntersectionObserver((entradas) => {
+    for (const e of entradas) {
+      if (!e.isIntersecting) continue;
+      const img = e.target;
+      img.src = img.dataset.src;
+      img.removeAttribute('data-src');
+      io.unobserve(img);
+    }
+  });
+  document.querySelectorAll('img[data-src]').forEach((i) => io.observe(i));
+</script>
+</body>
+</html>
