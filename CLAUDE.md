@@ -36,12 +36,20 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
 - Nunca aceptar avisos de cookies o consentimiento en webs de terceros en nombre del usuario.
 - No meter datos personales del usuario en peticiones externas.
 
-## Versión actual: **0.4.1** (24/11/2026)
-- Todo lo de abajo funciona y está probado de forma automática.
-- Último cambio: corrección del aviso de Chrome «An iframe which has both allow-scripts and allow-same-origin… can escape its sandboxing».
-  - Lo producía `restablecer()` al reescribir párrafos con `innerHTML`, lo que recreaba los iframes incrustados.
-  - Probado: 0 avisos y 0 errores en Marca y en la demo.
-  - El usuario recargó la extensión (ya marca 0.4.1). Está comprobando en su Chrome que el botón «Errores» no vuelve a aparecer.
+## Versión actual: **0.4.2** (30/11/2026)
+- Todo lo de abajo funciona y está probado de forma automática (Chrome for Testing + CDP, ver «Pruebas»).
+- Último cambio: los temas de color (Alto Contraste y la personalización compartida) ya no tapan fotos, tienen placa para logos y un estilo más limpio.
+  - **Causa real de la «imagen perdida» en marca.com** (diagnosticada con CDP):
+    - La foto de la tarjeta BT «El futuro de RTVE…» SÍ cargaba (`naturalWidth 300`, sin bloqueo de red).
+    - Encima hay un enlace transparente que cubre la tarjeta: `a.ue-c-cover-content__link-whole-content`, con `position:absolute; inset:0; z-index:2`.
+    - El tema le ponía `background-color` opaco y tapaba la foto.
+    - El borde blanco era el `outline` que el tema ponía a todas las `img`.
+    - Contraprueba: dejar transparente solo esa capa devuelve la foto.
+    - Descartadas: bloqueo de red (H1), carga diferida (H2) y ocultado cosmético (H4).
+  - **Logo de El Mundo**: SVG en línea con `fill="#010101"`; el tema no cambia los `fill`.
+  - **Negritas**: son las 9 `<strong>` de Marca, CLYAR no añade ninguna.
+  - **El velo del aviso de cookies de Marca** (`.popup-disagreed-cookies`, `position:absolute`, `z-index:99999`, `rgba(0,0,0,.6)`) también se volvía opaco con el tema y tapaba toda la página. Visto al verificar.
+  - El usuario aún no ha recargado la 0.4.2 en su Chrome.
 
 ## Arquitectura (archivos clave)
 | Archivo | Papel |
@@ -49,7 +57,7 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
 | `manifest.json` | Configuración MV3, ver detalle abajo |
 | `background.js` | Service worker, ver detalle abajo |
 | `lib/ventanas.js` | `ClyarVentanas.abrirVentanaPictos(q)`: una sola ventana popup. La busca con `chrome.runtime.getContexts` y, si falla, usa `tabs.create` |
-| `lib/profiles.js` | `DEFAULTS`, los 4 perfiles (todos con `sinAnuncios: true`), `TEMAS` (incluye daltonismo), `mezclar`, `ajustesDePerfil` |
+| `lib/profiles.js` | `DEFAULTS`, los 4 perfiles (todos con `sinAnuncios: true`), `TEMAS` (incluye daltonismo), `mezclar`, `ajustesDePerfil`, `tokens(contrast)` (0.4.2), `luminancia`, `contraste` |
 | `lib/ai.js` | IA de Chrome con cola de concurrencia 1 y caché LRU; si no hay IA, usa `mock.js` |
 | `lib/mock.js` | Modo demo, ver detalle abajo |
 | `lib/storage.js`, `lib/export.js` | Ajustes e historial en `chrome.storage.local`; exportar el resumen a .html |
@@ -61,6 +69,7 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
 | `pictos/` | Ventana aparte de pictogramas ARASAAC, ver detalle abajo |
 | `viewer/` | Pestaña de resumen de archivo o página y vista «Comparar» |
 | `demo/articulo.html` | Artículo de ejemplo |
+| `demo/estilos-test.html` | Casos de los temas de color (0.4.2): capa transparente sobre la foto de una tarjeta, logos SVG/PNG oscuros, logo claro, logo de otro origen, carga diferida, imagen de fondo, titulares, botones sociales, hueco de anuncio |
 | `demo/anuncios-test.html` | Casos de «Sin anuncios»: los que deben ocultarse y los que **no** (incluye el párrafo `#texto-embed` con iframe sandbox) |
 | `docs/analisis.md` | Análisis de algoritmos de resumen y de los perfiles |
 | `docs/justificacion-pantallas.md` | Justificación de los cambios en los mockups |
@@ -128,6 +137,21 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
      - Un `MutationObserver` agrupa los cambios cada 500 ms.
      - «Permitir anuncios en esta web» se guarda en `sitiosPermitidos`.
 - **Alto contraste**: las zonas de foto y vídeo se marcan con `clyar-medio` y no reciben fondo.
+- **Temas de color** (0.4.2, `aplicarContraste`). Interruptores en `lib/config.js` → `estilos`: `tokens`, `respetarCapas`, `bordesSutiles`, `enlacesLimpios`, `placaLogos`, `medirLogos` y `colapsarHuecos` (este, apagado). Con uno en `false`, ese punto vuelve a la 0.4.1. `lib/config.js` se carga ahora como primer content script.
+  - **Tokens**: `ClyarPerfiles.tokens(contrast)` → variables `--clyar-*` en `html.clyar-contraste`. Todo el CSS del tema y los colores de `content.css` sobre la página las usan, con el color antiguo como respaldo.
+  - **`marcarCapas`**: elementos `absolute`/`fixed` que cubren ≥ 50 % de una foto (≥ 60×40) dentro de su tarjeta (hasta 4 niveles, ≤ 8 veces el área de la foto) → `.clyar-capa`. Ni ellos ni sus hijos reciben el tema.
+  - **`marcarVelos`**: capas modales (fijas, o absolutas con `z-index ≥ 100`) que cubren ≥ 50 % de la pantalla, también las que aún están ocultas (se reconocen por su CSS) → `.clyar-velo-web`. Solo el velo se queda sin pintar; su contenido sí recibe el tema.
+  - **Bordes**: `border-color: var(--clyar-borde)` (sutil). Sin `outline` en las `img`. Los campos de formulario llevan un `outline` del grosor elegido por el usuario en `--clyar-borde-control` (≥ 3:1). El foco va siempre en `--clyar-foco`.
+  - **Enlaces**:
+    - `marcarEnlacesTexto` pone `.clyar-enlace-texto` a los enlaces de `parrafos()` que no ocupan ≥ 80 % del párrafo (si lo ocupan, son titulares).
+    - Solo esos llevan color de enlace, visitado y subrayado; el resto toma el color del texto y se subraya al pasar el ratón o al enfocar.
+    - Con «Subrayar enlaces» (Alto Contraste) se subrayan todos: 1 px fuera del texto y 2 px dentro. Usa `:not(#clyar-nunca)` para ganar en especificidad.
+    - **Especificidad**: la regla general del tema es (0,2,2). Las de enlaces deben superarla, por eso llevan `a:not(.clyar-capa)`.
+  - **Placa de logos** (`marcarLogos`, en reposo):
+    - Candidatos: `img` (svg/png/webp/gif o «logo/brand» en clase o `alt`) y `svg` en línea, de 12×8 a 320×120.
+    - Medición: en los SVG, el color calculado de sus formas; en las imágenes, un canvas de 32 px (con `try/catch`; si la imagen es de otro origen, se usa la heurística: logo SVG o con nombre «logo» en tema oscuro → placa clara).
+    - Solo se pone placa si el logo queda < 3:1 frente al tema; entonces `.clyar-placa-clara`/`-oscura` (`background` + `box-shadow`, sin cambiar el tamaño). Se recalcula al cambiar de tema.
+  - **Huecos** (`colapsarHuecos`): tras ocultar anuncios, sube hasta 3 ancestros sin contenido visible → `.clyar-hueco`. Nunca `body/main/article` ni un contenedor con VETO. Si llega contenido nuevo, se reabre.
 - **Emojis e iconos**: se quitan del texto mientras hay un perfil activo y se muestran solo en la ventana de pictogramas.
 - **Personalización compartida**: lo que se cambia en Alto Contraste se guarda en `personal` y se aplica a los otros 3 perfiles.
 
@@ -140,6 +164,7 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
   - 105 dominios más la regla de rutas;
   - `demo/anuncios-test.html`.
 - **0.4.1**: sin aviso de iframe sandbox. Los párrafos con incrustados no se adaptan y `restablecer` no reescribe HTML innecesariamente.
+- **0.4.2** (30/11/2026): temas de color sin fotos tapadas, con placa para logos, tokens WCAG y estilo limpio. Ver «Versión actual» y `content.js` → «Temas de color».
 
 ## En curso: plan 0.5.0 «Resumen y Lectura Fácil naturales y fieles» (aprobado el 24/11/2026)
 - **Plan completo**: `C:\Users\Administrador\.claude\plans\quiero-que-leas-todos-memoized-brook-of-a24a747f-9204-4ad9-8350-818a0b2584fe.md`.
@@ -176,7 +201,7 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
     - «Mientras que el Sierra Norte…», una subordinada sin oración principal;
     - la «idea» del resumen repite el primer punto;
     - `entidades()` parte «MARCA Leyenda» en dos datos.
-  - **Fase 1 terminada** (24/11/2026, commit «Fase 1»). **La extensión aún no carga estos archivos**: se añadirán al manifest y a los HTML en la Fase 2, cuando `ai.js` los use.
+  - **Fase 1 terminada** (24/11/2026, commit «Fase 1»). **La extensión aún no carga `nlp.js` ni `calidad.js`**: se añadirán al manifest y a los HTML en la Fase 2, cuando `ai.js` los use. `lib/config.js` sí se carga desde la 0.4.2, como primer content script (tiene la sección `estilos`). En la Fase 2, poner `nlp.js` y `calidad.js` detrás de él y añadir `config.js` a los HTML del panel. `tests/evaluar.js` y `tests/unit.js` siguen dando lo mismo con este cambio (comprobado).
     - **`lib/config.js`** (`ClyarConfig`):
       - todos los interruptores comentados;
       - `aplicar(ajustes)` hace una mezcla profunda;
@@ -199,7 +224,16 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
   - **Siguiente**: Fase 2, prompt nuevo de Lectura Fácil en `lib/ai.js` con un `LanguageModel` simulado.
 
 ## Pendiente
-- **Comprobación del usuario en su Chrome** de la 0.4.1: que no vuelva a salir el botón «Errores» en `chrome://extensions` tras usar los perfiles, la pausa y la recarga en Marca.
+- **Comprobación del usuario en su Chrome** de la 0.4.2 (recargar la extensión):
+  - que no vuelva a salir el botón «Errores» en `chrome://extensions` tras usar los perfiles, la pausa y la recarga en Marca;
+  - que con tema oscuro se vea la foto de la tarjeta «El futuro de RTVE…» y el logo de El Mundo.
+- **Marca con el consentimiento decidido (aceptado y rechazado)**: sin probar.
+  - `consent.mjs` abre una ventana visible y espera a que el usuario pulse en el aviso; el 30/11/2026 nadie pulsó y se agotó el tiempo.
+  - Hay que repetirlo con el usuario delante (comprobar si, ya con anuncios cargados, se bloquea alguna imagen editorial).
+- **`colapsarHuecos`** (`lib/config.js`, apagado): encenderlo solo tras probarlo en una segunda web con otra maquetación.
+  - En marca.com solo colapsa contenedores vacíos (scripts de anuncios).
+  - 20minutos, wordreference y elmundotoday no muestran anuncios antes del consentimiento, así que no sirvieron de prueba.
+- **Huecos que no son de CLYAR**: 20minutos reserva bajo el menú un espacio de anuncio que ninguna regla reconoce (0 ocultos). No se toca.
 - **Parte B del plan de anuncios**, sin hacer:
   - El anuncio superpuesto de Marca está **dentro del iframe de Dailymotion** (otro origen) y el content script no llega a él. Opción prevista: un content script `all_frames` **solo para Dailymotion** (YouTube no).
   - Decidir si se bloquea `imasdk.googleapis.com` y `media`, comprobando que el vídeo no quede en negro ni sonando.
@@ -215,22 +249,42 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
     - Los scripts de `lib/` salen del manifest, en el mismo orden.
     - La línea base es `tests/baseline/mock-0.4.1.js`.
   - Todas las configuraciones se miden con el mismo instrumento: `tests/metricas.js`, más `lib/nlp.js` y `lib/calidad.js` cuando existen.
-- **Las herramientas de prueba de la extensión en Chrome están fuera del proyecto**, en el scratchpad temporal de la sesión anterior, y pueden haberse borrado:
-  - Chrome for Testing más CDP con Python (`websocket-client`);
-  - scripts `cdp.py` (clase `Navegador`), `cdp_demo.py`, `cdp_sandbox.py`, `cdp_flujo.py`, `cdp_errores.py`, `cdp_webs.py`;
-  - el generador de reglas `reglas.py`.
-- Si hacen falta, se recrean así:
-  - Lanzar Chrome for Testing con `--load-extension=<proyecto>` y un perfil temporal.
-  - Escribir los ajustes en `chrome.storage.local` desde una página de la extensión (`chrome-extension://ID/pictos/pictos.html`).
-  - El ID se obtiene del contexto aislado llamado «CLYAR…».
+- **Las herramientas de prueba de la extensión en Chrome están fuera del proyecto** y pueden haberse borrado:
+  - **Chrome for Testing 158** en `%LOCALAPPDATA%\clyar-cft\chrome-win64\chrome.exe` (descargado de `storage.googleapis.com/chrome-for-testing-public`, 30/11/2026).
+  - **CDP con el Node portable** (trae `WebSocket` de serie, no hace falta Python ni pip). Scripts de la sesión del 30/11/2026, en su scratchpad:
+    - `cdp.mjs` (clases `Navegador` y `Pestana`);
+    - `diag1-3.mjs` (diagnóstico de la tarjeta de Marca);
+    - `consent.mjs` (ventana visible: el usuario pulsa en el aviso de cookies);
+    - `demo-base.mjs` (capturas de las demos por tema y perfil);
+    - `check-estilos.mjs` y `check-anuncios.mjs` (criterios automáticos);
+    - `web-despues.mjs` (webs reales).
+  - Los antiguos scripts de Python (`cdp.py`, `reglas.py`…) ya no existen.
+- Si hacen falta, se recrean así (**lecciones de Chrome 158**):
+  - Lanzar Chrome for Testing con `--remote-debugging-port`, `--load-extension=<proyecto>`, `--disable-extensions-except=<proyecto>` y un perfil temporal.
+  - Esperar unos 3 s tras arrancar: si no, el content script no se inyecta en la primera página.
+  - **Escribir los ajustes desde el contexto aislado del content script** (el contexto llamado «CLYAR - Lectura Clara»): `Runtime.evaluate` con su `contextId` y `chrome.storage.local.set(...)`.
+    - Desde CDP, las páginas de la extensión y el service worker no exponen `chrome.*`.
+    - `Extensions.setStorageItems` no reconoce las extensiones cargadas con `--load-extension`.
+  - Servir las demos por HTTP local (en `file://` el content script necesita el permiso de archivos).
+  - El `clip` de `Page.captureScreenshot` va en coordenadas del documento: hay que sumar `scrollY`.
 - **Criterios que deben seguir cumpliéndose**:
   - En `demo/anuncios-test.html`:
     - se ocultan `#ad-texto, #ad-data, #ad-before, #ad-grande, #ad-en-video`;
     - siguen visibles `#menu-publicidad, #foto-editorial, #texto-1, #texto-2, #reproductor, #video, #controles, #foto-banner, #relacionadas, #editorial-sticky`;
     - el vídeo sigue avanzando;
     - al desactivar, la página queda idéntica;
-    - 0 avisos de sandbox, y el `#embed` no se recrea.
-  - En marca.com: 0 errores atribuibles a CLYAR y las fotos editoriales visibles.
+    - 0 avisos de sandbox **causados por CLYAR**, y el `#embed` no se recrea.
+      - Ojo: Chrome da 1 aviso de sandbox al cargar la propia demo, que tiene ese iframe. Sale igual sin la extensión; hay que contar solo los avisos posteriores a la carga.
+  - En `demo/estilos-test.html`, con cualquier tema:
+    - la foto de `#tarjeta-capa` se ve (`#capa-tarjeta` con `.clyar-capa` y fondo transparente);
+    - los logos oscuros llevan placa clara en los temas oscuros y el logo claro, placa oscura en los claros;
+    - las `img` no llevan `outline`;
+    - solo hay 1 negrita (la `<strong>` original).
+  - En marca.com:
+    - 0 errores atribuibles a CLYAR y las fotos editoriales visibles;
+    - la foto de la tarjeta BT de la columna lateral se ve con tema oscuro;
+    - el velo del aviso de cookies sigue translúcido (`.clyar-velo-web`).
+  - Contrastes: `node tests/contrastes.js` sin fallos.
   - En elmundo.es: ninguna foto de `figure` oculta.
   - En Wikipedia: nada cambia.
 - **Prueba manual rápida**:

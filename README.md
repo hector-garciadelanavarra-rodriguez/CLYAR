@@ -109,6 +109,20 @@ Siempre: **↺ Restablecer vista** deja la página exactamente como estaba, y ca
 ## Emojis e iconos de la web
 Mientras haya un perfil activo, los emojis (🇪🇸…) y las imágenes pequeñas que la web pone dentro del texto se quitan del texto. Se ven en la ventana de pictogramas, en «Iconos del texto». «Restablecer» los devuelve.
 
+## Temas de color (versión 0.4.2)
+- **Fotos de las tarjetas**: muchas webs ponen encima de la foto un enlace transparente que cubre toda la tarjeta. Antes el tema le pintaba el fondo y tapaba la foto (pasaba en la columna lateral de marca.com). Ahora esas capas, y los velos semitransparentes de los avisos de cookies y las ventanas modales, conservan los colores de la web.
+- **Colores por tokens**: cada tema sale de 3 colores (fondo, texto y enlace) y de ahí se derivan superficie, bordes, enlace visitado, foco y resaltado, todos con contraste WCAG AA comprobado. La tabla de cada tema está en `tests/CONTRASTES.md` (`node tests/contrastes.js --md`).
+- **Estilo más limpio**:
+  - los bordes de la web pasan a un color sutil del tema (antes, el color del texto: blancos en los temas oscuros);
+  - las imágenes ya no llevan marco;
+  - los enlaces solo van en color de enlace y subrayados dentro del texto del artículo; en menús y titulares se subrayan al pasar el ratón o al enfocar;
+  - en Alto Contraste («Subrayar enlaces») siguen todos subrayados, con línea fina fuera del texto;
+  - las negritas son las de la web.
+- **Logos**: si un logo transparente no se vería sobre el tema (por ejemplo, el de El Mundo, negro sobre el tema oscuro), lleva detrás una placa clara u oscura. No se usa `filter: invert`, que estropea las fotos.
+- **Sin huecos** (apagado por defecto): oculta el contenedor que queda vacío al quitar un anuncio.
+- **Interruptores**: todo esto se apaga punto por punto en `lib/config.js` (`estilos`).
+- **Prueba**: `demo/estilos-test.html` reúne los casos (capa sobre foto, logos oscuros y claros, carga diferida, titulares, botones sociales, hueco de anuncio).
+
 ## Personalización compartida
 Lo que se cambia en **Alto Contraste** (colores, letra, bordes, puntero, brillo) se guarda solo, en `personal` dentro de `chrome.storage.local`. Se aplica también a Lectura Fácil, Dislexia y Foco TDAH, en la página y en el propio panel. "Restablecer" desde Alto Contraste borra esa personalización.
 
