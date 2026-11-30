@@ -23,7 +23,7 @@
 
 /* ---------- Párrafos adaptados ---------- */
 .clyar-adaptado {
-  border-left: 4px solid #2563eb !important;
+  border-left: 4px solid var(--clyar-enlace, #2563eb) !important;
   padding-left: 12px !important;
   background: rgba(37, 99, 235, 0.04);
   border-radius: 0 6px 6px 0;
@@ -74,12 +74,12 @@
 
 /* ---------- Ideas clave ---------- */
 .clyar-kw { background: none; color: inherit; }
-html.clyar-kw-marcar .clyar-kw { background: #fde68a !important; color: #111827 !important; border-radius: 3px; padding: 0 2px; }
+html.clyar-kw-marcar .clyar-kw { background: var(--clyar-resalte, #fde68a) !important; color: var(--clyar-texto, #111827) !important; border-radius: 3px; padding: 0 2px; }
 html.clyar-kw-negrita .clyar-kw { font-weight: 800 !important; }
 
 /* ---------- Vocabulario difícil ---------- */
-.clyar-vocab { text-decoration: underline dotted #2563eb 2px !important; text-underline-offset: 3px; cursor: help; }
-.clyar-vocab:focus-visible { outline: 2px solid #2563eb; border-radius: 2px; }
+.clyar-vocab { text-decoration: underline dotted var(--clyar-enlace, #2563eb) 2px !important; text-underline-offset: 3px; cursor: help; }
+.clyar-vocab:focus-visible { outline: 2px solid var(--clyar-foco, #2563eb); border-radius: 2px; }
 .clyar-tooltip {
   position: absolute; z-index: 2147483646; display: flex; gap: 10px; max-width: 300px;
   padding: 10px 12px; background: #fff; color: #111827; border: 1px solid #c7d2fe; border-radius: 10px;
@@ -95,6 +95,8 @@ html.clyar-kw-negrita .clyar-kw { font-weight: 800 !important; }
 
 /* Anuncios detectados por las heurísticas (etiqueta «Publicidad», tamaños estándar) */
 .clyar-anuncio-oculto { display: none !important; }
+/* Contenedor que se queda vacío al ocultar un anuncio: fuera, para no dejar un hueco */
+.clyar-hueco { display: none !important; }
 /* Anuncios dentro de un reproductor: invisibles, pero sin quitarlos para no parar el vídeo */
 .clyar-anuncio-invisible { opacity: 0 !important; pointer-events: none !important; }
 
@@ -124,7 +126,7 @@ html.clyar-foco [data-clyar-p]:not(.clyar-foco-actual) { opacity: 0.22 !importan
 html.clyar-foco img:not(.clyar-ui img) { opacity: 0.35; }
 html.clyar-foco .clyar-foco-actual {
   opacity: 1 !important; background: #fffbeb !important; color: #111827 !important;
-  outline: 3px solid #f59e0b; outline-offset: 6px; border-radius: 4px;
+  outline: 3px solid var(--clyar-foco, #f59e0b); outline-offset: 6px; border-radius: 4px;
 }
 .clyar-foco-barra {
   position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 2147483646;
@@ -145,7 +147,7 @@ html.clyar-foco .clyar-foco-actual {
 /* Ocultar distracciones: el CSS se inyecta desde content.js solo cuando está activado */
 
 /* ---------- Lectura en voz alta ---------- */
-.clyar-leyendo { background: #dcfce7 !important; color: #111827 !important; outline: 2px solid #16a34a; border-radius: 4px; }
+.clyar-leyendo { background: var(--clyar-resalte, #dcfce7) !important; color: var(--clyar-texto, #111827) !important; outline: 2px solid var(--clyar-foco, #16a34a); border-radius: 4px; }
 
 /* ---------- Avisos ---------- */
 .clyar-toast {

@@ -38,6 +38,7 @@
         restablecer();
         ['clyar-typo-estilo', 'clyar-contraste-estilo', 'clyar-visual-estilo', 'clyar-calma-estilo'].forEach((id) => estilo(id, null));
         quitarTamanos();
+        desmarcarMedios();
         ['clyar-typo', 'clyar-contraste', 'clyar-foco', 'clyar-calma'].forEach((c) => document.documentElement.classList.remove(c));
       } catch (e) {
         /* nada que limpiar */
@@ -46,6 +47,8 @@
   };
 
   const Mock = globalThis.ClyarMock;
+  // Interruptores de estilo (lib/config.js → estilos). Si no hay configuración, todo encendido.
+  const opcion = (k) => !(globalThis.ClyarConfig && globalThis.ClyarConfig.estilos && globalThis.ClyarConfig.estilos[k] === false);
   let ajustes = null;
   const originales = new Map(); // elemento -> innerHTML original
   let observador = null;
@@ -660,7 +663,12 @@
           // nodos nuevos dentro de una zona de medio ya marcada, o zonas nuevas
           if (n.parentElement && n.parentElement.closest('.clyar-medio')) [n, ...n.querySelectorAll('*')].forEach((e) => e.classList.add('clyar-medio'));
           else marcarMedios(n);
+          // capas sobre fotos: se mira desde la tarjeta (la capa puede llegar antes o después que la foto)
+          marcarCapas(n.parentElement && n.parentElement !== document.body ? n.parentElement : n);
+          marcarLogos(n);
+          marcarVelos(n);
         });
+        if (lote.length) marcarEnlacesTexto();
       }, 400);
     });
     observadorMedios.observe(document.body, { childList: true, subtree: true });
@@ -668,9 +676,198 @@
   function desmarcarMedios() {
     if (observadorMedios) observadorMedios.disconnect();
     observadorMedios = null;
-    document.querySelectorAll('.clyar-medio').forEach((e) => {
-      e.classList.remove('clyar-medio');
+    quitarClase('clyar-medio');
+    quitarClase('clyar-capa');
+    quitarClase('clyar-velo-web');
+    quitarPlacas();
+  }
+  function quitarClase(clase) {
+    document.querySelectorAll(`.${clase}`).forEach((e) => {
+      e.classList.remove(clase);
       if (!e.classList.length) e.removeAttribute('class');
+    });
+  }
+
+  // Capas encima de fotos. Muchas webs ponen un enlace transparente con position:absolute que
+  // cubre toda la tarjeta (marca.com: a.ue-c-cover-content__link-whole-content, z-index 2). Si el
+  // tema le pinta el fondo, tapa la foto: era la imagen «perdida» de la columna lateral de Marca.
+  // Estas capas se marcan con .clyar-capa y conservan los colores de la web.
+  const MEDIO_CAPA = 'img, picture, video, canvas, [style*="background-image"]';
+  function marcarCapas(raizBusqueda) {
+    if (!opcion('respetarCapas') || !raizBusqueda || !raizBusqueda.querySelectorAll) return;
+    const medios = [...raizBusqueda.querySelectorAll(MEDIO_CAPA)];
+    if (raizBusqueda.matches && raizBusqueda.matches(MEDIO_CAPA)) medios.push(raizBusqueda);
+    const vistas = new Set();
+    for (const m of medios.slice(0, 600)) {
+      if (m.closest('.clyar-ui')) continue;
+      const rm = m.getBoundingClientRect();
+      const area = rm.width * rm.height;
+      if (rm.width < 60 || rm.height < 40) continue;
+      // La "tarjeta": hasta 4 niveles por encima, mientras no sea mucho mayor que la foto
+      let tarjeta = m.parentElement;
+      for (let i = 0; i < 4 && tarjeta && tarjeta !== document.body; i++, tarjeta = tarjeta.parentElement) {
+        const rt = tarjeta.getBoundingClientRect();
+        if (rt.width * rt.height > area * 8) break;
+        if (vistas.has(tarjeta)) continue;
+        vistas.add(tarjeta);
+        for (const c of tarjeta.querySelectorAll('a, div, span, button, i')) {
+          if (c === m || c.contains(m) || c.classList.contains('clyar-capa') || c.closest('.clyar-ui')) continue;
+          const pos = getComputedStyle(c).position;
+          if (pos !== 'absolute' && pos !== 'fixed') continue;
+          const rc = c.getBoundingClientRect();
+          const ix = Math.max(0, Math.min(rc.right, rm.right) - Math.max(rc.left, rm.left));
+          const iy = Math.max(0, Math.min(rc.bottom, rm.bottom) - Math.max(rc.top, rm.top));
+          // cubre al menos la mitad de la foto y no es un contenedor enorme
+          if (ix * iy >= area * 0.5 && rc.width * rc.height <= area * 4) c.classList.add('clyar-capa');
+        }
+      }
+    }
+  }
+
+  // Velos de la web: capas modales (fijas, o absolutas con z-index alto) que cubren media pantalla o más (fondo semitransparente de los
+  // avisos de cookies y ventanas modales; en marca.com, .popup-disagreed-cookies con rgba(0,0,0,.6)).
+  // Pintadas con el fondo del tema se vuelven opacas y tapan toda la página. Solo el velo se queda
+  // sin pintar (.clyar-velo-web); lo que lleva dentro sí recibe el tema.
+  function marcarVelos(raizBusqueda) {
+    if (!opcion('respetarCapas') || !raizBusqueda || !raizBusqueda.querySelectorAll) return;
+    const minimo = innerWidth * innerHeight * 0.5;
+    const lista = [...raizBusqueda.querySelectorAll('div, section, aside, span, a')].slice(0, 4000);
+    if (raizBusqueda.matches && raizBusqueda.matches('div, section, aside, span, a')) lista.push(raizBusqueda);
+    // Un velo puede estar ya en la página pero oculto (marca.com lo muestra más tarde cambiando una
+    // clase): entonces mide 0×0 y se reconoce por su CSS, fijo y estirado a toda la pantalla.
+    // capa modal: fija, o absoluta por encima de todo (marca.com: absolute, inset 0, z-index 99999)
+    const modal = (cs) => cs.position === 'fixed' || (cs.position === 'absolute' && Number(cs.zIndex) >= 100);
+    const total = (v, desde, hasta) => v === '100%' || v === '100vw' || v === '100vh' || (desde === '0px' && hasta === '0px');
+    for (const e of lista) {
+      if (e.classList.contains('clyar-velo-web') || e.closest('.clyar-ui')) continue;
+      const r = e.getBoundingClientRect();
+      if (r.width || r.height) {
+        if (r.width * r.height < minimo) continue; // primero lo barato: casi nada es tan grande
+        if (modal(getComputedStyle(e))) e.classList.add('clyar-velo-web');
+        continue;
+      }
+      const cs = getComputedStyle(e);
+      if (modal(cs) && total(cs.width, cs.left, cs.right) && total(cs.height, cs.top, cs.bottom)) e.classList.add('clyar-velo-web');
+    }
+  }
+
+  // Enlaces del texto del artículo: los únicos con color de enlace y subrayado fijo. Un enlace que
+  // ocupa casi todo el párrafo es un titular (lista de noticias), no un enlace dentro del texto.
+  function marcarEnlacesTexto() {
+    if (!opcion('enlacesLimpios')) return;
+    for (const p of parrafos()) {
+      const largo = textoLimpio(p).length;
+      p.querySelectorAll('a[href]').forEach((a) => {
+        if (a.textContent.trim().length < largo * 0.8) a.classList.add('clyar-enlace-texto');
+      });
+    }
+  }
+
+  // --------------------------------------- Placa de contraste para logos transparentes
+  // Un logo oscuro con fondo transparente (el de El Mundo es un SVG con fill #010101) desaparece
+  // sobre un tema oscuro, y uno claro sobre un tema claro. Se mide el color real del logo:
+  //  · SVG en la página: color calculado de sus formas;
+  //  · imagen del mismo origen o con CORS: canvas de 32 px (si el navegador no deja leerla, se usa
+  //    la heurística: un logo de otro origen suele estar pensado para fondo blanco).
+  // Solo si el logo no llega a 3:1 frente al tema (WCAG 1.4.11) se le pone detrás una placa
+  // (clara u oscura, la que más contraste dé). Nunca filter:invert (estropea las fotos).
+  let tokensActuales = null;
+  const PISTA_LOGO = /logo|brand/i;
+  const IMG_TRANSPARENTE = /\.(svg|png|webp|gif)(\?|#|$)|^data:image\/(svg|png|webp|gif)/i;
+  const lumRgb = (rgb) => ClyarPerfiles.luminancia(rgb);
+  const ratioLum = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  function colorCss(v) {
+    const m = String(v).match(/rgba?\(([^)]+)\)/);
+    if (!m) return null;
+    const [r, g, b, a = '1'] = m[1].split(/[\s,/]+/).filter(Boolean);
+    return { rgb: [+r, +g, +b], a: parseFloat(a) };
+  }
+  function lumSvg(svg) {
+    const lums = [];
+    for (const f of [...svg.querySelectorAll('path, rect, circle, ellipse, polygon, polyline, line, text')].slice(0, 60)) {
+      const cs = getComputedStyle(f);
+      for (const v of [cs.fill, cs.stroke]) {
+        const c = colorCss(v);
+        if (c && c.a > 0.3) lums.push(lumRgb(c.rgb));
+      }
+    }
+    return lums;
+  }
+  function lumImg(img) {
+    if (!opcion('medirLogos') || !img.complete || !img.naturalWidth) return null;
+    try {
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = 32;
+      const cx = cv.getContext('2d', { willReadFrequently: true });
+      cx.drawImage(img, 0, 0, 32, 32);
+      const d = cx.getImageData(0, 0, 32, 32).data; // lanza SecurityError si la imagen es de otro origen sin CORS
+      let opacos = 0;
+      let suma = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 128) continue;
+        opacos++;
+        suma += lumRgb([d[i], d[i + 1], d[i + 2]]);
+      }
+      const total = d.length / 4;
+      return { transparente: (total - opacos) / total, lum: opacos ? suma / opacos : 1 };
+    } catch (e) {
+      return null; // imagen de otro origen: se decide por heurística
+    }
+  }
+  function placaPara(lums, k) {
+    const lSup = lumRgb(ClyarPerfiles.hexARgb(k.superficie));
+    const malos = lums.filter((l) => ratioLum(l, lSup) < 3);
+    if (!lums.length || malos.length / lums.length < 0.5) return 'no';
+    const l = malos.reduce((a, b) => a + b, 0) / malos.length;
+    const clara = lumRgb(ClyarPerfiles.hexARgb(k.placaClara));
+    const oscura = lumRgb(ClyarPerfiles.hexARgb(k.placaOscura));
+    return ratioLum(l, clara) >= ratioLum(l, oscura) ? 'clara' : 'oscura';
+  }
+  function evaluarLogo(e) {
+    const k = tokensActuales;
+    if (!k || e.dataset.clyarPlaca) return;
+    let decision = 'no';
+    if (e.tagName.toLowerCase() === 'svg') decision = placaPara(lumSvg(e), k);
+    else {
+      const m = lumImg(e);
+      if (m) decision = m.transparente < 0.05 ? 'no' : placaPara([m.lum], k);
+      else {
+        // sin poder medir: solo logos claros (por el nombre o por ser SVG) y en temas oscuros
+        const pistas = `${e.className} ${e.alt} ${e.getAttribute('src') || ''} ${(e.parentElement && e.parentElement.className) || ''}`;
+        const esLogo = PISTA_LOGO.test(pistas) || /\.svg(\?|#|$)|^data:image\/svg/i.test(e.getAttribute('src') || '');
+        decision = esLogo && k.oscuro ? 'clara' : 'no';
+      }
+    }
+    e.dataset.clyarPlaca = decision;
+    if (decision !== 'no') e.classList.add(`clyar-placa-${decision}`);
+  }
+  function marcarLogos(raizBusqueda) {
+    if (!opcion('placaLogos') || !tokensActuales || !raizBusqueda || !raizBusqueda.querySelectorAll) return;
+    const lista = [...raizBusqueda.querySelectorAll('img, svg')];
+    if (raizBusqueda.matches && raizBusqueda.matches('img, svg')) lista.push(raizBusqueda);
+    for (const e of lista.slice(0, 400)) {
+      if (e.dataset.clyarPlaca || e.closest('.clyar-ui, .clyar-capa')) continue;
+      const esSvg = e.tagName.toLowerCase() === 'svg';
+      if (esSvg && e.parentElement && e.parentElement.closest('svg')) continue;
+      if (!esSvg) {
+        const src = e.currentSrc || e.getAttribute('src') || '';
+        const pista = PISTA_LOGO.test(`${e.className} ${e.alt}`);
+        if (!IMG_TRANSPARENTE.test(src) && !pista) continue;
+        if (!e.complete) {
+          e.addEventListener('load', () => evaluarLogo(e), { once: true });
+          continue;
+        }
+      }
+      const r = e.getBoundingClientRect();
+      if (r.width < 12 || r.height < 8 || r.width > 320 || r.height > 120) continue;
+      evaluarLogo(e);
+    }
+  }
+  function quitarPlacas() {
+    document.querySelectorAll('[data-clyar-placa]').forEach((e) => {
+      e.classList.remove('clyar-placa-clara', 'clyar-placa-oscura');
+      if (!e.classList.length) e.removeAttribute('class');
+      delete e.dataset.clyarPlaca;
     });
   }
 
@@ -684,24 +881,60 @@
       html.classList.remove('clyar-contraste');
       estilo('clyar-contraste-estilo', null);
       desmarcarMedios();
+      tokensActuales = null;
       return;
     }
     html.classList.add('clyar-contraste');
+    // Tokens del tema; con el interruptor apagado, los colores tal cual (como en la 0.4.1)
+    const k = opcion('tokens')
+      ? ClyarPerfiles.tokens(c)
+      : { superficie: c.bg, superficieAlt: c.bg, borde: c.fg, bordeControl: c.fg, texto: c.fg, enlace: c.link, visitado: c.link, foco: c.link, resalte: c.link, placaClara: '#f4f4f5', placaOscura: '#1f2937', oscuro: ClyarPerfiles.luminancia(c.bg) < 0.35 };
+    quitarPlacas(); // el tema cambió: se vuelve a decidir qué logos necesitan placa
+    tokensActuales = k;
     marcarMedios(document.body);
+    marcarCapas(document.body);
+    marcarVelos(document.body);
+    marcarEnlacesTexto();
     vigilarMedios();
+    enEspera(() => tokensActuales === k && marcarLogos(document.body));
     const borde = { normal: '1px', marcado: '2px', ultra: '4px' }[c.border] || '2px';
+    const sutiles = opcion('bordesSutiles');
+    const limpios = opcion('enlacesLimpios');
+    const noPintar = `img, video, svg, picture, canvas, iframe, .clyar-regla, .clyar-velo, .clyar-medio${opcion('respetarCapas') ? ', .clyar-capa, .clyar-capa *, .clyar-velo-web' : ''}`;
+    const A = 'html.clyar-contraste body a:not(.clyar-capa)';
+    const enlaces = limpios
+      ? `${A}, ${A} * { color: var(--clyar-texto) !important; text-decoration-line: none !important; }
+       ${A}:is(:hover, :focus-visible), ${A}:is(:hover, :focus-visible) * { text-decoration-line: underline !important; }
+       ${A}.clyar-enlace-texto { color: var(--clyar-enlace) !important; text-decoration: underline 1px !important; text-underline-offset: 0.18em !important; }
+       ${A}.clyar-enlace-texto * { color: inherit !important; }
+       ${A}.clyar-enlace-texto:visited { color: var(--clyar-visitado) !important; }
+       ${A}:focus-visible { outline: 3px solid var(--clyar-foco) !important; outline-offset: 2px !important; }`
+      : 'html.clyar-contraste body a, html.clyar-contraste body a * { color: var(--clyar-enlace) !important; text-decoration: underline !important; }';
+    const controles = sutiles
+      ? `html.clyar-contraste :is(input, select, textarea) { outline: ${borde} solid var(--clyar-borde-control) !important; }
+       html.clyar-contraste :is(button, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid var(--clyar-foco) !important; outline-offset: 2px !important; }`
+      : `html.clyar-contraste img { outline: ${borde} solid var(--clyar-texto); }
+       html.clyar-contraste :is(button, input, select, textarea) { outline: ${borde} solid var(--clyar-texto) !important; }`;
     estilo(
       'clyar-contraste-estilo',
-      `html.clyar-contraste, html.clyar-contraste body,
-       html.clyar-contraste body :not(img, video, svg, picture, canvas, iframe, .clyar-regla, .clyar-velo, .clyar-medio) {
-         background-color: ${c.bg} !important; color: ${c.fg} !important; border-color: ${c.fg} !important;
+      `html.clyar-contraste {
+         --clyar-superficie: ${k.superficie}; --clyar-superficie-alt: ${k.superficieAlt}; --clyar-borde: ${k.borde};
+         --clyar-borde-control: ${k.bordeControl}; --clyar-texto: ${k.texto}; --clyar-enlace: ${k.enlace};
+         --clyar-visitado: ${k.visitado}; --clyar-foco: ${k.foco}; --clyar-resalte: ${k.resalte};
+         --clyar-placa-clara: ${k.placaClara}; --clyar-placa-oscura: ${k.placaOscura};
+       }
+       html.clyar-contraste, html.clyar-contraste body,
+       html.clyar-contraste body :not(${noPintar}) {
+         background-color: var(--clyar-superficie) !important; color: var(--clyar-texto) !important;
+         border-color: ${sutiles ? 'var(--clyar-borde)' : 'var(--clyar-texto)'} !important;
          text-shadow: none !important; box-shadow: none !important;
        }
-       html.clyar-contraste body a, html.clyar-contraste body a * { color: ${c.link} !important; text-decoration: underline !important; }
-       html.clyar-contraste mark.clyar-kw { background: ${c.link} !important; color: ${c.bg} !important; }
-       html.clyar-contraste img { outline: ${borde} solid ${c.fg}; }
-       html.clyar-contraste :is(button, input, select, textarea) { outline: ${borde} solid ${c.fg} !important; }
-       html.clyar-contraste .clyar-adaptado { border-left-color: ${c.link} !important; }`
+       ${enlaces}
+       html.clyar-contraste mark.clyar-kw { background: var(--clyar-resalte) !important; color: var(--clyar-texto) !important; }
+       ${controles}
+       html.clyar-contraste .clyar-placa-clara { background-color: var(--clyar-placa-clara) !important; box-shadow: 0 0 0 4px var(--clyar-placa-clara) !important; border-radius: 2px !important; }
+       html.clyar-contraste .clyar-placa-oscura { background-color: var(--clyar-placa-oscura) !important; box-shadow: 0 0 0 4px var(--clyar-placa-oscura) !important; border-radius: 2px !important; }
+       html.clyar-contraste .clyar-adaptado { border-left-color: var(--clyar-enlace) !important; }`
     );
   }
 
@@ -719,7 +952,15 @@
     const css = [];
     if (v.cursor === 'grande' || v.cursor === 'enorme') css.push(`html, html * { cursor: ${cursorSVG(v.cursor === 'enorme' ? 64 : 44)} !important; }`);
     if (v.anilloFoco) css.push(`html *:focus { outline: 4px solid ${color} !important; outline-offset: 3px !important; box-shadow: 0 0 0 7px #000 !important; }`);
-    if (v.subrayarEnlaces) css.push('html a:not(.clyar-ui *) { text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: 3px !important; }');
+    if (v.subrayarEnlaces && opcion('enlacesLimpios')) {
+      // Todos los enlaces siguen subrayados (perfil Alto Contraste), con jerarquía: línea fina en
+      // menús y titulares, gruesa en los enlaces del texto. :not(#clyar-nunca) sube la especificidad
+      // para ganar a «sin subrayado fuera del texto» del tema de color.
+      marcarEnlacesTexto();
+      const a = 'html body a:not(.clyar-ui *):not(.clyar-capa):not(#clyar-nunca)';
+      css.push(`${a} { text-decoration-line: underline !important; text-decoration-thickness: 1px !important; text-underline-offset: 3px !important; }
+        ${a}.clyar-enlace-texto { text-decoration-thickness: 2px !important; }`);
+    } else if (v.subrayarEnlaces) css.push('html a:not(.clyar-ui *) { text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: 3px !important; }');
     if (v.grises) css.push('html { filter: grayscale(1) !important; }');
     estilo('clyar-visual-estilo', css.length ? css.join('\n') : null);
   }
@@ -1090,6 +1331,49 @@
     });
   }
 
+  // ------------------------------------------------ Sin huecos
+  // Al ocultar un anuncio, su contenedor (con altura mínima, fondo o etiqueta) se quedaba como un
+  // recuadro vacío. Se sube como mucho 3 niveles mientras el contenedor no tenga nada visible
+  // (ni texto, ni medios, ni controles) y se oculta con .clyar-hueco. Nunca body/main/article ni
+  // nada que contenga una figura o un vídeo (VETO).
+  const NUNCA_HUECO = 'html, body, main, article, [role="main"], .clyar-ui';
+  const MEDIO_VISIBLE = 'img, video, iframe, svg, canvas, picture, object, embed, input, button, select, textarea';
+  function tieneContenidoVisible(e) {
+    const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.nodeValue.trim() && !n.parentElement.closest('script, style, noscript, template') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT)
+    });
+    while (w.nextNode()) if (w.currentNode.parentElement.getClientRects().length) return true;
+    for (const m of e.querySelectorAll(MEDIO_VISIBLE)) {
+      const r = m.getBoundingClientRect();
+      if (r.width > 2 && r.height > 2) return true;
+    }
+    return false;
+  }
+  function colapsarDesde(oculto) {
+    let p = oculto.parentElement;
+    for (let i = 0; i < 3 && p && !p.matches(NUNCA_HUECO); i++, p = p.parentElement) {
+      if (p.classList.contains('clyar-hueco')) continue;
+      if (p.matches(VETO) || p.querySelector(VETO) || tieneContenidoVisible(p)) break;
+      p.classList.add('clyar-hueco');
+    }
+  }
+  function colapsarHuecos() {
+    if (!opcion('colapsarHuecos') || claveAnuncios !== 'true') return;
+    for (const e of document.querySelectorAll(`.clyar-anuncio-oculto, :is(${selectorAnuncios()})`)) {
+      if (!e.getClientRects().length) colapsarDesde(e); // solo lo que de verdad quedó oculto
+    }
+  }
+  // Si a un hueco le llega contenido nuevo, deja de serlo (se vuelve a decidir después)
+  function reabrirHueco(n) {
+    // lo que llega DENTRO de un anuncio oculto (la red publicitaria rellenando el hueco) no cuenta
+    if (!n.parentElement || n.parentElement.closest(`.clyar-anuncio-oculto, :is(${selectorAnuncios()})`)) return;
+    let h = n.parentElement.closest('.clyar-hueco');
+    while (h) {
+      h.classList.remove('clyar-hueco');
+      h = h.parentElement && h.parentElement.closest('.clyar-hueco');
+    }
+  }
+
   function aplicarSinAnuncios() {
     const on = !!ajustes.sinAnuncios && !sitioPermitido;
     const clave = String(on);
@@ -1098,6 +1382,8 @@
     if (!on) return quitarSinAnuncios();
     estilo('clyar-anuncios-estilo', cssAnuncios());
     buscarAnuncios(document.body);
+    // después de las heurísticas en reposo (programarCandidatos), se colapsan los huecos
+    enEspera(() => enEspera(colapsarHuecos));
     // páginas en directo: lo nuevo se revisa agrupado cada 500 ms
     let pendientes = [];
     let temporizador = null;
@@ -1108,7 +1394,12 @@
         const lote = pendientes;
         pendientes = [];
         temporizador = null;
-        lote.forEach((n) => n.isConnected && buscarAnuncios(n));
+        lote.forEach((n) => {
+          if (!n.isConnected) return;
+          reabrirHueco(n);
+          buscarAnuncios(n);
+        });
+        enEspera(() => enEspera(colapsarHuecos));
       }, 500);
     });
     observadorAnuncios.observe(document.body, { childList: true, subtree: true });
@@ -1118,6 +1409,7 @@
     if (observadorAnuncios) observadorAnuncios.disconnect();
     observadorAnuncios = null;
     estilo('clyar-anuncios-estilo', null);
+    quitarClase('clyar-hueco');
     document.querySelectorAll('.clyar-anuncio-oculto, .clyar-anuncio-invisible').forEach((e) => {
       e.classList.remove('clyar-anuncio-oculto', 'clyar-anuncio-invisible');
       if (!e.classList.length) e.removeAttribute('class');
@@ -1229,6 +1521,7 @@
     desenvolver('.clyar-kw, .clyar-vocab');
     quitarIconos();
     quitarSinAnuncios();
+    quitarClase('clyar-enlace-texto');
     document.querySelectorAll('.clyar-destello').forEach((e) => {
       e.classList.remove('clyar-destello');
       if (!e.classList.length) e.removeAttribute('class');
