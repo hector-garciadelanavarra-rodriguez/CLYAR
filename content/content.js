@@ -49,6 +49,8 @@
   const Mock = globalThis.ClyarMock;
   // Interruptores de estilo (lib/config.js → estilos). Si no hay configuración, todo encendido.
   const opcion = (k) => !(globalThis.ClyarConfig && globalThis.ClyarConfig.estilos && globalThis.ClyarConfig.estilos[k] === false);
+  // Interruptor maestro (lib/config.js) Y el del usuario en el panel (ajustes.estilos.*)
+  const opcionUsuario = (k, u) => opcion(k) && !(ajustes && ajustes.estilos && ajustes.estilos[u] === false);
   let ajustes = null;
   const originales = new Map(); // elemento -> innerHTML original
   let observador = null;
@@ -561,11 +563,35 @@
     );
   }
 
+  // Estilo en línea del autor: CLYAR solo añade propiedades (tamaño de letra, variables --clyar-*).
+  // Al tocar style, el navegador reescribe el atributo entero en su forma normalizada
+  // («color:#ff4d5e» → «color: rgb(255, 77, 94);»). Se guarda el texto original y, al quitar lo
+  // de CLYAR, si lo que queda equivale al original, se devuelve tal cual (la página queda idéntica).
+  // Si la web cambió su estilo entretanto, se respeta el suyo.
+  const estiloOriginal = new WeakMap();
+  let normalizador = null;
+  function guardarEstilo(e) {
+    if (!estiloOriginal.has(e)) estiloOriginal.set(e, e.getAttribute('style'));
+  }
+  function devolverEstilo(e) {
+    if (estiloOriginal.has(e)) {
+      const orig = estiloOriginal.get(e);
+      estiloOriginal.delete(e);
+      normalizador = normalizador || document.createElement('div');
+      normalizador.setAttribute('style', orig || '');
+      if (e.style.cssText === normalizador.style.cssText) {
+        if (orig === null) e.removeAttribute('style');
+        else e.setAttribute('style', orig);
+        return;
+      }
+    }
+    if (!e.getAttribute('style')) e.removeAttribute('style');
+  }
   function quitarTamanos() {
     document.querySelectorAll('[data-clyar-fs]').forEach((e) => {
       e.style.removeProperty('font-size');
       if (e.dataset.clyarFsInline) e.style.fontSize = e.dataset.clyarFsInline;
-      if (!e.getAttribute('style')) e.removeAttribute('style');
+      devolverEstilo(e);
       delete e.dataset.clyarFs;
       delete e.dataset.clyarFsInline;
     });
@@ -617,6 +643,7 @@
         const actual = tamanos[k];
         e.dataset.clyarFs = actual;
         e.dataset.clyarFsInline = e.style.fontSize || '';
+        guardarEstilo(e);
         e.style.setProperty('font-size', `${(actual * t.size) / 100}px`, 'important');
       });
     }
@@ -667,6 +694,7 @@
           marcarCapas(n.parentElement && n.parentElement !== document.body ? n.parentElement : n);
           marcarLogos(n);
           marcarVelos(n);
+          marcarTarjetas(n.parentElement && n.parentElement !== document.body ? n.parentElement : n);
         });
         if (lote.length) marcarEnlacesTexto();
       }, 400);
@@ -680,6 +708,7 @@
     quitarClase('clyar-capa');
     quitarClase('clyar-velo-web');
     quitarPlacas();
+    quitarTarjetas();
   }
   function quitarClase(clase) {
     document.querySelectorAll(`.${clase}`).forEach((e) => {
@@ -749,6 +778,118 @@
       const cs = getComputedStyle(e);
       if (modal(cs) && total(cs.width, cs.left, cs.right) && total(cs.height, cs.top, cs.bottom)) e.classList.add('clyar-velo-web');
     }
+  }
+
+  // ------------------------------------------------------ Tarjetas de noticia relacionada
+  // Foto + titular enlazado en una zona de contenido relacionado (columna lateral, «te puede
+  // interesar»…) → recuadro con los colores del tema. Detección prudente: ante la duda, no se enmarca.
+  // marca.com (Unidad Editorial): aside.ue-c-cover-content[data-mrf-recirculation] en la columna
+  // secundaria, con un enlace transparente que cubre toda la tarjeta. El mismo patrón llena la portada
+  // de elmundo.es (article.ue-c-cover-content): ahí NO es contenido relacionado y no se toca.
+  const ZONA_RELACIONADA = 'aside, [role="complementary"], .ue-l-article__secondary-column, [class*="related"], [class*="relacionad"], [class*="recirc"], [class*="mas-leido"], [class*="te-puede"], [id*="related"], [id*="relacionad"]';
+  // Recomendaciones patrocinadas y zonas de navegación: no son «noticias relacionadas»
+  const NO_RELACIONADA = '[class*="trc_"], [id*="taboola"], [class*="taboola"], [class*="OUTBRAIN"], [class*="outbrain"], .clyar-anuncio-oculto, .clyar-anuncio-invisible, nav, header, footer, form, .clyar-ui, .clyar-velo-web';
+  // Dentro de una tarjeta sí puede haber header (marca.com: header.ue-c-cover-content__headline-group);
+  // lo que no puede haber es publicidad ni recomendaciones patrocinadas
+  const NO_DENTRO_TARJETA = '[class*="trc_"], [id*="taboola"], [class*="taboola"], [class*="OUTBRAIN"], [class*="outbrain"], .clyar-anuncio-oculto, .clyar-anuncio-invisible, .clyar-ui, form, nav';
+  const MEDIO_TARJETA = 'img, picture, [style*="background-image"]';
+  const NUNCA_TARJETA = new Set(['HTML', 'BODY', 'MAIN', 'ARTICLE']);
+  const tieneLetras = (s) => /\p{L}/u.test(s || '');
+  function esTitular(a) {
+    const t = a.textContent.trim().length;
+    return (t >= 25 && t <= 200) || !!a.closest('h2, h3, h4');
+  }
+  function fotoGrande(m) {
+    const r = m.getBoundingClientRect();
+    return r.width >= 60 && r.height >= 40 ? r : null;
+  }
+  function tarjetaValida(t, rm, zona) {
+    if (!t || NUNCA_TARJETA.has(t.tagName) || t.closest(NO_RELACIONADA) || t.closest('.clyar-tarjeta-noticia')) return false;
+    // (un figure sí puede ir dentro: las tarjetas de marca.com llevan la foto en figure.ue-c-cover-content__figure)
+    if (t.querySelector('.clyar-tarjeta-noticia, video, iframe, ' + NO_DENTRO_TARJETA)) return false;
+    const rt = t.getBoundingClientRect();
+    if (rt.width > innerWidth * 0.5 || rt.width * rt.height > rm.width * rm.height * 6) return false;
+    // una sola foto: si hay varias, es una lista o un bloque de portada, no una tarjeta
+    if ([...t.querySelectorAll(MEDIO_TARJETA)].filter(fotoGrande).length > 1) return false;
+    // VETO: texto de artículo dentro
+    if ([...t.querySelectorAll('p')].some((p) => !p.matches('[class*="headline"]') && textoLimpio(p).length > 120)) return false;
+    return t === zona ? t.matches('.ue-c-cover-content') : true;
+  }
+  function marcarTarjetas(raizBusqueda) {
+    if (!opcionUsuario('tarjetasNoticia', 'tarjetas') || !tokensActuales || !raizBusqueda || !raizBusqueda.querySelectorAll) return;
+    const medios = [...raizBusqueda.querySelectorAll(MEDIO_TARJETA)];
+    if (raizBusqueda.matches && raizBusqueda.matches(MEDIO_TARJETA)) medios.push(raizBusqueda);
+    const nuevas = [];
+    for (const m of medios.slice(0, 400)) {
+      const zona = m.closest(ZONA_RELACIONADA);
+      if (!zona || m.closest('.clyar-tarjeta-noticia') || m.closest(NO_RELACIONADA)) continue;
+      const rm = fotoGrande(m);
+      if (!rm) {
+        // foto con carga diferida: se vuelve a mirar cuando llegue
+        if (m.tagName === 'IMG' && !m.complete) m.addEventListener('load', () => marcarTarjetas(m.parentElement || m), { once: true });
+        continue;
+      }
+      let tarjeta = null;
+      const ue = m.closest('.ue-c-cover-content');
+      if (ue && zona.contains(ue) && ue.querySelector('a.ue-c-cover-content__link-whole-content, [class*="headline"] a, a[href]')) tarjeta = ue;
+      else {
+        // genérico: el antecesor más cercano (hasta 5 niveles, sin salir de la zona) con un titular enlazado
+        let t = m.parentElement;
+        for (let i = 0; i < 5 && t && t !== zona.parentElement; i++, t = t.parentElement) {
+          if ([...t.querySelectorAll('a[href]')].some(esTitular)) {
+            tarjeta = t;
+            break;
+          }
+        }
+      }
+      if (!tarjetaValida(tarjeta, rm, zona)) continue;
+      enmarcar(tarjeta);
+      nuevas.push(tarjeta);
+    }
+    // El recuadro sobresale 7 px por fuera. Si la tarjeta tiene un vecino a menos de 14 px (lista de
+    // noticias pegadas), el borde se dibuja por dentro para no pisarlo.
+    for (const t of nuevas) {
+      const r = t.getBoundingClientRect();
+      const cerca = [t.previousElementSibling, t.nextElementSibling].some((v) => {
+        if (!v || !v.getClientRects().length) return false;
+        const rv = v.getBoundingClientRect();
+        return Math.max(rv.top - r.bottom, r.top - rv.bottom) < 14;
+      });
+      if (cerca) t.classList.add('clyar-tarjeta-junta');
+    }
+  }
+  function enmarcar(t) {
+    // Se guarda lo que había para devolverlo al quitar el recuadro
+    t.dataset.clyarTarjeta = JSON.stringify({ role: t.getAttribute('role'), label: t.getAttribute('aria-label') });
+    t.classList.add('clyar-tarjeta-noticia');
+    if (!t.hasAttribute('role')) t.setAttribute('role', 'group');
+    // marca.com pone aria-label="." (sin letras): no sirve, se sustituye
+    if (!tieneLetras(t.getAttribute('aria-label'))) t.setAttribute('aria-label', 'Noticia relacionada');
+    // Etiqueta visible (opcional): necesita que la tarjeta sea contenedor de posición. Si es estática,
+    // solo se le pone relative cuando no tiene nada posicionado dentro (así no se mueve nada).
+    if (opcion('etiquetaTarjetaVisible')) {
+      const pos = getComputedStyle(t).position;
+      const libre = pos !== 'static' || ![...t.querySelectorAll('*')].some((e) => /absolute|fixed/.test(getComputedStyle(e).position));
+      if (libre) t.classList.add('clyar-tarjeta-etiqueta');
+      if (pos === 'static' && libre) t.classList.add('clyar-tarjeta-rel');
+    }
+  }
+  function quitarTarjetas() {
+    document.querySelectorAll('[data-clyar-tarjeta]').forEach((t) => {
+      let antes = {};
+      try {
+        antes = JSON.parse(t.dataset.clyarTarjeta);
+      } catch (e) {
+        /* dato roto: se quitan solo las marcas */
+      }
+      for (const [attr, v] of [['role', antes.role], ['aria-label', antes.label]]) {
+        if (v === null || v === undefined) t.removeAttribute(attr);
+        else t.setAttribute(attr, v);
+      }
+      t.classList.remove('clyar-tarjeta-noticia', 'clyar-tarjeta-etiqueta', 'clyar-tarjeta-rel', 'clyar-tarjeta-junta');
+      if (!t.classList.length) t.removeAttribute('class');
+      delete t.dataset.clyarTarjeta;
+    });
   }
 
   // Enlaces del texto del artículo: los únicos con color de enlace y subrayado fijo. Un enlace que
@@ -873,7 +1014,7 @@
 
   function aplicarContraste() {
     const c = ajustes.contrast;
-    const clave = JSON.stringify(c);
+    const clave = JSON.stringify(c) + JSON.stringify(ajustes.estilos || {});
     if (clave === claveContraste) return;
     claveContraste = clave;
     const html = document.documentElement;
@@ -890,6 +1031,7 @@
       ? ClyarPerfiles.tokens(c)
       : { superficie: c.bg, superficieAlt: c.bg, borde: c.fg, bordeControl: c.fg, texto: c.fg, enlace: c.link, visitado: c.link, foco: c.link, resalte: c.link, acento: c.link, acentoSobreFondo: c.bg, placaClara: '#f4f4f5', placaOscura: '#1f2937', oscuro: ClyarPerfiles.luminancia(c.bg) < 0.35 };
     quitarPlacas(); // el tema cambió: se vuelve a decidir qué logos necesitan placa
+    quitarTarjetas();
     tokensActuales = k;
     marcarMedios(document.body);
     marcarCapas(document.body);
@@ -897,9 +1039,24 @@
     marcarEnlacesTexto();
     vigilarMedios();
     enEspera(() => tokensActuales === k && marcarLogos(document.body));
+    enEspera(() => tokensActuales === k && marcarTarjetas(document.body));
     const borde = { normal: '1px', marcado: '2px', ultra: '4px' }[c.border] || '2px';
     const sutiles = opcion('bordesSutiles');
     const limpios = opcion('enlacesLimpios');
+    // Tarjetas de noticia: fondo alternativo y recuadro con box-shadow (no ocupa sitio: la maquetación
+    // no cambia). :not(#clyar-nunca) sube la especificidad por encima de la regla general del tema.
+    const bordeTarjeta = opcion('tarjetasAcento') ? 'var(--clyar-acento)' : 'var(--clyar-borde)';
+    const T = 'html.clyar-contraste body .clyar-tarjeta-noticia';
+    const tarjetasCss = opcionUsuario('tarjetasNoticia', 'tarjetas')
+      ? `${T}:not(#clyar-nunca) { background-color: var(--clyar-superficie-alt) !important; border-radius: 6px !important;
+           box-shadow: 0 0 0 6px var(--clyar-superficie-alt), 0 0 0 7px ${bordeTarjeta} !important; }
+         ${T} :not(img, video, svg, picture, canvas, iframe, .clyar-medio, .clyar-capa, .clyar-capa *) { background-color: var(--clyar-superficie-alt) !important; }
+         ${T}.clyar-tarjeta-junta:not(#clyar-nunca) { box-shadow: inset 0 0 0 1px ${bordeTarjeta} !important; border-radius: 0 !important; }
+         ${T}.clyar-tarjeta-rel { position: relative !important; }
+         ${T}.clyar-tarjeta-etiqueta::before { content: 'Noticia relacionada'; position: absolute; left: -6px; top: -1.9em; z-index: 3;
+           padding: 1px 6px; border-radius: 4px 4px 0 0; font: 600 11px/1.5 system-ui, sans-serif; letter-spacing: 0.02em;
+           background: var(--clyar-superficie-alt); color: var(--clyar-texto); }`
+      : '';
     const noPintar = `img, video, svg, picture, canvas, iframe, .clyar-regla, .clyar-velo, .clyar-medio${opcion('respetarCapas') ? ', .clyar-capa, .clyar-capa *, .clyar-velo-web' : ''}`;
     const A = 'html.clyar-contraste body a:not(.clyar-capa)';
     const enlaces = limpios
@@ -935,7 +1092,8 @@
        ${controles}
        html.clyar-contraste .clyar-placa-clara { background-color: var(--clyar-placa-clara) !important; box-shadow: 0 0 0 4px var(--clyar-placa-clara) !important; border-radius: 2px !important; }
        html.clyar-contraste .clyar-placa-oscura { background-color: var(--clyar-placa-oscura) !important; box-shadow: 0 0 0 4px var(--clyar-placa-oscura) !important; border-radius: 2px !important; }
-       html.clyar-contraste .clyar-adaptado { border-left-color: var(--clyar-enlace) !important; }`
+       html.clyar-contraste .clyar-adaptado { border-left-color: var(--clyar-enlace) !important; }
+       ${tarjetasCss}`
     );
   }
 
@@ -1523,6 +1681,7 @@
     desenvolver('.clyar-kw, .clyar-vocab');
     quitarIconos();
     quitarSinAnuncios();
+    quitarTarjetas();
     quitarClase('clyar-enlace-texto');
     document.querySelectorAll('.clyar-destello').forEach((e) => {
       e.classList.remove('clyar-destello');

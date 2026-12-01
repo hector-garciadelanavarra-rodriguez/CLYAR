@@ -35,6 +35,27 @@
   .titulares a { color: #111; text-decoration: none; font-weight: 700; }
   .hueco-anuncio { min-height: 250px; background: #fafafa; border: 1px solid var(--gris); margin: 20px 0; padding: 12px 0; }
   .logos { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding: 10px 0; }
+  /* 0.4.3 · tarjetas relacionadas, colores de marca y casos que no se pueden ajustar */
+  .ue-c-cover-content { position: relative; margin-bottom: 20px; }
+  .ue-c-cover-content img { display: block; width: 100%; height: auto; }
+  .ue-c-cover-content__headline { margin: 8px 0 4px; font-weight: 700; color: #222; }
+  .ue-c-cover-content__kicker { color: #e2001a; font-weight: 700; font-size: 13px; text-transform: uppercase; }
+  .ue-c-cover-content__link-whole-content { position: absolute; inset: 0; z-index: 2; }
+  .relacionadas-lista { list-style: none; margin: 0 0 20px; padding: 0; }
+  .relacionadas-lista li { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--gris); }
+  .relacionadas-lista img { width: 80px; height: 60px; flex: none; }
+  .relacionadas-lista a { color: #111; text-decoration: none; font-weight: 700; font-size: 15px; }
+  .colores { border-top: 3px solid #e2001a; padding-top: 12px; margin-top: 24px; }
+  .franja-oscura { background: #111; padding: 8px 12px; }
+  .mensaje { padding: 6px 10px; border-left: 4px solid currentColor; font-weight: 700; }
+  .error { color: #dc2626; }
+  .ok { color: #16a34a; }
+  #degradado { background: linear-gradient(90deg, #e2001a, #0465c8); padding: 12px; margin: 12px 0; }
+  #fondo-texto-img { padding: 24px 12px; margin: 12px 0; background-size: cover; }
+  #portada { max-width: 1200px; margin: 0 auto 24px; padding: 0 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  #modal-velo { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); z-index: 1000; display: none; }
+  #modal-velo.abierto { display: grid; place-items: center; }
+  #modal { background: #fff; color: #222; padding: 20px 24px; max-width: 420px; border-radius: 8px; }
   footer { border-top: 1px solid var(--gris); padding: 16px 24px; font-size: 14px; }
   footer a { color: #444; }
 </style>
@@ -69,6 +90,25 @@
          data-src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='260'%3E%3Crect width='640' height='260' fill='%23c9a27e'/%3E%3Crect x='80' y='60' width='480' height='200' fill='%238d6e63'/%3E%3C/svg%3E">
     <div class="hueco-anuncio" id="hueco-anuncio"><div class="ue-c-ad" id="anuncio-vacio"></div></div>
     <p id="p-final">El plan incluye también talleres de lectura para mayores y un servicio de préstamo de libros a domicilio para las personas que no pueden salir de casa.</p>
+
+    <!-- Foto + enlace DENTRO del artículo: no es una noticia relacionada, no se enmarca -->
+    <div id="no-tarjeta">
+      <img alt="Plano de la biblioteca" width="200" height="120" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='120'%3E%3Crect width='200' height='120' fill='%23cfd8dc'/%3E%3Crect x='20' y='20' width='160' height='80' fill='none' stroke='%23546e7a' stroke-width='4'/%3E%3C/svg%3E">
+      <a href="#">Consulta el plano completo de la biblioteca central</a>
+    </div>
+
+    <!-- Colores de la web: marca, con significado y casos que no se pueden ajustar -->
+    <section class="colores" id="colores">
+      <h2 id="titulo-colores">Colores de la web</h2>
+      <p id="rojo-marca-claro" style="color:#ff4d5e">Rojo de marca claro: en un fondo claro casi no se lee.</p>
+      <div class="franja-oscura"><span id="rojo-marca-oscuro" style="color:#8b0000">Rojo de marca oscuro: en un fondo oscuro casi no se lee.</span></div>
+      <p class="mensaje error" id="error" role="alert">Error: el código postal no es válido.</p>
+      <p class="mensaje ok" id="correcto">Correcto: tu suscripción está activa.</p>
+      <p><svg id="svg-marca" role="img" aria-label="Marca de ejemplo" width="150" height="28" viewBox="0 0 150 28"><rect x="0" y="4" width="20" height="20" fill="#b00016"/><text x="26" y="21" font-family="Arial" font-size="18" font-weight="700" fill="#b00016">EL DIARIO</text></svg></p>
+      <div id="degradado"><span id="texto-degradado" style="color:#ffd400">Texto sobre un degradado: no se ajusta.</span></div>
+      <div id="fondo-texto-img" style="background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='80'%3E%3Crect width='300' height='80' fill='%23263238'/%3E%3Ccircle cx='240' cy='40' r='30' fill='%23ff7043'/%3E%3C/svg%3E&quot;)"><span id="texto-sobre-imagen" style="color:#ff8a65">Texto sobre una imagen de fondo: no se ajusta.</span></div>
+      <p><button type="button" id="abrir-modal">Abrir el aviso</button></p>
+    </section>
   </article>
 
   <aside id="columna">
@@ -79,12 +119,38 @@
       <a class="capa" href="#" id="capa-tarjeta">El futuro de las bibliotecas tras la reforma: lo que cambia</a>
     </section>
 
+    <!-- Tarjeta sin enlace que la cubra: foto + titular enlazado -->
+    <section class="tarjeta" id="tarjeta-sin-capa">
+      <img alt="Foto de otra noticia" width="300" height="160" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='160'%3E%3Crect width='300' height='160' fill='%23795548'/%3E%3Crect x='40' y='40' width='220' height='80' fill='%23d7ccc8'/%3E%3C/svg%3E">
+      <h3><a href="#">Las salas de estudio estarán abiertas hasta medianoche en exámenes</a></h3>
+    </section>
+
+    <!-- Patrón de Unidad Editorial (marca.com): aside.ue-c-cover-content con un enlace que cubre toda la tarjeta -->
+    <aside class="ue-c-cover-content" id="tarjeta-ue" data-mrf-recirculation="BT Noticias" aria-label=".">
+      <section>
+        <img id="img-tarjeta-ue" alt="Foto de la noticia de otro medio" width="300" height="200" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200'%3E%3Crect width='300' height='200' fill='%23ef9a9a'/%3E%3Ccircle cx='150' cy='95' r='55' fill='%235d4037'/%3E%3C/svg%3E">
+        <p class="ue-c-cover-content__headline">Un actor famoso opina sobre las elecciones: «Hola, España»</p>
+        <svg id="logo-ue" aria-label="El Diario" role="img" width="128" height="16" fill="none"><rect x="0" y="2" width="12" height="12" fill="#010101"/><rect x="16" y="2" width="12" height="12" fill="#00568C"/><rect x="32" y="2" width="90" height="12" fill="#010101"/></svg>
+        <a class="ue-c-cover-content__link-whole-content" id="capa-ue" href="#" aria-hidden="true" tabindex="-1"></a>
+      </section>
+    </aside>
+
+    <!-- Lista de noticias relacionadas con miniaturas -->
+    <section id="lista-relacionadas">
+      <h2>Te puede interesar</h2>
+      <ul class="relacionadas-lista">
+        <li id="rel-1"><img alt="" width="80" height="60" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='60'%3E%3Crect width='80' height='60' fill='%2381c784'/%3E%3C/svg%3E"><a href="#">Nuevo carril bici hasta la biblioteca del barrio norte</a></li>
+        <li id="rel-2"><img alt="" width="80" height="60" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='60'%3E%3Crect width='80' height='60' fill='%2364b5f6'/%3E%3C/svg%3E"><a href="#">Los clubes de lectura buscan voluntarios para el invierno</a></li>
+      </ul>
+    </section>
+
     <div class="fondo" id="fondo-imagen" role="img" aria-label="Imagen de fondo" style="background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='160'%3E%3Crect width='300' height='160' fill='%2390a4ae'/%3E%3Ccircle cx='150' cy='80' r='50' fill='%23fff176'/%3E%3C/svg%3E&quot;)"></div>
 
     <div class="logos" id="logos">
       <img id="logo-png-transparente" alt="Logo oscuro transparente" width="110" height="30" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='30'%3E%3Ctext x='0' y='23' font-family='Arial' font-size='22' font-weight='700' fill='%23222'%3ENOTICIAS%3C/text%3E%3C/svg%3E">
       <img id="logo-claro" alt="Logo claro" width="110" height="30" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='30'%3E%3Ctext x='0' y='23' font-family='Arial' font-size='22' font-weight='700' fill='%23f5f5f5'%3ECLARO%3C/text%3E%3C/svg%3E">
       <img id="logo-otro-origen" alt="Logo de otro origen" width="110" height="30" src="https://upload.wikimedia.org/wikipedia/commons/8/80/Wikipedia-logo-v2.svg">
+      <img id="logo-raster" alt="Logo del periódico" class="logo" width="96" height="24" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAYCAYAAAAF6fiUAAAAXklEQVR4nO3TQQrAIAwAQd+R//+zBe+laCFROwM5GpDV1gD4vYi4Rubt/Nf9T3uOJUAxAYoJUCw7QNrFdrFLgNmftNoIIIAAAggggAAC0GUHmH4ppxKgmADFBACAXDdoVo66l95wUwAAAABJRU5ErkJggg==">
     </div>
 
     <h2>Lo más leído</h2>
@@ -95,6 +161,25 @@
     </ul>
   </aside>
 </div>
+
+<!-- Portada con tarjetas del mismo patrón (elmundo.es): NO es contenido relacionado, no se enmarcan -->
+<section id="portada" aria-label="Portada">
+  <article class="ue-c-cover-content" id="portada-1">
+    <img alt="Foto de portada" width="360" height="200" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='200'%3E%3Crect width='360' height='200' fill='%2390a4ae'/%3E%3C/svg%3E">
+    <span class="ue-c-cover-content__kicker">Ciudad</span>
+    <p class="ue-c-cover-content__headline">El metro amplía su horario los fines de semana</p>
+    <a class="ue-c-cover-content__link-whole-content" href="#" aria-hidden="true" tabindex="-1"></a>
+  </article>
+  <article class="ue-c-cover-content" id="portada-2">
+    <img alt="Foto de portada" width="360" height="200" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='200'%3E%3Crect width='360' height='200' fill='%23a1887f'/%3E%3C/svg%3E">
+    <span class="ue-c-cover-content__kicker">Cultura</span>
+    <p class="ue-c-cover-content__headline">Reabre el teatro municipal tras la reforma</p>
+    <a class="ue-c-cover-content__link-whole-content" href="#" aria-hidden="true" tabindex="-1"></a>
+  </article>
+</section>
+
+<!-- Ventana modal con velo semitransparente (oculta hasta pulsar «Abrir el aviso») -->
+<div id="modal-velo"><div id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-tit"><h2 id="modal-tit">Aviso</h2><p>Este es un aviso de prueba encima de un velo semitransparente.</p><button type="button" id="cerrar-modal">Cerrar</button></div></div>
 
 <footer id="pie">
   <a href="#">Aviso legal</a> · <a href="#">Política de cookies</a> · <a href="#">Anúnciate con nosotros</a>
@@ -112,6 +197,9 @@
     }
   });
   document.querySelectorAll('img[data-src]').forEach((i) => io.observe(i));
+  // Ventana modal
+  document.getElementById('abrir-modal').addEventListener('click', () => document.getElementById('modal-velo').classList.add('abierto'));
+  document.getElementById('cerrar-modal').addEventListener('click', () => document.getElementById('modal-velo').classList.remove('abierto'));
 </script>
 </body>
 </html>
