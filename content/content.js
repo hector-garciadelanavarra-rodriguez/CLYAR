@@ -32,6 +32,8 @@
   window.__clyar = {
     vivo,
     version,
+    // medidas de coste para las pruebas (Chrome for Testing + CDP)
+    medidas: () => ({ colores: medidasColores() }),
     retirar: () => {
       retirado = true;
       try {
@@ -568,20 +570,31 @@
   // («color:#ff4d5e» → «color: rgb(255, 77, 94);»). Se guarda el texto original y, al quitar lo
   // de CLYAR, si lo que queda equivale al original, se devuelve tal cual (la página queda idéntica).
   // Si la web cambió su estilo entretanto, se respeta el suyo.
-  const estiloOriginal = new WeakMap();
+  // Varias funciones pueden tocar el mismo elemento (tamaño de letra y colores de la web): se lleva
+  // la cuenta de qué propiedades de CLYAR siguen puestas y el original solo se devuelve cuando ya
+  // no queda ninguna (antes, la primera en quitarse borraba el original y la segunda no podía devolverlo).
+  const estiloOriginal = new WeakMap(); // elemento -> { orig: texto del atributo o null, props: Set }
   let normalizador = null;
-  function guardarEstilo(e) {
-    if (!estiloOriginal.has(e)) estiloOriginal.set(e, e.getAttribute('style'));
+  function tomarEstilo(e, prop) {
+    let r = estiloOriginal.get(e);
+    if (!r) estiloOriginal.set(e, (r = { orig: e.getAttribute('style'), props: new Set() }));
+    r.props.add(prop);
   }
-  function devolverEstilo(e) {
-    if (estiloOriginal.has(e)) {
-      const orig = estiloOriginal.get(e);
+  function soltarEstilo(e, prop) {
+    // Chrome escribe en el atributo style los cambios hechos por CSSOM (setProperty/removeProperty)
+    // más tarde, al siguiente acceso. Si se quita el atributo antes, esa escritura pendiente vuelve
+    // a crear style="". Leerlo aquí la fuerza ahora (comprobado con Chrome 158).
+    void e.getAttribute('style');
+    const r = estiloOriginal.get(e);
+    if (r) {
+      r.props.delete(prop);
+      if (r.props.size) return; // otra función de CLYAR sigue usando el atributo
       estiloOriginal.delete(e);
       normalizador = normalizador || document.createElement('div');
-      normalizador.setAttribute('style', orig || '');
+      normalizador.setAttribute('style', r.orig || '');
       if (e.style.cssText === normalizador.style.cssText) {
-        if (orig === null) e.removeAttribute('style');
-        else e.setAttribute('style', orig);
+        if (r.orig === null) e.removeAttribute('style');
+        else e.setAttribute('style', r.orig);
         return;
       }
     }
@@ -591,7 +604,7 @@
     document.querySelectorAll('[data-clyar-fs]').forEach((e) => {
       e.style.removeProperty('font-size');
       if (e.dataset.clyarFsInline) e.style.fontSize = e.dataset.clyarFsInline;
-      devolverEstilo(e);
+      soltarEstilo(e, 'font-size');
       delete e.dataset.clyarFs;
       delete e.dataset.clyarFsInline;
     });
@@ -643,7 +656,7 @@
         const actual = tamanos[k];
         e.dataset.clyarFs = actual;
         e.dataset.clyarFsInline = e.style.fontSize || '';
-        guardarEstilo(e);
+        tomarEstilo(e, 'font-size');
         e.style.setProperty('font-size', `${(actual * t.size) / 100}px`, 'important');
       });
     }
@@ -694,9 +707,11 @@
           marcarCapas(n.parentElement && n.parentElement !== document.body ? n.parentElement : n);
           marcarLogos(n);
           marcarVelos(n);
+          marcarPasantes(n);
           marcarTarjetas(n.parentElement && n.parentElement !== document.body ? n.parentElement : n);
         });
         if (lote.length) marcarEnlacesTexto();
+        if (cw) lote.forEach((n) => n.isConnected && observarColores(n));
       }, 400);
     });
     observadorMedios.observe(document.body, { childList: true, subtree: true });
@@ -707,8 +722,10 @@
     quitarClase('clyar-medio');
     quitarClase('clyar-capa');
     quitarClase('clyar-velo-web');
+    quitarClase('clyar-pasante');
     quitarPlacas();
     quitarTarjetas();
+    quitarColoresWeb();
   }
   function quitarClase(clase) {
     document.querySelectorAll(`.${clase}`).forEach((e) => {
@@ -757,6 +774,23 @@
   // avisos de cookies y ventanas modales; en marca.com, .popup-disagreed-cookies con rgba(0,0,0,.6)).
   // Pintadas con el fondo del tema se vuelven opacas y tapan toda la página. Solo el velo se queda
   // sin pintar (.clyar-velo-web); lo que lleva dentro sí recibe el tema.
+  // Capas «pasantes»: posicionadas (fixed/absolute) y con pointer-events:none. La web las deja
+  // transparentes a propósito para que se vea y se pueda pulsar lo de debajo. En marca.com,
+  // div.ue-l-ns__dim--over (la franja de etiquetas «Resultados», «Radio MARCA»…) ocupa toda la
+  // cabecera: con el fondo del tema tapaba el logo y el botón de menú (pasaba ya en la 0.4.2).
+  // Ni ellas ni lo que llevan dentro reciben fondo; el texto sí toma los colores del tema.
+  function marcarPasantes(raizBusqueda) {
+    if (!opcion('respetarCapas') || !raizBusqueda || !raizBusqueda.querySelectorAll) return;
+    const lista = [...raizBusqueda.querySelectorAll('div, section, aside, nav, header, ul, span')].slice(0, 4000);
+    if (raizBusqueda.matches && raizBusqueda.matches('div, section, aside, nav, header, ul, span')) lista.push(raizBusqueda);
+    for (const e of lista) {
+      if (e.closest('.clyar-pasante, .clyar-ui')) continue;
+      const r = e.getBoundingClientRect();
+      if (r.width < 60 || r.height < 16) continue; // primero lo barato
+      const cs = getComputedStyle(e);
+      if (cs.pointerEvents === 'none' && (cs.position === 'fixed' || cs.position === 'absolute')) e.classList.add('clyar-pasante');
+    }
+  }
   function marcarVelos(raizBusqueda) {
     if (!opcion('respetarCapas') || !raizBusqueda || !raizBusqueda.querySelectorAll) return;
     const minimo = innerWidth * innerHeight * 0.5;
@@ -892,6 +926,313 @@
     });
   }
 
+  // ------------------------------------------ Colores de la web adaptados al tema
+  // El tema pinta todo el texto con su color: el rojo de una marca, el verde de «correcto» o el
+  // azul de una etiqueta se perdían. Con esta función, cada color CROMÁTICO de la web (texto,
+  // enlaces, bordes, relleno y trazo de SVG en línea) se conserva con su matiz y solo se aclara u
+  // oscurece hasta el contraste mínimo frente al fondo que tiene detrás (lib/colores.js, OKLCH).
+  // Los grises y negros siguen tomando el texto del tema.
+  //  · Color original: el tema lo tapa con !important. Se lee UNA vez, justo antes de poner el
+  //    tema (los estilos ya están calculados: solo es leer), con las mínimas lecturas por elemento,
+  //    y se guarda; sirve también al cambiar de tema. Los nodos que llegan después se leen
+  //    marcando solo ese nodo con .clyar-sin-tema (el tema no se le aplica): invalidación local.
+  //    Si su color viene heredado, vale el original del antecesor más cercano ya leído.
+  //    (Antes se apagaba la hoja del tema en cada lote: en marca.com cada lote recalculaba los
+  //    estilos de toda la página dos veces, lotes de 70-130 ms. Medido con CDP.)
+  //  · Se aplica solo a lo visible o cercano (IntersectionObserver), por lotes en tiempo libre
+  //    (requestIdleCallback), con tope de elementos y de tiempo total, y memoria por (color, fondo).
+  //  · Reversible: variables --clyar-cw* en el estilo del elemento + clase; quitarColoresWeb() lo
+  //    deshace y devuelve el atributo style del autor tal cual.
+  // NO se puede ajustar: degradados e imágenes de fondo (se deja el color del tema), variables CSS
+  // sin resolver, canvas, iframes y contenido de otro origen, imágenes (llevan placa) y
+  // ::before/::after con color propio.
+  let cw = null;
+  const colorOriginal = new WeakMap(); // elemento -> colores de la web (sin el tema)
+  const coloresWebActivo = () => !!globalThis.ClyarColores && opcionUsuario('adaptarColoresWeb', 'coloresWeb');
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const CW_FORMAS = 'path, rect, circle, ellipse, polygon, polyline, line, text';
+  // Se excluyen al procesar (closest)…
+  const CW_NO = '.clyar-ui, .clyar-medio, .clyar-capa, .clyar-kw, .clyar-vocab, .clyar-enlace-texto, script, style, noscript, template, iframe, canvas, img, video';
+  // …y estas ramas ni se recorren al buscar
+  const CW_PODAR = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'IFRAME', 'CANVAS', 'VIDEO', 'IMG', 'PICTURE', 'OBJECT', 'EMBED']);
+  const CW_CONTROLES = 'a[href], button, input, select, textarea';
+  // Contenedores que suelen llevar un borde de marca (la raya roja bajo una cabecera…): de ellos
+  // solo se ajusta el borde
+  const CW_BORDES = 'hr, header, footer, section, nav, aside, article, li, td, th, fieldset, blockquote';
+  const CW_EXTRA = `${CW_BORDES}, button, input, select, textarea, svg ${CW_FORMAS.split(', ').join(', svg ')}`;
+  const CW_CLASES = ['clyar-cw', 'clyar-cw-borde', 'clyar-cw-fill', 'clyar-cw-stroke'];
+  const CW_VARS = ['--clyar-cw', '--clyar-cw-borde', '--clyar-cw-fill', '--clyar-cw-stroke'];
+  function confColores() {
+    const c = (globalThis.ClyarConfig && ClyarConfig.estilos && ClyarConfig.estilos.coloresWeb) || {};
+    return { maxElementos: c.maxElementos || 1500, loteMs: c.loteMs || 8, margen: c.margenViewport || '600px', topeMs: c.topeMsTotal || 250, maxObservados: c.maxObservados || 6000 };
+  }
+  // Candidatos: elementos con texto propio (los padres de los nodos de texto), controles,
+  // contenedores con borde y formas de SVG en línea. Devuelve Map elemento -> tiene texto propio.
+  function candidatosColores(raizBusqueda, max, vistos) {
+    const res = new Map();
+    const anadir = (e, texto) => {
+      if (!e || (vistos && vistos.has(e)) || (e.namespaceURI === SVG_NS && e.tagName.toLowerCase() === 'svg')) return;
+      if (res.size < max || res.has(e)) res.set(e, texto || res.get(e) || false);
+    };
+    if (raizBusqueda.nodeType === 3) {
+      anadir(raizBusqueda.parentElement, true);
+      return res;
+    }
+    if (raizBusqueda.nodeType !== 1 || raizBusqueda.closest('.clyar-ui')) return res;
+    const w = document.createTreeWalker(raizBusqueda, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => {
+        if (n.nodeType === 3) return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+        return CW_PODAR.has(n.tagName) || (n.classList && n.classList.contains('clyar-ui')) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
+      }
+    });
+    for (let t = w.nextNode(); t && res.size < max; t = w.nextNode()) anadir(t.parentElement, true);
+    raizBusqueda.querySelectorAll(CW_EXTRA).forEach((e) => anadir(e, false));
+    if (raizBusqueda.matches && raizBusqueda.matches(CW_EXTRA)) anadir(raizBusqueda, false);
+    return res;
+  }
+  // Lecturas mínimas: cada propiedad leída de getComputedStyle cuesta
+  function leerColor(e, texto) {
+    const cs = getComputedStyle(e);
+    const esForma = e.namespaceURI === SVG_NS;
+    const o = { color: null, borde: null, fill: null, stroke: null, grande: false };
+    if (esForma) {
+      o.fill = cs.fill;
+      o.stroke = cs.stroke;
+    } else if (texto || e.matches(CW_CONTROLES)) {
+      o.color = cs.color;
+      const fs = parseFloat(cs.fontSize);
+      o.grande = fs >= 24 || (fs >= 18.66 && Number(cs.fontWeight) >= 700);
+    }
+    const bs = cs.borderStyle;
+    if (bs && bs !== 'none') {
+      const lado = ['Top', 'Right', 'Bottom', 'Left'].find((l) => parseFloat(cs[`border${l}Width`]) > 0 && cs[`border${l}Style`] !== 'none');
+      if (lado) o.borde = cs[`border${lado}Color`];
+    }
+    return o;
+  }
+  // Se llama desde aplicarContraste ANTES de escribir la hoja del tema
+  function iniciarColoresWeb(k) {
+    quitarColoresWeb();
+    if (!coloresWebActivo()) return;
+    const t0 = performance.now();
+    const conf = confColores();
+    const candidatos = candidatosColores(document.body, conf.maxObservados);
+    const faltan = [...candidatos].filter(([e]) => !colorOriginal.has(e));
+    const tBusqueda = performance.now() - t0;
+    let tapado = 0;
+    let tRecalculo = 0;
+    if (faltan.length) {
+      // Si el tema ya estaba puesto (cambio de tema, interruptor del panel) se aparta UNA vez para
+      // leer los colores que aún no se conocen. La primera vez no hace falta: aún no hay tema.
+      const hoja = document.getElementById('clyar-contraste-estilo');
+      tapado = hoja && !hoja.disabled ? 1 : 0;
+      if (tapado) hoja.disabled = true;
+      try {
+        // (medida aparte: el recálculo de estilos que ya estaba pendiente, p. ej. por el tamaño de letra)
+        const r0 = performance.now();
+        void getComputedStyle(document.body).color;
+        tRecalculo = performance.now() - r0;
+        faltan.forEach(([e, texto]) => colorOriginal.set(e, leerColor(e, texto)));
+      } finally {
+        if (tapado) hoja.disabled = false;
+      }
+    }
+    const foto = performance.now() - t0;
+    cw = { k, conf, cola: new Set(), vistos: new WeakSet(), observados: 0, n: 0, ms: foto, foto, tBusqueda, tRecalculo, leidos: faltan.length, tapado, tardios: 0, lotes: 0, ajustados: 0, loteMax: 0, tamLote: 80, tamTardios: 10, programado: false, agotado: false, registro: [] };
+    cw.io = new IntersectionObserver((entradas) => {
+      if (!cw) return;
+      for (const en of entradas) {
+        if (!en.isIntersecting) continue;
+        cw.cola.add(en.target);
+        cw.io.unobserve(en.target);
+      }
+      programarColores();
+    }, { rootMargin: conf.margen });
+    for (const e of candidatos.keys()) {
+      cw.vistos.add(e);
+      cw.observados++;
+      cw.io.observe(e);
+    }
+  }
+  // Nodos nuevos (MutationObserver de vigilarMedios): se vigilan; su color se lee al procesarlos
+  function observarColores(raizBusqueda) {
+    if (!cw || cw.agotado || !raizBusqueda || cw.observados >= cw.conf.maxObservados) return;
+    const t0 = performance.now();
+    for (const [e, texto] of candidatosColores(raizBusqueda, cw.conf.maxObservados - cw.observados, cw.vistos)) {
+      cw.vistos.add(e);
+      cw.observados++;
+      if (texto) e.__clyarTexto = true; // propiedad de este mundo aislado: la página no la ve
+      cw.io.observe(e);
+    }
+    cw.ms += performance.now() - t0;
+  }
+  function programarColores() {
+    if (!cw || cw.programado || !cw.cola.size) return;
+    cw.programado = true;
+    const yo = cw;
+    enEspera(() => {
+      if (cw !== yo) return;
+      cw.programado = false;
+      procesarColores();
+      programarColores();
+    });
+  }
+  // Fondo efectivo (ya con el tema): el primer antecesor con fondo opaco. null si no se puede ajustar.
+  function fondoEfectivo(e, memo) {
+    // Un degradado o una imagen de fondo en el elemento o cerca (3 niveles) hace el fondo
+    // impredecible: no se ajusta. Hay que mirarlo aparte porque el tema pinta un fondo opaco en
+    // todos los elementos y el recorrido de abajo se pararía antes de llegar a la imagen.
+    for (let x = e, i = 0; x && x.nodeType === 1 && i < 4; x = x.parentElement, i++) {
+      const bi = getComputedStyle(x).backgroundImage;
+      if (bi && bi !== 'none') return null;
+    }
+    const camino = [];
+    let res; // undefined: aún no se sabe
+    for (let x = e; x && x.nodeType === 1; x = x.parentElement) {
+      if (memo.has(x)) {
+        res = memo.get(x);
+        break;
+      }
+      camino.push(x);
+      const c = ClyarColores.leer(getComputedStyle(x).backgroundColor);
+      if (c && c.a >= 0.9) {
+        res = ClyarColores.aHex(c.rgb);
+        break;
+      }
+    }
+    if (res === undefined) res = cw.k.superficie; // ningún fondo opaco: el del tema
+    camino.forEach((x) => memo.set(x, res));
+    return res;
+  }
+  function pistasDe(e) {
+    let s = '';
+    for (let x = e, i = 0; x && i < 3; x = x.parentElement, i++) {
+      s += ' ' + ((x.getAttribute && x.getAttribute('class')) || '') + ' ' + (x.id || '');
+      const rol = x.getAttribute && x.getAttribute('role');
+      if (rol) s += ' role=' + rol;
+      if (x.getAttribute && x.getAttribute('aria-invalid') === 'true') s += ' aria-invalid';
+    }
+    return s;
+  }
+  // Nodos que no estaban al poner el tema: se les quita el tema solo a ellos un instante
+  function leerTardios(lista) {
+    const k = cw.k;
+    const delTema = new Set([k.texto, k.enlace, k.visitado].map((c) => ClyarColores.aHex(ClyarColores.leer(c).rgb)));
+    const clases = lista.map((e) => e.getAttribute('class')); // se devuelven tal cual
+    lista.forEach((e) => e.classList.add('clyar-sin-tema'));
+    let leidos;
+    try {
+      leidos = lista.map((e) => leerColor(e, !!e.__clyarTexto));
+    } finally {
+      lista.forEach((e, i) => (clases[i] === null ? e.removeAttribute('class') : e.setAttribute('class', clases[i])));
+    }
+    lista.forEach((e, i) => {
+      const o = leidos[i];
+      // sin regla de color propia, el nodo hereda el color del tema: vale el del antecesor ya leído
+      const c = o.color && ClyarColores.leer(o.color);
+      if (c && delTema.has(ClyarColores.aHex(c.rgb))) {
+        o.color = null;
+        for (let x = e.parentElement; x; x = x.parentElement) {
+          const p = colorOriginal.get(x);
+          if (p && p.color) {
+            o.color = p.color;
+            break;
+          }
+        }
+      }
+      colorOriginal.set(e, o);
+    });
+    cw.tardios += lista.length;
+  }
+  function procesarColores() {
+    if (!cw || !cw.cola.size) return;
+    if (cw.n >= cw.conf.maxElementos || cw.ms >= cw.conf.topeMs) {
+      cw.agotado = true;
+      cw.cola.clear();
+      cw.io.disconnect();
+      ClyarConfig.log && ClyarConfig.log('colores de la web: tope alcanzado', cw.n, Math.round(cw.ms));
+      return;
+    }
+    const t0 = performance.now();
+    // Los nodos tardíos cuestan más (hay que quitarles el tema para leerlos): tienen su propio cupo por lote
+    const lote = [];
+    const tardios = [];
+    for (const e of cw.cola) {
+      const tardio = !colorOriginal.has(e);
+      if (tardio && tardios.length >= cw.tamTardios) continue;
+      cw.cola.delete(e);
+      if (!e.isConnected || e.closest(CW_NO)) continue;
+      lote.push(e);
+      if (tardio) tardios.push(e);
+      if (lote.length >= cw.tamLote) break;
+    }
+    if (!lote.length) return;
+    const tt = performance.now();
+    if (tardios.length) {
+      leerTardios(tardios);
+      const mt = performance.now() - tt;
+      cw.tamTardios = Math.max(5, Math.min(30, Math.round(mt > cw.conf.loteMs / 2 ? cw.tamTardios / 2 : cw.tamTardios * 1.25)));
+    }
+    // fondos (con el tema) y decisión
+    const memo = new Map();
+    const k = cw.k;
+    const tema = ajustes.contrast.theme;
+    const cambios = [];
+    for (const e of lote) {
+      const o = colorOriginal.get(e);
+      if (!o || !(o.color || o.borde || o.fill || o.stroke)) continue;
+      // nada que hacer si ningún color es cromático (lo más habitual: texto gris o negro)
+      const crom = (v) => {
+        const c = v && ClyarColores.leer(v);
+        return c && c.a >= 0.5 && ClyarColores.esCromatico(c.rgb) ? c : null;
+      };
+      const cc = { color: crom(o.color), borde: crom(o.borde), fill: crom(o.fill), stroke: crom(o.stroke) };
+      if (!(cc.color || cc.borde || cc.fill || cc.stroke)) continue;
+      const svg = e.namespaceURI === SVG_NS ? e.closest('svg') : null;
+      if (svg && /clara|oscura/.test(svg.dataset.clyarPlaca || '')) continue; // el logo ya lleva placa
+      const fondo = fondoEfectivo(svg || e, memo);
+      if (!fondo) continue; // degradado o imagen de fondo: no se ajusta
+      const pistas = pistasDe(e);
+      const decidir = (c, minimo) => (c ? ClyarColores.ajustar(c.rgb, fondo, minimo, { acento: k.acento, tipo: ClyarColores.tipoSemantico(pistas, c.rgb), tema }).color : null);
+      const cambio = { e, color: decidir(cc.color, o.grande ? 3 : 4.5), borde: decidir(cc.borde, 3), fill: decidir(cc.fill, 3), stroke: decidir(cc.stroke, 3) };
+      if (cw.registro.length < 300) cw.registro.push({ el: e.tagName + (e.id ? '#' + e.id : ''), orig: o.color || o.fill || o.borde, fondo, color: cambio.color, fill: cambio.fill, borde: cambio.borde });
+      cambios.push(cambio);
+    }
+    // escribir (todo junto, después de leer)
+    for (const c of cambios) {
+      tomarEstilo(c.e, 'colores');
+      [['color', 0], ['borde', 1], ['fill', 2], ['stroke', 3]].forEach(([p, j]) => {
+        if (!c[p]) return;
+        c.e.style.setProperty(CW_VARS[j], c[p]);
+        c.e.classList.add(CW_CLASES[j]);
+      });
+    }
+    const ms = performance.now() - t0;
+    cw.ms += ms;
+    cw.n += lote.length;
+    cw.lotes++;
+    cw.ajustados += cambios.length;
+    cw.loteMax = Math.max(cw.loteMax, ms);
+    // tamaño del lote adaptado al tiempo que ha costado
+    cw.tamLote = Math.max(20, Math.min(200, Math.round(ms > cw.conf.loteMs ? cw.tamLote / 2 : cw.tamLote * 1.5)));
+  }
+  function quitarColoresWeb() {
+    if (cw) {
+      cw.io.disconnect();
+      cw.cola.clear();
+    }
+    cw = null;
+    document.querySelectorAll(CW_CLASES.map((c) => `.${c}`).join(', ')).forEach((e) => {
+      CW_VARS.forEach((v) => e.style.removeProperty(v));
+      e.classList.remove(...CW_CLASES);
+      if (!e.classList.length) e.removeAttribute('class');
+      soltarEstilo(e, 'colores');
+    });
+  }
+  // Medidas para las pruebas (window.__clyar.medidas)
+  const r1 = (v) => Math.round(v * 10) / 10;
+  const medidasColores = () => (cw ? { foto: r1(cw.foto), busqueda: r1(cw.tBusqueda), recalculo: r1(cw.tRecalculo), leidos: cw.leidos, tapado: cw.tapado, tardios: cw.tardios, elementos: cw.n, ajustados: cw.ajustados, lotes: cw.lotes, ms: r1(cw.ms), loteMax: r1(cw.loteMax), observados: cw.observados, agotado: cw.agotado, cola: cw.cola.size, registro: cw.registro } : null);
+
   // Enlaces del texto del artículo: los únicos con color de enlace y subrayado fijo. Un enlace que
   // ocupa casi todo el párrafo es un titular (lista de noticias), no un enlace dentro del texto.
   function marcarEnlacesTexto() {
@@ -923,13 +1264,14 @@
     const [r, g, b, a = '1'] = m[1].split(/[\s,/]+/).filter(Boolean);
     return { rgb: [+r, +g, +b], a: parseFloat(a) };
   }
-  function lumSvg(svg) {
+  function lumSvg(svg, soloAcromaticas) {
     const lums = [];
     for (const f of [...svg.querySelectorAll('path, rect, circle, ellipse, polygon, polyline, line, text')].slice(0, 60)) {
       const cs = getComputedStyle(f);
       for (const v of [cs.fill, cs.stroke]) {
         const c = colorCss(v);
-        if (c && c.a > 0.3) lums.push(lumRgb(c.rgb));
+        // las formas de color (rojo de una marca) las ajusta «Adaptar colores de la web» conservando el matiz
+        if (c && c.a > 0.3 && !(soloAcromaticas && ClyarColores.esCromatico(c.rgb))) lums.push(lumRgb(c.rgb));
       }
     }
     return lums;
@@ -968,7 +1310,7 @@
     const k = tokensActuales;
     if (!k || e.dataset.clyarPlaca) return;
     let decision = 'no';
-    if (e.tagName.toLowerCase() === 'svg') decision = placaPara(lumSvg(e), k);
+    if (e.tagName.toLowerCase() === 'svg') decision = placaPara(lumSvg(e, coloresWebActivo()), k);
     else {
       const m = lumImg(e);
       if (m) decision = m.transparente < 0.05 ? 'no' : placaPara([m.lum], k);
@@ -1036,10 +1378,13 @@
     marcarMedios(document.body);
     marcarCapas(document.body);
     marcarVelos(document.body);
+    enEspera(() => tokensActuales === k && marcarPasantes(document.body));
     marcarEnlacesTexto();
     vigilarMedios();
     enEspera(() => tokensActuales === k && marcarLogos(document.body));
     enEspera(() => tokensActuales === k && marcarTarjetas(document.body));
+    if (coloresWebActivo()) iniciarColoresWeb(k);
+    else quitarColoresWeb();
     const borde = { normal: '1px', marcado: '2px', ultra: '4px' }[c.border] || '2px';
     const sutiles = opcion('bordesSutiles');
     const limpios = opcion('enlacesLimpios');
@@ -1057,16 +1402,24 @@
            padding: 1px 6px; border-radius: 4px 4px 0 0; font: 600 11px/1.5 system-ui, sans-serif; letter-spacing: 0.02em;
            background: var(--clyar-superficie-alt); color: var(--clyar-texto); }`
       : '';
-    const noPintar = `img, video, svg, picture, canvas, iframe, .clyar-regla, .clyar-velo, .clyar-medio${opcion('respetarCapas') ? ', .clyar-capa, .clyar-capa *, .clyar-velo-web' : ''}`;
-    const A = 'html.clyar-contraste body a:not(.clyar-capa)';
+    // Colores de la web adaptados (variables por elemento). :not(#clyar-nunca) gana a las reglas de enlaces.
+    const W = 'html.clyar-contraste body';
+    const coloresCss = coloresWebActivo()
+      ? `${W} .clyar-cw:not(#clyar-nunca) { color: var(--clyar-cw) !important; }
+         ${W} .clyar-cw-borde:not(#clyar-nunca) { border-color: var(--clyar-cw-borde) !important; }
+         ${W} .clyar-cw-fill:not(#clyar-nunca) { fill: var(--clyar-cw-fill) !important; }
+         ${W} .clyar-cw-stroke:not(#clyar-nunca) { stroke: var(--clyar-cw-stroke) !important; }`
+      : '';
+    const noPintar = `img, video, svg, picture, canvas, iframe, .clyar-regla, .clyar-velo, .clyar-medio, .clyar-sin-tema${opcion('respetarCapas') ? ', .clyar-capa, .clyar-capa *, .clyar-velo-web' : ''}`;
+    const A = 'html.clyar-contraste body a:not(.clyar-capa):not(.clyar-sin-tema)';
     const enlaces = limpios
-      ? `${A}, ${A} * { color: var(--clyar-texto) !important; text-decoration-line: none !important; }
+      ? `${A}, ${A} :not(.clyar-sin-tema) { color: var(--clyar-texto) !important; text-decoration-line: none !important; }
        ${A}:is(:hover, :focus-visible), ${A}:is(:hover, :focus-visible) * { text-decoration-line: underline !important; }
        ${A}.clyar-enlace-texto { color: var(--clyar-enlace) !important; text-decoration: underline 1px !important; text-underline-offset: 0.18em !important; }
-       ${A}.clyar-enlace-texto * { color: inherit !important; }
+       ${A}.clyar-enlace-texto :not(.clyar-sin-tema) { color: inherit !important; }
        ${A}.clyar-enlace-texto:visited { color: var(--clyar-visitado) !important; }
        ${A}:focus-visible { outline: 3px solid var(--clyar-foco) !important; outline-offset: 2px !important; }`
-      : 'html.clyar-contraste body a, html.clyar-contraste body a * { color: var(--clyar-enlace) !important; text-decoration: underline !important; }';
+      : 'html.clyar-contraste body a:not(.clyar-sin-tema), html.clyar-contraste body a :not(.clyar-sin-tema) { color: var(--clyar-enlace) !important; text-decoration: underline !important; }';
     const controles = sutiles
       ? `html.clyar-contraste :is(input, select, textarea) { outline: ${borde} solid var(--clyar-borde-control) !important; }
        html.clyar-contraste :is(button, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid var(--clyar-foco) !important; outline-offset: 2px !important; }`
@@ -1090,10 +1443,12 @@
        ${enlaces}
        html.clyar-contraste mark.clyar-kw { background: var(--clyar-resalte) !important; color: var(--clyar-texto) !important; border-radius: 3px !important; }
        ${controles}
+       html.clyar-contraste body :is(.clyar-pasante, .clyar-pasante *):not(.clyar-placa-clara, .clyar-placa-oscura, .clyar-tarjeta-noticia, .clyar-velo-web, #clyar-nunca) { background-color: transparent !important; }
        html.clyar-contraste .clyar-placa-clara { background-color: var(--clyar-placa-clara) !important; box-shadow: 0 0 0 4px var(--clyar-placa-clara) !important; border-radius: 2px !important; }
        html.clyar-contraste .clyar-placa-oscura { background-color: var(--clyar-placa-oscura) !important; box-shadow: 0 0 0 4px var(--clyar-placa-oscura) !important; border-radius: 2px !important; }
        html.clyar-contraste .clyar-adaptado { border-left-color: var(--clyar-enlace) !important; }
-       ${tarjetasCss}`
+       ${tarjetasCss}
+       ${coloresCss}`
     );
   }
 

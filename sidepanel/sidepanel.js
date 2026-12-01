@@ -54,7 +54,8 @@
     } catch (e) {
       try {
         await chrome.scripting.insertCSS({ target: { tabId: t.id }, files: ['content/content.css'] });
-        await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['lib/mock.js', 'lib/profiles.js', 'reglas/cosmeticos.js', 'content/content.js'] });
+        // Los mismos scripts y en el mismo orden que content_scripts en manifest.json
+        await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['lib/config.js', 'lib/mock.js', 'lib/colores.js', 'lib/profiles.js', 'reglas/cosmeticos.js', 'content/content.js'] });
         return await chrome.tabs.sendMessage(t.id, msg);
       } catch (e2) {
         throw new Error(NO_APTA);
