@@ -888,7 +888,7 @@
     // Tokens del tema; con el interruptor apagado, los colores tal cual (como en la 0.4.1)
     const k = opcion('tokens')
       ? ClyarPerfiles.tokens(c)
-      : { superficie: c.bg, superficieAlt: c.bg, borde: c.fg, bordeControl: c.fg, texto: c.fg, enlace: c.link, visitado: c.link, foco: c.link, resalte: c.link, placaClara: '#f4f4f5', placaOscura: '#1f2937', oscuro: ClyarPerfiles.luminancia(c.bg) < 0.35 };
+      : { superficie: c.bg, superficieAlt: c.bg, borde: c.fg, bordeControl: c.fg, texto: c.fg, enlace: c.link, visitado: c.link, foco: c.link, resalte: c.link, acento: c.link, acentoSobreFondo: c.bg, placaClara: '#f4f4f5', placaOscura: '#1f2937', oscuro: ClyarPerfiles.luminancia(c.bg) < 0.35 };
     quitarPlacas(); // el tema cambió: se vuelve a decidir qué logos necesitan placa
     tokensActuales = k;
     marcarMedios(document.body);
@@ -922,6 +922,7 @@
          --clyar-borde-control: ${k.bordeControl}; --clyar-texto: ${k.texto}; --clyar-enlace: ${k.enlace};
          --clyar-visitado: ${k.visitado}; --clyar-foco: ${k.foco}; --clyar-resalte: ${k.resalte};
          --clyar-placa-clara: ${k.placaClara}; --clyar-placa-oscura: ${k.placaOscura};
+         --clyar-acento: ${k.acento}; --clyar-sobre-acento: ${k.acentoSobreFondo};
        }
        html.clyar-contraste, html.clyar-contraste body,
        html.clyar-contraste body :not(${noPintar}) {
@@ -930,7 +931,7 @@
          text-shadow: none !important; box-shadow: none !important;
        }
        ${enlaces}
-       html.clyar-contraste mark.clyar-kw { background: var(--clyar-resalte) !important; color: var(--clyar-texto) !important; }
+       html.clyar-contraste mark.clyar-kw { background: var(--clyar-resalte) !important; color: var(--clyar-texto) !important; border-radius: 3px !important; }
        ${controles}
        html.clyar-contraste .clyar-placa-clara { background-color: var(--clyar-placa-clara) !important; box-shadow: 0 0 0 4px var(--clyar-placa-clara) !important; border-radius: 2px !important; }
        html.clyar-contraste .clyar-placa-oscura { background-color: var(--clyar-placa-oscura) !important; box-shadow: 0 0 0 4px var(--clyar-placa-oscura) !important; border-radius: 2px !important; }
@@ -945,7 +946,8 @@
   }
   function aplicarVisual() {
     const v = ajustes.visual || {};
-    const color = ajustes.contrast.enabled ? ajustes.contrast.link : '#facc15';
+    // Anillo de foco: el color de foco de la paleta de acento (ya comprobado a 3:1 con el fondo)
+    const color = ajustes.contrast.enabled ? (tokensActuales && tokensActuales.foco) || ajustes.contrast.link : '#facc15';
     const clave = JSON.stringify(v) + color;
     if (clave === claveVisual) return;
     claveVisual = clave;

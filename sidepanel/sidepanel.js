@@ -1,7 +1,7 @@
 // CLYAR - lógica del panel lateral (común a todas las vistas de vistas.js)
 (async () => {
   'use strict';
-  const { PERFILES, TEMAS, DEFAULTS, ajustesDePerfil } = ClyarPerfiles;
+  const { PERFILES, TEMAS, PALETAS, DEFAULTS, ajustesDePerfil } = ClyarPerfiles;
   const S = ClyarStorage;
   const AI = ClyarAI;
   const $ = (id) => document.getElementById(id);
@@ -180,7 +180,7 @@
   // ===================== Personalización de Alto Contraste compartida con los demás perfiles
   // Todo lo que se toca en Alto Contraste (colores, letra, bordes, puntero, brillo) se guarda
   // solo y se aplica también a Lectura Fácil, Dislexia y Foco TDAH: en la página y en el panel.
-  const RUTAS_PERSONALES = /^(contrast|typo|visual|filtro)\./;
+  const RUTAS_PERSONALES = /^(contrast|typo|visual|filtro|estilos)\./;
   async function recordarPersonal(cambios) {
     if (ajustes.profile !== 'contraste') return;
     Object.assign(personal, cambios);
@@ -254,6 +254,16 @@
     });
     document.querySelectorAll('[data-perfil]').forEach((b) => b.setAttribute('aria-checked', String(ajustes.profile === b.dataset.perfil)));
     document.querySelectorAll('[data-preset]').forEach((b) => b.setAttribute('aria-pressed', String(ajustes.contrast.theme === b.dataset.preset)));
+    // Paletas de acento: grupo de radio (una sola parada de tabulador, flechas para moverse)
+    const paletaActual = PALETAS[ajustes.contrast.paleta] ? ajustes.contrast.paleta : 'amarillo';
+    const oscuroPanel = luminancia(ajustes.contrast.bg) < 0.35;
+    document.querySelectorAll('[data-paleta]').forEach((b) => {
+      const activa = b.dataset.paleta === paletaActual;
+      b.setAttribute('aria-checked', String(activa));
+      b.tabIndex = activa ? 0 : -1;
+      const m = b.querySelector('.pal-muestra');
+      if (m) m.style.background = PALETAS[b.dataset.paleta][oscuroPanel ? 'oscuro' : 'claro'].acento;
+    });
     document.querySelectorAll('[data-accion-toggle="resaltar"]').forEach((c) => (c.checked = resaltando));
     document.querySelectorAll('[data-voz], #btn-voz-cab').forEach((b) => (b.textContent = hablando ? '■ Parar' : b.id === 'btn-voz-cab' ? '🔊 Voz TTS' : 'Reproducir'));
     pintarContraste();
@@ -280,6 +290,17 @@
     const min = Math.min(rt, rl);
     box.textContent = `${min >= 4.5 ? '✓ Cumple' : '✗ No cumple'} WCAG 2.2 · Texto ${rt.toFixed(1)}:1 (${nivel(rt)}) · Enlaces ${rl.toFixed(1)}:1 (${nivel(rl)})`;
     box.className = `contraste-check ${min >= 4.5 ? 'bien' : 'mal'}`;
+    // Colores elegidos que la página corrige sola (mismo tono, más claro u oscuro): se avisa
+    const aviso = $('con-ajuste');
+    if (aviso) {
+      const k = ClyarPerfiles.tokens(c);
+      const partes = [];
+      const describir = (nombre, antes, despues) => `Tu color de ${nombre} (${antes}) no se leería bien sobre este fondo: en la página se usa <span class="pal-muestra" style="background:${despues}" aria-hidden="true"></span> ${despues}, del mismo tono pero ${luminancia(despues) > luminancia(antes) ? 'más claro' : 'más oscuro'}.`;
+      if (k.ajustados.includes('enlace')) partes.push(describir('enlaces', c.link, k.enlace));
+      if (k.ajustados.includes('texto')) partes.push(describir('texto', c.fg, k.texto));
+      aviso.hidden = !partes.length;
+      aviso.innerHTML = partes.map((p) => `<p>⚙️ ${p}</p>`).join('');
+    }
     const chip = $('con-nivel');
     if (chip) {
       chip.textContent = min >= 7 ? 'WCAG AAA' : min >= 4.5 ? 'WCAG AA' : 'Sin nivel';
@@ -292,6 +313,12 @@
       prev.style.borderColor = c.fg;
       prev.style.borderWidth = { normal: '1px', marcado: '2px', ultra: '4px' }[c.border] || '2px';
       prev.querySelector('u').style.color = c.link;
+      const kw = prev.querySelector('.pv-kw');
+      if (kw) {
+        const k = ClyarPerfiles.tokens(c);
+        kw.style.background = k.resalte;
+        kw.style.color = k.texto;
+      }
     }
   }
 
@@ -359,6 +386,7 @@
     }
     if (b.dataset.perfil) return elegirPerfil(b.dataset.perfil);
     if (b.dataset.preset) return aplicarTema(b.dataset.preset);
+    if (b.dataset.paleta) return elegirPaleta(b.dataset.paleta);
     if (b.dataset.tab) return cambiarPestana(b.dataset.tab);
     if (b.dataset.accion && ACCIONES[b.dataset.accion]) {
       e.preventDefault();
@@ -367,6 +395,19 @@
   });
 
   document.addEventListener('keydown', (e) => {
+    // Flechas dentro del grupo de paletas (patrón radiogroup de WAI-ARIA)
+    const pal = e.target.closest && e.target.closest('[data-paleta]');
+    if (pal && ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+      e.preventDefault();
+      const todos = [...pal.parentElement.querySelectorAll('[data-paleta]')];
+      const i = todos.indexOf(pal);
+      const j = e.key === 'Home' ? 0 : e.key === 'End' ? todos.length - 1 : (i + (/Right|Down/.test(e.key) ? 1 : -1) + todos.length) % todos.length;
+      elegirPaleta(todos[j].dataset.paleta).then(() => {
+        const nuevo = document.querySelector(`[data-paleta="${todos[j].dataset.paleta}"]`);
+        if (nuevo) nuevo.focus();
+      });
+      return;
+    }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.id === 'zona') {
       e.preventDefault();
       $('archivo').click();
@@ -442,6 +483,20 @@
     await guardar();
     await recordarPersonal({ 'contrast.bg': t.bg, 'contrast.fg': t.fg, 'contrast.link': t.link, 'contrast.theme': id, 'contrast.enabled': true });
     toast(`Plantilla «${t.nombre}» aplicada`, 'ok');
+  }
+
+  // Paleta de acento: cambia el acento, el foco y las palabras clave; también el color de los
+  // enlaces, salvo en los temas de daltonismo (su color de enlace está elegido a propósito).
+  // Si luego el usuario cambia el color de los enlaces a mano, manda el suyo.
+  async function elegirPaleta(id) {
+    if (!PALETAS[id]) return;
+    guardarDeshacer();
+    const link = ClyarPerfiles.enlaceDePaleta(ajustes.contrast, id);
+    Object.assign(ajustes.contrast, { paleta: id, link, enabled: true });
+    pintarControles();
+    await guardar();
+    await recordarPersonal({ 'contrast.paleta': id, 'contrast.link': link, 'contrast.enabled': true, 'contrast.theme': ajustes.contrast.theme });
+    toast(`Color de acento: ${PALETAS[id].nombre}`, 'ok');
   }
 
   async function cambiarActivo(on) {

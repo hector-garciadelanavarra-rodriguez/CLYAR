@@ -6,7 +6,7 @@
 //   data-preset="id"  -> aplica una plantilla de color
 (function () {
   'use strict';
-  const { PERFILES, TEMAS } = ClyarPerfiles;
+  const { PERFILES, TEMAS, PALETAS } = ClyarPerfiles;
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // ------------------------------------------------------------ componentes
@@ -315,7 +315,16 @@
             ${color('contrast.link', 'Hipervínculos', 'Enlaces y referencias')}
           </div>
           <div class="contraste-check" id="con-check" aria-live="polite"></div>
-          <div class="vista-previa" id="con-preview">Vista previa: <u>enlace resaltado</u> <span class="chip">En vivo</span></div>
+          <div class="nota-ajuste" id="con-ajuste" aria-live="polite" hidden></div>
+          <div class="vista-previa" id="con-preview">Vista previa: <u>enlace resaltado</u> <mark class="pv-kw">palabra clave</mark> <span class="chip">En vivo</span></div>
+          <div class="opcion col">
+            <span class="opcion-txt" id="t-paleta">Color de acento<small>Foco, enlaces del texto, palabras clave y colores que no se pueden ajustar</small></span>
+            <div class="paletas" role="radiogroup" aria-labelledby="t-paleta">
+              ${Object.entries(PALETAS).map(([id, p]) => `<button type="button" role="radio" class="paleta" data-paleta="${id}" aria-checked="false" tabindex="-1"><span class="pal-muestra" style="background:${p.oscuro.acento}" aria-hidden="true"></span>${esc(p.nombre)}</button>`).join('')}
+            </div>
+          </div>
+          ${toggle('estilos.tarjetas', 'Tarjetas de noticia', 'Enmarca las noticias relacionadas (foto y titular) con un recuadro')}
+          ${toggle('estilos.coloresWeb', 'Adaptar colores de la web', 'Conserva los colores de la web (p. ej. el rojo de un periódico) con contraste suficiente')}
         </section>
         <section class="tarjeta seccion-num">
           <h2 class="sec-tit">2. Tamaño y tipo de letra</h2>
