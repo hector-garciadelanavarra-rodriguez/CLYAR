@@ -35,7 +35,8 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 | `content/` | Lo que se hace sobre la página: botón *Simplificar* al seleccionar, párrafos adaptados, resaltado, modo foco, regla, voz, *Restablecer* |
 | `lib/ai.js` | Capa de IA: IA de Chrome → si no hay, `lib/mock.js` |
 | `lib/mock.js` | Motor del modo demo |
-| `lib/profiles.js` | Ajustes de los 4 perfiles (Lectura Fácil, Dislexia, Foco TDAH, Alto Contraste) |
+| `lib/profiles.js` | Ajustes de los 4 perfiles (Lectura Fácil, Dislexia, Foco TDAH, Alto Contraste), temas de color y paletas de acento |
+| `lib/colores.js` | Ajuste de colores por contraste conservando el matiz (OKLCH), colores con significado y simulación de daltonismo para las pruebas |
 | `lib/storage.js` | Ajustes e historial en `chrome.storage.local` |
 | `viewer/` | Pestaña con el resumen de un archivo/página y la vista **Comparar** original vs. adaptado |
 | `fonts/` | Atkinson Hyperlegible y OpenDyslexic (licencia OFL) |
@@ -122,6 +123,16 @@ Mientras haya un perfil activo, los emojis (🇪🇸…) y las imágenes pequeñ
 - **Sin huecos** (apagado por defecto): oculta el contenedor que queda vacío al quitar un anuncio.
 - **Interruptores**: todo esto se apaga punto por punto en `lib/config.js` (`estilos`).
 - **Prueba**: `demo/estilos-test.html` reúne los casos (capa sobre foto, logos oscuros y claros, carga diferida, titulares, botones sociales, hueco de anuncio).
+
+## Novedades de los temas de color (versión 0.4.3)
+Solo actúan con un tema de color puesto («Aplicar colores a la página»).
+- **Tarjetas de noticia**: las noticias relacionadas (foto + titular, en la columna lateral o en «te puede interesar») salen en un recuadro con el fondo alternativo del tema. El recuadro no mueve nada de la página, la foto se sigue viendo entera y el lector de pantalla las anuncia como «Noticia relacionada». La portada de un periódico no se enmarca: solo el contenido relacionado.
+- **Colores de la web**: el rojo de un periódico, el verde de «correcto» o el azul de una etiqueta ya no se vuelven del color del texto. Se conservan con su tono y solo se aclaran u oscurecen lo justo para leerse (4,5:1 en el texto; 3:1 en el texto grande, los bordes y los iconos). Los colores con significado (error, correcto, aviso) nunca cambian de tono, y en los temas de daltonismo se distinguen además por lo claros u oscuros que son.
+  - No se ajustan: textos sobre degradados o imágenes de fondo, imágenes (llevan placa), canvas, iframes y contenido de otras webs.
+- **Color de acento**: en Alto Contraste se elige entre amarillo (por defecto), cian, verde claro, blanco y naranja. Se usa para el foco, los enlaces del texto, las palabras clave (fondo suave) y los colores que no se pueden ajustar. Si eliges a mano un color que no se leería, la página usa uno del mismo tono más claro u oscuro y el panel te lo dice.
+- **Interruptores en el panel** (Alto Contraste, sección 1): «Tarjetas de noticia» y «Adaptar colores de la web». Se aplican y se quitan al momento.
+- **Cabeceras con capas transparentes**: el logo de marca.com quedaba tapado por la franja de etiquetas, una capa transparente por encima; ahora se ve.
+- **Pruebas**: `node tests/colores.js` (ajuste de colores) y `node tests/contrastes.js` (cada tema × paleta, con daltonismo simulado).
 
 ## Personalización compartida
 Lo que se cambia en **Alto Contraste** (colores, letra, bordes, puntero, brillo) se guarda solo, en `personal` dentro de `chrome.storage.local`. Se aplica también a Lectura Fácil, Dislexia y Foco TDAH, en la página y en el propio panel. "Restablecer" desde Alto Contraste borra esa personalización.

@@ -36,7 +36,32 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
 - Nunca aceptar avisos de cookies o consentimiento en webs de terceros en nombre del usuario.
 - No meter datos personales del usuario en peticiones externas.
 
-## Versión actual: **0.4.2** (30/11/2026)
+## Versión actual: **0.4.3** (01/12/2026)
+- Plan aprobado: `C:\Users\Administrador\.claude\plans\pasted-content-id-8139-trabaj-elegant-kite-of-0e993aca-8cb2-4766-bd6a-51b7272aa538.md`.
+- Commits: `afd9adf` paletas · `f5b4c12` tarjetas · `4a8bb9a` colores de la web + capas pasantes · «Versión 0.4.3» (docs).
+- **Decisiones del usuario (01/12/2026)**:
+  - Colores de la web: «conservar el matiz» (los colores cromáticos vuelven a verse, ajustados por contraste; grises y negros siguen tomando el texto del tema).
+  - Tarjetas y colores adaptados: **solo con un tema de color activo**.
+  - Interruptores en el panel (Alto Contraste, sección 1): «Tarjetas de noticia» (`estilos.tarjetas`) y «Adaptar colores de la web» (`estilos.coloresWeb`), en caliente.
+  - Si había parpadeo o tirones en Marca → plan B (leer los colores una vez antes del tema). Los hubo (lotes de 70-130 ms) y se aplicó.
+- **Qué hay nuevo** (detalle en «content.js: mecanismos» → «Temas de color»):
+  - **Paletas de acento** (`PALETAS` en `profiles.js`): amarillo (por defecto), cian, verde claro, blanco y naranja, con versión para tema oscuro y claro. Acento, foco y fondo suave de palabras clave salen de la paleta. Elegir paleta cambia también `contrast.link`, **salvo en los 3 temas de daltonismo**; si luego el usuario cambia el enlace a mano, manda el suyo. Un color elegido que no llega al contraste se corrige con `lib/colores.js` (mismo matiz) y el panel avisa.
+  - **Tarjetas de noticia** (`marcarTarjetas`).
+  - **Colores de la web adaptados** (`adaptarColoresWeb`).
+  - **Capas pasantes** (`marcarPasantes`): arregla el logo de marca.com, tapado también en la 0.4.2.
+  - **Estilo en línea del autor devuelto exacto** (`tomarEstilo`/`soltarEstilo`).
+  - `sidepanel.js` inyecta los mismos scripts que el manifest (antes faltaba `lib/config.js`).
+- **Rendimiento medido en marca.com** (CDP, 3 rondas, desplazamiento real de 10 s a 60 fps):
+  - lectura inicial de colores: 15-23 ms (una tarea, al poner el tema);
+  - lote más largo: 8-12 ms (tope propuesto: 16 ms);
+  - total en 10 s de desplazamiento: 46-56 ms (tope: 150 ms);
+  - 0 fotogramas sin tema ni con la hoja del tema apagada (sin parpadeo);
+  - las tareas largas al desplazarse (~50 ms) y el CLS (~0,3-0,4) son de Marca: salen igual con la función apagada.
+- **Límites (no se pueden ajustar)**: degradados y `background-image` (en el elemento o hasta 3 antecesores: se deja el color del tema), variables CSS sin resolver, `canvas`, `iframe` y contenido de otro origen, imágenes (llevan placa), `::before`/`::after` con color propio. Solo se procesa lo visible o cercano: al cambiar de tema, lo lejano se reajusta al acercarse.
+- **Visto al verificar**: en marca.com, con el aviso de cookies sin decidir, su velo (negro al 60 %) oscurece toda la página; con tema oscuro el logo rojo casi no se distingue *bajo el velo*. Es el aviso de la web; con el velo oculto (solo en la prueba) el logo se ve en todos los temas.
+- El usuario aún no ha recargado la 0.4.3 en su Chrome.
+
+## Versión 0.4.2 (30/11/2026)
 - Todo lo de abajo funciona y está probado de forma automática (Chrome for Testing + CDP, ver «Pruebas»).
 - Último cambio: los temas de color (Alto Contraste y la personalización compartida) ya no tapan fotos, tienen placa para logos y un estilo más limpio.
   - **Causa real de la «imagen perdida» en marca.com** (diagnosticada con CDP):
@@ -57,7 +82,8 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
 | `manifest.json` | Configuración MV3, ver detalle abajo |
 | `background.js` | Service worker, ver detalle abajo |
 | `lib/ventanas.js` | `ClyarVentanas.abrirVentanaPictos(q)`: una sola ventana popup. La busca con `chrome.runtime.getContexts` y, si falla, usa `tabs.create` |
-| `lib/profiles.js` | `DEFAULTS`, los 4 perfiles (todos con `sinAnuncios: true`), `TEMAS` (incluye daltonismo), `mezclar`, `ajustesDePerfil`, `tokens(contrast)` (0.4.2), `luminancia`, `contraste` |
+| `lib/profiles.js` | `DEFAULTS` (con `contrast.paleta` y `estilos`), los 4 perfiles (todos con `sinAnuncios: true`), `TEMAS` (incluye daltonismo), `PALETAS` (0.4.3), `enlaceDePaleta`, `mezclar`, `ajustesDePerfil`, `tokens(contrast)` (con acento, foco de la paleta y `ajustados`), `luminancia`, `contraste` |
+| `lib/colores.js` | `ClyarColores` (0.4.3, puro, sin DOM): `leer`, `contraste`, `oklch`, `ajustar(color, fondo, mínimo, {acento, tipo, tema})` con el matiz fijo, `ajustarVarios`, `tipoSemantico` (matiz + pista en el HTML), bandas de luminosidad en daltonismo, `simular` (Machado 2009) y `distancia` para las pruebas |
 | `lib/ai.js` | IA de Chrome con cola de concurrencia 1 y caché LRU; si no hay IA, usa `mock.js` |
 | `lib/mock.js` | Modo demo, ver detalle abajo |
 | `lib/storage.js`, `lib/export.js` | Ajustes e historial en `chrome.storage.local`; exportar el resumen a .html |
@@ -69,7 +95,7 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
 | `pictos/` | Ventana aparte de pictogramas ARASAAC, ver detalle abajo |
 | `viewer/` | Pestaña de resumen de archivo o página y vista «Comparar» |
 | `demo/articulo.html` | Artículo de ejemplo |
-| `demo/estilos-test.html` | Casos de los temas de color (0.4.2): capa transparente sobre la foto de una tarjeta, logos SVG/PNG oscuros, logo claro, logo de otro origen, carga diferida, imagen de fondo, titulares, botones sociales, hueco de anuncio |
+| `demo/estilos-test.html` | Casos de los temas de color: capa transparente sobre la foto de una tarjeta, logos SVG/PNG oscuros, logo claro, logo de otro origen, carga diferida, imagen de fondo, titulares, botones sociales, hueco de anuncio. 0.4.3: tarjetas con y sin capa, patrón Unidad Editorial (`#tarjeta-ue`), lista de relacionadas, `#no-tarjeta`, portada que no se enmarca, rojos de marca, `#error`/`#correcto`, `#svg-marca`, `#degradado`, `#fondo-texto-img`, modal con velo, `#logo-raster` y capa pasante en la cabecera |
 | `demo/anuncios-test.html` | Casos de «Sin anuncios»: los que deben ocultarse y los que **no** (incluye el párrafo `#texto-embed` con iframe sandbox) |
 | `docs/analisis.md` | Análisis de algoritmos de resumen y de los perfiles |
 | `docs/justificacion-pantallas.md` | Justificación de los cambios en los mockups |
@@ -80,7 +106,7 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
 - Permisos: `sidePanel, storage, unlimitedStorage, activeTab, scripting, contextMenus, downloads, tabs, declarativeNetRequest`.
 - `host_permissions`: `<all_urls>`.
 - Ruleset estático `anuncios`, desactivado por defecto: lo enciende `background.js`.
-- `content_scripts`, en este orden: `lib/mock.js`, `lib/profiles.js`, `reglas/cosmeticos.js` y `content/content.js` (más `content.css`).
+- `content_scripts`, en este orden: `lib/config.js`, `lib/mock.js`, `lib/colores.js`, `lib/profiles.js`, `reglas/cosmeticos.js` y `content/content.js` (más `content.css`). `sidepanel.js` inyecta la misma lista cuando la pestaña no tiene el content script. `sidepanel.html` carga `lib/colores.js` antes de `profiles.js`.
 
 **`background.js`**
 - Menú contextual: simplificar, resumir y «Ver pictograma de «%s»».
@@ -146,11 +172,27 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
     - `marcarEnlacesTexto` pone `.clyar-enlace-texto` a los enlaces de `parrafos()` que no ocupan ≥ 80 % del párrafo (si lo ocupan, son titulares).
     - Solo esos llevan color de enlace, visitado y subrayado; el resto toma el color del texto y se subraya al pasar el ratón o al enfocar.
     - Con «Subrayar enlaces» (Alto Contraste) se subrayan todos: 1 px fuera del texto y 2 px dentro. Usa `:not(#clyar-nunca)` para ganar en especificidad.
-    - **Especificidad**: la regla general del tema es (0,2,2). Las de enlaces deben superarla, por eso llevan `a:not(.clyar-capa)`.
+    - **Especificidad**: la regla general del tema es (0,2,2). Las de enlaces deben superarla, por eso llevan `a:not(.clyar-capa)`. Desde la 0.4.3 llevan además `:not(.clyar-sin-tema)` (también en los descendientes, en vez de `*`); el orden relativo entre ellas no cambia.
   - **Placa de logos** (`marcarLogos`, en reposo):
     - Candidatos: `img` (svg/png/webp/gif o «logo/brand» en clase o `alt`) y `svg` en línea, de 12×8 a 320×120.
     - Medición: en los SVG, el color calculado de sus formas; en las imágenes, un canvas de 32 px (con `try/catch`; si la imagen es de otro origen, se usa la heurística: logo SVG o con nombre «logo» en tema oscuro → placa clara).
     - Solo se pone placa si el logo queda < 3:1 frente al tema; entonces `.clyar-placa-clara`/`-oscura` (`background` + `box-shadow`, sin cambiar el tamaño). Se recalcula al cambiar de tema.
+  - **Tarjetas de noticia** (0.4.3, `marcarTarjetas`, interruptor `tarjetasNoticia` + `ajustes.estilos.tarjetas`):
+    - Zona relacionada obligatoria: `aside`, `[role=complementary]`, `.ue-l-article__secondary-column`, clases o ids con related/relacionad/recirc/mas-leido/te-puede. Nunca en Taboola/Outbrain, anuncios, `nav/header/footer/form`.
+    - marca.com: `aside.ue-c-cover-content[data-mrf-recirculation]` (lleva `figure` y un `header` dentro: no se vetan). La portada de elmundo.es (`article.ue-c-cover-content` fuera de zona relacionada) **no** se enmarca.
+    - Genérico: foto ≥ 60×40 + enlace titular (25-200 caracteres o en h2-h4), ≤ 5 niveles; tarjeta ≤ 50 % del ancho y ≤ 6 veces el área de la foto, una sola foto grande, sin `p` de más de 120 caracteres.
+    - Estilo: fondo `--clyar-superficie-alt` y borde con `box-shadow` (6 px de margen + 1 px de borde, o el acento con `tarjetasAcento`): **no ocupa sitio**. Con una vecina a menos de 14 px, `.clyar-tarjeta-junta` (borde por dentro).
+    - Accesibilidad: `role="group"` y `aria-label="Noticia relacionada"` (sustituye un `aria-label` sin letras, como el «.» de Marca). Lo anterior se guarda en `data-clyar-tarjeta` y `quitarTarjetas()` lo devuelve.
+    - Etiqueta visible opcional (`etiquetaTarjetaVisible`, apagada): `::before`; solo pone `position: relative` si la tarjeta no tiene nada posicionado dentro.
+  - **Colores de la web** (0.4.3, `adaptarColoresWeb` + `ajustes.estilos.coloresWeb`, topes en `estilos.coloresWeb`):
+    - Candidatos: padres de nodos de texto, controles, contenedores con borde (`hr, header, section, li, td…`) y formas de SVG en línea. Los SVG con placa no se tocan; para decidir la placa, con la función encendida solo cuentan sus formas acromáticas.
+    - **Color original**: se lee una vez en `iniciarColoresWeb`, que se llama desde `aplicarContraste` **antes** de escribir la hoja del tema (guardado en `colorOriginal`, WeakMap; sirve al cambiar de tema). Si el tema ya estaba puesto, se aparta la hoja una sola vez. Nodos nuevos: `.clyar-sin-tema` solo en ellos (las reglas de color del tema la excluyen) y, si su color es el del tema, se hereda el original del antecesor ya leído.
+    - **No volver a apagar la hoja del tema por lote**: en marca.com cada lote recalculaba los estilos de toda la página dos veces (70-130 ms).
+    - Proceso: `IntersectionObserver` (600 px) → cola → `requestIdleCallback`; lotes de 80 (máx. 200) y 10 tardíos (máx. 30) que se adaptan al tiempo. Fondo efectivo = primer antecesor opaco (con el tema); `background-image` en el elemento o 3 antecesores → no se ajusta. Texto grande (≥ 24 px o ≥ 18,66 px en negrita), bordes y SVG: 3:1; resto, 4,5:1.
+    - Se escribe `--clyar-cw`, `--clyar-cw-borde`, `--clyar-cw-fill` y `--clyar-cw-stroke` en el estilo del elemento + clases `.clyar-cw*`; reglas con `:not(#clyar-nunca)`. Los enlaces del texto (`.clyar-enlace-texto`) se quedan con el enlace de la paleta.
+    - Medidas para las pruebas: `window.__clyar.medidas()` (mundo aislado), con un `registro` de hasta 300 decisiones.
+  - **Capas pasantes** (0.4.3, `marcarPasantes`, con `respetarCapas`): `position: fixed/absolute` + `pointer-events: none` → `.clyar-pasante`; ni ellas ni sus hijos reciben fondo (salvo placas, tarjetas y velos). Causa: en marca.com `div.ue-l-ns__dim--tags.ue-l-ns__dim--over` (z-index 15000, todo el ancho) tapaba el logo y el menú. **`elementsFromPoint` no ve los elementos con `pointer-events: none`**: para diagnosticar, buscar por rectángulo.
+  - **Estilo en línea del autor** (0.4.3): `tomarEstilo(e, prop)` / `soltarEstilo(e, prop)` llevan la cuenta de las propiedades de CLYAR por elemento (tamaño de letra, colores) y devuelven el atributo `style` **tal cual** cuando no queda ninguna. Chrome escribe en el atributo los cambios de CSSOM más tarde: `soltarEstilo` lo lee antes de quitarlo, si no reaparece `style=""`.
   - **Huecos** (`colapsarHuecos`): tras ocultar anuncios, sube hasta 3 ancestros sin contenido visible → `.clyar-hueco`. Nunca `body/main/article` ni un contenedor con VETO. Si llega contenido nuevo, se reabre.
 - **Emojis e iconos**: se quitan del texto mientras hay un perfil activo y se muestran solo en la ventana de pictogramas.
 - **Personalización compartida**: lo que se cambia en Alto Contraste se guarda en `personal` y se aplica a los otros 3 perfiles.
@@ -164,7 +206,8 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
   - 105 dominios más la regla de rutas;
   - `demo/anuncios-test.html`.
 - **0.4.1**: sin aviso de iframe sandbox. Los párrafos con incrustados no se adaptan y `restablecer` no reescribe HTML innecesariamente.
-- **0.4.2** (30/11/2026): temas de color sin fotos tapadas, con placa para logos, tokens WCAG y estilo limpio. Ver «Versión actual» y `content.js` → «Temas de color».
+- **0.4.2** (30/11/2026): temas de color sin fotos tapadas, con placa para logos, tokens WCAG y estilo limpio. Ver «Versión 0.4.2» y `content.js` → «Temas de color».
+- **0.4.3** (01/12/2026): paletas de acento, tarjetas de noticia, colores de la web adaptados conservando el matiz, capas pasantes (logo de Marca) y estilo del autor devuelto exacto. Ver «Versión actual».
 
 ## En curso: plan 0.5.0 «Resumen y Lectura Fácil naturales y fieles» (aprobado el 24/11/2026)
 - **Plan completo**: `C:\Users\Administrador\.claude\plans\quiero-que-leas-todos-memoized-brook-of-a24a747f-9204-4ad9-8350-818a0b2584fe.md`.
@@ -224,6 +267,8 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
   - **Siguiente**: Fase 2, prompt nuevo de Lectura Fácil en `lib/ai.js` con un `LanguageModel` simulado.
 
 ## Pendiente
+- **Comprobación del usuario en su Chrome de la 0.4.3** (recargar la extensión): tarjeta de Marca enmarcada, logo de Marca visible, rojo de Marca y colores de error/correcto, selector de paleta y los dos interruptores del panel.
+- **Tarjetas y colores de la web en otras webs**: solo probados en marca.com, elmundo.es (portada: nada enmarcado) y Wikipedia. Los umbrales de la detección genérica de tarjetas no se han probado en otra maquetación.
 - **Comprobación del usuario en su Chrome** de la 0.4.2 (recargar la extensión):
   - que no vuelva a salir el botón «Errores» en `chrome://extensions` tras usar los perfiles, la pausa y la recarga en Marca;
   - que con tema oscuro se vea la foto de la tarjeta «El futuro de RTVE…» y el logo de El Mundo.
@@ -258,6 +303,7 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
     - `demo-base.mjs` (capturas de las demos por tema y perfil);
     - `check-estilos.mjs` y `check-anuncios.mjs` (criterios automáticos);
     - `web-despues.mjs` (webs reales).
+  - Scripts de la sesión del 01/12/2026 (0.4.3), en `%LOCALAPPDATA%\Temp\claude\25fc93ca61845b1e\0e993aca-8cb2-4766-bd6a-51b7272aa538\scratchpad\`: `check-tarjetas.mjs`, `check-colores.mjs`, `check-tardios.mjs`, `check-pasante.mjs`, `check-marca.mjs`, `perf-marca.mjs` (parpadeo y tiempos), `panel.mjs` (panel abierto como pestaña; el id de la extensión se saca con `chrome.runtime.id` desde el content script), `capturas.mjs`, `webs.mjs`, `check-anuncios2.mjs` (cuenta los avisos de sandbox frente a la página sin CLYAR).
   - Los antiguos scripts de Python (`cdp.py`, `reglas.py`…) ya no existen.
 - Si hacen falta, se recrean así (**lecciones de Chrome 158**):
   - Lanzar Chrome for Testing con `--remote-debugging-port`, `--load-extension=<proyecto>`, `--disable-extensions-except=<proyecto>` y un perfil temporal.
@@ -284,7 +330,14 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
     - 0 errores atribuibles a CLYAR y las fotos editoriales visibles;
     - la foto de la tarjeta BT de la columna lateral se ve con tema oscuro;
     - el velo del aviso de cookies sigue translúcido (`.clyar-velo-web`).
-  - Contrastes: `node tests/contrastes.js` sin fallos.
+  - Contrastes: `node tests/contrastes.js` sin fallos (cada tema × paleta y colores con significado en daltonismo, ΔE ≥ 0,1 tras simular). `node tests/colores.js`: 13 de 13.
+  - En `demo/estilos-test.html` (0.4.3), con oscuro, claro, deuteranopía, Alto Contraste y las 5 paletas:
+    - enmarcadas `#tarjeta-capa, #tarjeta-sin-capa, #tarjeta-ue, #rel-1, #rel-2`; **no** `#no-tarjeta, #portada-1, #portada-2, #columna, #articulo`; rectángulos idénticos con el interruptor encendido y apagado;
+    - `#rojo-marca-*`, `#error`, `#correcto`, `#svg-marca` y el kicker de la portada ≥ mínimo con Δmatiz ≤ 8° (≤ 6° los de significado); `#texto-degradado` y `#texto-sobre-imagen` sin ajustar;
+    - `#capa-pasante` y su hija con fondo transparente;
+    - apagar en caliente deja 0 elementos con color adaptado y al desactivar CLYAR el `body` queda **idéntico** (`outerHTML`).
+  - En marca.com (0.4.3): 3 tarjetas BT enmarcadas, foto con píxeles idénticos con y sin recuadro, logo de Marca visible (sin el velo del aviso), lote más largo ≤ 16 ms y 0 fotogramas sin tema.
+  - Ojo al medir: la rueda simulada (`Input.dispatchMouseEvent` mouseWheel) **no desplaza** en Chrome for Testing sin interfaz; usar `scrollTo` en cada fotograma.
   - En elmundo.es: ninguna foto de `figure` oculta.
   - En Wikipedia: nada cambia.
 - **Prueba manual rápida**:
