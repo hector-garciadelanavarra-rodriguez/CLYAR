@@ -16,27 +16,61 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
 ## Qué es
 - Extensión de Chrome (Manifest V3) para la práctica de **IPO** de la UFV, curso 2026-2027, **equipo C-02** de 6 personas.
 - Sirve para leer textos densos: resume, simplifica a Lectura Fácil, muestra pictogramas ARASAAC y adapta la tipografía, el contraste y el foco.
+- **Uso local, sin publicar.** La publicación en GitHub y en la Chrome Web Store **no se hará** (decisión del 02/12/2026).
 - Tiene **4 perfiles**: Lectura Fácil, Dislexia, Foco TDAH y Alto Contraste.
 - Toda la interfaz está **en español**, y el usuario escribe en español.
 
 ## Restricciones y preferencias del usuario (respetarlas siempre)
 - Código: **HTML, CSS y JS plano, sin build** (sin npm, bundlers ni frameworks).
 - **Coste 0 y sin mantenimiento**:
-  - IA: la integrada en Chrome (Gemini Nano: Prompt API y Summarizer) con **«Modo demo»** de respaldo por reglas (`lib/mock.js`).
-  - Sin servidores ni claves de API.
+  - **SIN IA** (decisión del 02/12/2026, manda sobre lo anterior): ni Gemini Nano, ni Prompt API, ni Summarizer, ni modelos, ni servicios externos de texto. Todo el texto se procesa con algoritmos y reglas deterministas, 100 % local: el «motor de CLYAR». Se quita en la 0.4.5 (Etapa 2); hasta entonces `lib/ai.js` sigue como estaba.
+  - Sin servidores, claves, modelos ni listas actualizables. Diccionarios y tablas empaquetados y estáticos. Excepciones documentadas: ARASAAC (red, opcional) y las reglas de anuncios por dominios.
   - **Sin EasyList ni listas externas** (por licencias).
+- **Nada se ejecuta sin que el usuario lo pida** (02/12/2026): CLYAR no actúa en una página hasta que se pide en esa pestaña; cada botón ejecuta siempre el mismo algoritmo con parámetros fijos (tabla en `lib/config.js`, Etapa 3).
 - **No romper lo que ya funciona.**
 - **Avisar** si un cambio pide permisos nuevos en `manifest.json`.
 - **Diagnosticar antes de tocar código** («no adivines»): reproducir el fallo y explicar la causa antes de cambiar nada.
 - Si pide ver el código o los diffs, mostrarlo completo y literal.
 - Hacer commits de git solo si lo pide.
   - Desde el 24/11/2026 la carpeta es un **repositorio git local** (rama `main`, sin remoto ni push).
-  - El usuario autorizó **un commit por fase** del plan 0.5.0.
+  - El usuario autorizó **un commit por fase** del plan 0.5.0 y, el 02/12/2026, **un commit por punto** de cada etapa (0.4.4, 0.4.5, 0.5.0).
+  - Antes de cada etapa: **plan corto y esperar su OK**. Al terminar: qué cambió, archivos, pruebas, capturas y qué no se pudo verificar.
   - Vigilar que OneDrive no dé conflictos con `.git`. Si los da, avisar y proponer `git init --separate-git-dir` fuera de OneDrive.
 - Nunca aceptar avisos de cookies o consentimiento en webs de terceros en nombre del usuario.
 - No meter datos personales del usuario en peticiones externas.
 
-## Versión actual: **0.4.3** (01/12/2026)
+## Plan del 02/12/2026 (manda sobre los anteriores)
+- **Orden**: 0.4.4 arranque a petición → **0.4.5 quitar la IA** → **0.5.0 motor matemático** (sustituye a las Fases 2-4 del plan 0.5.0 anterior). Plan de la Etapa 1: `C:\Users\Administrador\.claude\plans\pasted-content-id-21a2-trabaj-immutable-boot-of-82dabd57-a9f8-4521-90bf-0aba8194ee17.md`. Las Etapas 2 y 3 están descritas en el mensaje del usuario de esa sesión; cada una necesita su plan y su OK.
+- **Etapa 2 (0.4.5)**: quitar de `lib/ai.js` LanguageModel, Summarizer, cola, tiempos de espera y map-reduce; misma API pública (`simplificar, resumir, ideaPrincipal, ideasClave, vocabulario, esquema`) con `{ resultado, motor: 'clyar' }` y caché LRU por perfil + versión de configuración + hash del texto. Quitar la insignia «IA local» y toda mención a IA, Gemini, Nano y «modo demo» (panel, visor, content, README, docs, CLAUDE.md, tests). Voz: solo voces `localService: true` (si no hay, mensaje claro). ARASAAC: mensaje claro sin conexión, caché, solo palabras sueltas; decir en el plan si conviene empaquetar un subconjunto.
+- **Etapa 3 (0.5.0)**: `lib/simplificar.js` por reglas (segmentación con verbo, conectores, ritmo 8-18 palabras, léxico con rasgos, garantía de no invención + `calidad.js`), Snowball español, BM25 en TextRank, `detectarTipo()`, palabras clave tipo YAKE, resumen extractivo con reparación de referencias, tabla acción → algoritmo → parámetros en `lib/config.js`, evaluación con Lead-3/Luhn/TextRank y `tests/REVISION_MANUAL.md`. Documentar que es una adaptación asistida por algoritmos, no Lectura Fácil certificada.
+
+## Versión actual: **0.4.4** (02/12/2026) · arranque a petición
+- Commits: `280edc6` A inyección a petición · `46fa759` B arranque automático · `6f0be65` C estado por pestaña · `6677bd0` D sitios fijados · `f058341` E anuncios independientes · `0b3fb64` F acceso · `d248292` G colores antes del tema · «Versión 0.4.4» (docs).
+- **Decisiones del usuario (02/12/2026)**:
+  - CLYAR siempre disponible (icono, atajo, menú contextual, panel) pero **no ejecuta nada en una página hasta que se pide en esa pestaña**.
+  - **Estado por pestaña**: las preferencias se guardan globalmente pero se aplican solo en la pestaña activa donde se pide. Al navegar dentro de una pestaña aplicada se reinyecta tras la carga, hasta desactivarla o cerrarla.
+  - **Solo los ajustes de lectura y visuales aplican CLYAR** en la pestaña activa. «Sin anuncios», «Aplicar automáticamente» y «Mantener en este sitio» **no** llaman a `aplicarEn`.
+  - El interruptor de la cabecera del panel pasa a ser **por pestaña** («○ Listo» / «● Aplicado en esta pestaña»); `settings.active` ya no se usa (se envía siempre `true`).
+  - Sin la pestaña aplicada, el panel y la ventana de pictogramas muestran un **estado neutro** sin contadores, con «Aplicar aquí» / «Usar aquí».
+  - **«Mantener en este sitio»** opcional, por sitio, con y sin «www.» (otros subdominios no).
+  - **«Sin anuncios» con interruptor propio**, apagado por defecto e independiente de los perfiles; la parte cosmética es el botón «Limpiar huecos de anuncios en esta página».
+  - **Sin burbuja flotante** al seleccionar: menú contextual y botones «Resumir / Simplificar selección» del panel (Lectura Fácil, Dislexia, Foco TDAH).
+  - Atajo **Alt+Mayús+L**; si choca con el cambio de idioma de Windows, la alternativa propuesta es **Ctrl+Mayús+Y**.
+  - Indicador por **icono con punto verde** + título por pestaña; la insignia sigue siendo el contador de anuncios de Chrome.
+  - Paso 2 de A (inyectar por capas): **no se hace** (medido: `mock.js` + `colores.js` cuestan 0-6 ms; cada `executeScript` tiene 5-8 ms fijos).
+- **Qué hay nuevo** (detalle en «Arquitectura» y en «content.js: mecanismos»):
+  - `manifest.json` sin `content_scripts`; con `commands`. **Sin permisos nuevos.**
+  - `background.js`: `ARCHIVOS_JS`/`ARCHIVOS_CSS` (única lista), `inyectar`, `aplicarEn`, `desactivarEn`, `estadoDe`, registros (`sincronizarArranque`, `sincronizarSitios`, en cola), atajo (`alternarEnPestana`), indicador, `alMenu`.
+  - `content.js`: mensajes `aplicar` y `desactivar`; `apagar()`/`desactivar()`; sin `storage.onChanged` ni aplicación al cargar; `fotoColores()`.
+  - `content/auto.js` (scripts registrados).
+- **Medido**:
+  - marca.com sin aplicar: 0 scripts de CLYAR (0.4.3: 6 scripts, 155 KB, y 1451 elementos marcados al cargar). Inyectar y aplicar: ~90 + ~70 ms, una vez.
+  - Colores (marca.com): foto previa 40 ms (una vez, al poner el tema); «Adaptar colores» en caliente 134 → 20 ms; cambio de tema 128 → 42 ms.
+  - **Mismo resultado que la 0.4.3**: estilos calculados de todos los elementos idénticos en `estilos-test`, `anuncios-test` y `articulo` con los 4 perfiles y Alto Contraste en oscuro, claro, amarillo y deuteranopía (21 casos, 0 diferencias, 0 errores).
+- **No verificado**: el atajo pulsado de verdad y `sidePanel.open` con gesto (en CDP solo se llama al manejador); el icono con punto en la barra (sin interfaz no se pinta; se comprueba el título); la migración de `sinAnuncios` al actualizar desde 0.4.3 (necesita actualizar la extensión de verdad); las tarjetas BT de marca.com (hoy la portada no las trae al cargar, tampoco con la 0.4.3).
+- El usuario aún no ha recargado la 0.4.4 en su Chrome.
+
+## Versión 0.4.3 (01/12/2026)
 - Plan aprobado: `C:\Users\Administrador\.claude\plans\pasted-content-id-8139-trabaj-elegant-kite-of-0e993aca-8cb2-4766-bd6a-51b7272aa538.md`.
 - Commits: `afd9adf` paletas · `f5b4c12` tarjetas · `4a8bb9a` colores de la web + capas pasantes · «Versión 0.4.3» (docs).
 - **Decisiones del usuario (01/12/2026)**:
@@ -80,7 +114,7 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
 | Archivo | Papel |
 |---|---|
 | `manifest.json` | Configuración MV3, ver detalle abajo |
-| `background.js` | Service worker, ver detalle abajo |
+| `background.js` | Service worker: inyección a petición y estado por pestaña (0.4.4), ver detalle abajo |
 | `lib/ventanas.js` | `ClyarVentanas.abrirVentanaPictos(q)`: una sola ventana popup. La busca con `chrome.runtime.getContexts` y, si falla, usa `tabs.create` |
 | `lib/profiles.js` | `DEFAULTS` (con `contrast.paleta` y `estilos`), los 4 perfiles (todos con `sinAnuncios: true`), `TEMAS` (incluye daltonismo), `PALETAS` (0.4.3), `enlaceDePaleta`, `mezclar`, `ajustesDePerfil`, `tokens(contrast)` (con acento, foco de la paleta y `ajustados`), `luminancia`, `contraste` |
 | `lib/colores.js` | `ClyarColores` (0.4.3, puro, sin DOM): `leer`, `contraste`, `oklch`, `ajustar(color, fondo, mínimo, {acento, tipo, tema})` con el matiz fijo, `ajustarVarios`, `tipoSemantico` (matiz + pista en el HTML), bandas de luminosidad en daltonismo, `simular` (Machado 2009) y `distancia` para las pruebas |
@@ -88,6 +122,7 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
 | `lib/mock.js` | Modo demo, ver detalle abajo |
 | `lib/storage.js`, `lib/export.js` | Ajustes e historial en `chrome.storage.local`; exportar el resumen a .html |
 | `content/content.js` | Todo lo que se hace sobre la página, ver la sección siguiente |
+| `content/auto.js` | (0.4.4) Solo para los scripts registrados (sitios fijados y arranque automático): manda `clyar-autoarranque` al service worker |
 | `content/content.css` | Estilos inyectados en la página (clases `clyar-*`) |
 | `reglas/anuncios.json` | Regla 1 y regla 2 de bloqueo, ver detalle abajo |
 | `reglas/cosmeticos.js` | `globalThis.ClyarCosmeticos`: selectores por sitio para Unidad Editorial (marca, elmundo, expansion, telva, diariomedico) |
@@ -106,12 +141,24 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
 - Permisos: `sidePanel, storage, unlimitedStorage, activeTab, scripting, contextMenus, downloads, tabs, declarativeNetRequest`.
 - `host_permissions`: `<all_urls>`.
 - Ruleset estático `anuncios`, desactivado por defecto: lo enciende `background.js`.
-- `content_scripts`, en este orden: `lib/config.js`, `lib/mock.js`, `lib/colores.js`, `lib/profiles.js`, `reglas/cosmeticos.js` y `content/content.js` (más `content.css`). `sidepanel.js` inyecta la misma lista cuando la pestaña no tiene el content script. `sidepanel.html` carga `lib/colores.js` antes de `profiles.js`.
+- **Sin `content_scripts`** desde la 0.4.4. La lista de archivos que se inyectan está SOLO en `background.js` (`ARCHIVOS_JS`): `lib/config.js`, `lib/mock.js`, `lib/colores.js`, `lib/profiles.js`, `reglas/cosmeticos.js` y `content/content.js` (más `content/content.css`). `tests/evaluar.js` la lee de ahí. `sidepanel.html` carga `lib/colores.js` antes de `profiles.js`.
+- `commands`: `alternar-perfil`, Alt+Shift+L (no es un permiso).
 
 **`background.js`**
-- Menú contextual: simplificar, resumir y «Ver pictograma de «%s»».
+- **Arranque a petición (0.4.4)**:
+  - `inyectar(tabId)`: `ping` (misma versión) → si no, `insertCSS` + `executeScript`; dos peticiones a la vez comparten la misma (`inyectando`). Solo `http(s)` y `file` (este, con «Permitir acceso a URLs de archivo»).
+  - `aplicarEn(tabId, { limpiarAnuncios })`: inyecta, manda `aplicar` con `settings` y apunta la pestaña en `chrome.storage.session` (`pestana:<id>` → `{ huella, limpiarAnuncios }`; la huella es un hash de `settings` + `sitiosPermitidos` + limpieza). Pone el indicador.
+  - `desactivarEn(tabId)`: borra el apunte, manda `desactivar`, `removeCSS`, quita el indicador.
+  - `estadoDe(tabId)` → `{ cargada, aplicada, limpiarAnuncios }` (nunca inyecta).
+  - `tabs.onActivated` → `alVolverA`: si la huella cambió, se vuelve a aplicar. `tabs.onUpdated` (`complete`) en una pestaña apuntada → `aplicarEn`. `tabs.onRemoved` → se borra.
+  - Mensajes: `clyar-aplicar`, `clyar-desactivar`, `clyar-inyectar`, `clyar-estado-pestana` (todos con `tabId`) y `clyar-autoarranque` (desde `content/auto.js`).
+  - Registros (`REGISTRO` = scripts + `content/auto.js`, `persistAcrossSessions`), siempre en cola (`enCola`): `sincronizarArranque` (clave `arranque`: `'demanda'` | `'automatico'`, id `clyar-auto`) y `sincronizarSitios` (clave `sitiosFijados`: lista de `protocolo//host-sin-www[:puerto]`; id `sitio-…`; patrones con y sin `www.`). Se rehacen en `onInstalled`, `onStartup` y al cambiar la clave.
+  - Atajo: `perfilAtajo` en memoria (para llamar a `sidePanel.open` sin esperas dentro del gesto); `alternarEnPestana` quita o aplica el último perfil (`ultimoPerfil`, con `personal` mezclado y sin tocar `sinAnuncios`). Importa `lib/profiles.js`.
+  - Indicador: icono con punto verde dibujado con `OffscreenCanvas` + título «CLYAR · aplicado en esta pestaña». No toca el texto de la insignia.
+  - Migración: al actualizar desde ≤ 0.4.3 se pone `settings.sinAnuncios = false` una vez.
+- Menú contextual (`alMenu`): simplificar y resumir inyectan (sin aplicar) y piden la tarjeta; «Ver pictograma de «%s»».
 - Búsqueda en ARASAAC con caché.
-- `sincronizarAnuncios()`: enciende o apaga el ruleset según `settings.sinAnuncios`.
+- `sincronizarAnuncios()`: enciende o apaga el ruleset según `settings.sinAnuncios` y nada más (ni perfil ni `active`).
 - `aplicarSitiosPermitidos()`: regla dinámica `allowAllRequests`, id 1000.
 - Contador en el icono.
 
@@ -125,17 +172,25 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
 - Regla 2: regex de rutas `/pagead|gampad|adserver|adframe|prebid/` y `/ads.js`.
 
 **`sidepanel/`**
-- `vistas.js`: plantillas por perfil. Sin pantalla de inicio: solo las 4 tarjetas. Pulsar una abre su vista y pulsarla otra vez la cierra.
+- `vistas.js`: plantillas por perfil. Sin pantalla de inicio: solo las 4 tarjetas (más la tarjeta de anuncios y «Cuándo se aplica CLYAR»). Pulsar una abre su vista y pulsarla otra vez la cierra.
 - `sidepanel.js`: lógica común.
+  - `guardar({ aplicar })`: guarda y aplica en la pestaña activa (`aplicar: false` para anuncios, arranque y sitios fijados).
+  - `enviar(msg, { inyectar })`: las acciones del usuario inyectan (sin aplicar ajustes); las consultas (`stats`, foco, `ttsStop`…) nunca.
+  - Cerrar el perfil = `desactivarAqui()`. El interruptor de cabecera aplica o desactiva la pestaña.
+  - `conAnuncios()` conserva `sinAnuncios` al elegir/cerrar perfil, restablecer y deshacer.
+  - Se repinta con `chrome.storage.session.onChanged` (atajo, sitios fijados).
+  - `?pestana=<id>` en la URL del panel: **solo para las pruebas** (panel abierto como pestaña).
 - `sidepanel.css`: estilos.
 
 **`pictos/`**
-- Sigue a la pestaña activa.
+- Sigue a la pestaña activa, pero **no carga CLYAR en ella**: si no está aplicada, estado neutro y «▶ Usar aquí» (`clyar-aplicar`).
 - Secciones: «Iconos del texto», «Palabras de esta página», «Lugares y nombres», buscador y opciones.
 - Pulsar un pictograma resalta la palabra en la página.
 
 ### `content/content.js`: mecanismos importantes
-- **Relevo de versiones**: `window.__clyar` con `vivo()`, `version` y `retirar()`.
+- **Arranque a petición (0.4.4)**: al cargarse **no aplica nada** ni escucha `chrome.storage`. Mensajes nuevos: `aplicar { ajustes, limpiarAnuncios }` (lee `sitiosPermitidos`, mezcla con `DEFAULTS` y fuerza `active: true`) y `desactivar`. `ping` responde `{ ok, version, aplicado }`.
+- **`apagar()`**: `aplicarAjustes({ active: false })` + fuentes + estilo de anuncios + fuera el `class=""` vacío (si `<html>` no tenía `class`). **`desactivar()`**: `retirado = true`, `apagar()`, `AbortController` (`conSenal`: todos los oyentes de `document`), quita su `onMessage` y borra `window.__clyar`, `__clyarCargado` y los `globalThis.Clyar*` del mundo aislado. `enEspera` y los temporizadores de los `MutationObserver` no hacen nada con `retirado`. Criterio: `body.outerHTML`, `<html>` y `<head>` idénticos.
+- **Relevo de versiones**: `window.__clyar` con `vivo()`, `version` y `retirar()` (= `apagar` + quitar oyentes; **no** borra las librerías, que ya son las de la versión nueva).
   - Al recargar la extensión, el script nuevo retira al antiguo, que sigue huérfano en las pestañas abiertas.
   - Por eso conviene subir `version` en el manifest cuando cambia el content script.
 - **Guardas «clave»**: cada paso (tipografía, contraste, visual…) solo se recalcula si su ajuste cambió.
@@ -152,6 +207,7 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
   - `datosPagina()` analiza el HTML con `<template>`, que es inerte.
   - **No volver a reescribir párrafos enteros con `innerHTML`**: recrea iframes y vuelve el aviso de sandbox.
 - **`aplicarAjustes`**: cada paso va en su propio try/catch.
+- **Sin burbuja flotante** (0.4.4): se quitó `.clyar-flotante` y sus oyentes `mouseup`/`mousedown`.
 - **Sin anuncios**, con dos capas:
   1. Red: `declarativeNetRequest`.
   2. Ocultado cosmético:
@@ -162,6 +218,7 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
      - Dentro de un reproductor, el anuncio se hace invisible con `.clyar-anuncio-invisible` (`opacity: 0`), sin pararlo.
      - Un `MutationObserver` agrupa los cambios cada 500 ms.
      - «Permitir anuncios en esta web» se guarda en `sitiosPermitidos`.
+     - (0.4.4) El ocultado depende de `ajustes.limpiarAnuncios` (de la pestaña), ya no de `sinAnuncios`.
 - **Alto contraste**: las zonas de foto y vídeo se marcan con `clyar-medio` y no reciben fondo.
 - **Temas de color** (0.4.2, `aplicarContraste`). Interruptores en `lib/config.js` → `estilos`: `tokens`, `respetarCapas`, `bordesSutiles`, `enlacesLimpios`, `placaLogos`, `medirLogos` y `colapsarHuecos` (este, apagado). Con uno en `false`, ese punto vuelve a la 0.4.1. `lib/config.js` se carga ahora como primer content script.
   - **Tokens**: `ClyarPerfiles.tokens(contrast)` → variables `--clyar-*` en `html.clyar-contraste`. Todo el CSS del tema y los colores de `content.css` sobre la página las usan, con el color antiguo como respaldo.
@@ -186,8 +243,8 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
     - Etiqueta visible opcional (`etiquetaTarjetaVisible`, apagada): `::before`; solo pone `position: relative` si la tarjeta no tiene nada posicionado dentro.
   - **Colores de la web** (0.4.3, `adaptarColoresWeb` + `ajustes.estilos.coloresWeb`, topes en `estilos.coloresWeb`):
     - Candidatos: padres de nodos de texto, controles, contenedores con borde (`hr, header, section, li, td…`) y formas de SVG en línea. Los SVG con placa no se tocan; para decidir la placa, con la función encendida solo cuentan sus formas acromáticas.
-    - **Color original**: se lee una vez en `iniciarColoresWeb`, que se llama desde `aplicarContraste` **antes** de escribir la hoja del tema (guardado en `colorOriginal`, WeakMap; sirve al cambiar de tema). Si el tema ya estaba puesto, se aparta la hoja una sola vez. Nodos nuevos: `.clyar-sin-tema` solo en ellos (las reglas de color del tema la excluyen) y, si su color es el del tema, se hereda el original del antecesor ya leído.
-    - **No volver a apagar la hoja del tema por lote**: en marca.com cada lote recalculaba los estilos de toda la página dos veces (70-130 ms).
+    - **Color original** (0.4.4): `fotoColores()` lo lee la primera vez que se pone el tema, **antes** de escribir su hoja y aunque «Adaptar colores» esté apagado (`colorOriginal`, WeakMap; sirve al cambiar de tema y al encenderlo en caliente). Los que falten (nodos aparecidos después) se leen con `leerSinTema`: `.clyar-sin-tema` solo en ellos (las reglas de color del tema la excluyen) y, si su color es el del tema, se hereda el original del antecesor ya leído. Límite conocido: un nodo sin color propio cuyo color venía de un antecesor que no es candidato se queda con el del tema.
+    - **Ya no se aparta la hoja del tema en ningún caso** (hasta la 0.4.3 se hacía al cambiar de tema o al encender la función en caliente: 128-134 ms en marca.com; antes aún, en cada lote).
     - Proceso: `IntersectionObserver` (600 px) → cola → `requestIdleCallback`; lotes de 80 (máx. 200) y 10 tardíos (máx. 30) que se adaptan al tiempo. Fondo efectivo = primer antecesor opaco (con el tema); `background-image` en el elemento o 3 antecesores → no se ajusta. Texto grande (≥ 24 px o ≥ 18,66 px en negrita), bordes y SVG: 3:1; resto, 4,5:1.
     - Se escribe `--clyar-cw`, `--clyar-cw-borde`, `--clyar-cw-fill` y `--clyar-cw-stroke` en el estilo del elemento + clases `.clyar-cw*`; reglas con `:not(#clyar-nunca)`. Los enlaces del texto (`.clyar-enlace-texto`) se quedan con el enlace de la paleta.
     - Medidas para las pruebas: `window.__clyar.medidas()` (mundo aislado), con un `registro` de hasta 300 decisiones.
@@ -207,9 +264,11 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
   - `demo/anuncios-test.html`.
 - **0.4.1**: sin aviso de iframe sandbox. Los párrafos con incrustados no se adaptan y `restablecer` no reescribe HTML innecesariamente.
 - **0.4.2** (30/11/2026): temas de color sin fotos tapadas, con placa para logos, tokens WCAG y estilo limpio. Ver «Versión 0.4.2» y `content.js` → «Temas de color».
-- **0.4.3** (01/12/2026): paletas de acento, tarjetas de noticia, colores de la web adaptados conservando el matiz, capas pasantes (logo de Marca) y estilo del autor devuelto exacto. Ver «Versión actual».
+- **0.4.3** (01/12/2026): paletas de acento, tarjetas de noticia, colores de la web adaptados conservando el matiz, capas pasantes (logo de Marca) y estilo del autor devuelto exacto. Ver «Versión 0.4.3».
+- **0.4.4** (02/12/2026): arranque a petición, estado por pestaña, sitios fijados, arranque automático opcional, anuncios independientes del perfil, atajo e indicador, sin burbuja, colores leídos antes del tema. Ver «Versión actual».
 
-## En curso: plan 0.5.0 «Resumen y Lectura Fácil naturales y fieles» (aprobado el 24/11/2026)
+## Plan 0.5.0 anterior «Resumen y Lectura Fácil naturales y fieles» (24/11/2026) · **sustituido el 02/12/2026**
+- **Fase 2 CANCELADA** (prompt de Nano, `LanguageModel` simulado, regeneración con IA, pasada de fluidez, embeddings) y Fases 3-4 sustituidas por la Etapa 3 del plan del 02/12/2026. Lo de abajo queda como historia; lo de las Fases 0 y 1 (`nlp.js`, `calidad.js`, corpus, métricas) se reutiliza.
 - **Plan completo**: `C:\Users\Administrador\.claude\plans\quiero-que-leas-todos-memoized-brook-of-a24a747f-9204-4ad9-8350-818a0b2584fe.md`.
 - **Diagnóstico**:
   - La salida mala del caso MARCA Leyenda («Sintió orgullo. Por hacer historia. Por su trabajo.») viene de **Gemini Nano**. Su `SISTEMA` en `lib/ai.js` pide «máximo 15 palabras» y «una idea por frase», lo que lleva a trocear e inventar.
@@ -263,10 +322,17 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
       - `tests/evaluar.html`: evaluación en el navegador con `tests/corpus/corpus.js`, que genera `evaluar.js --md`.
     - **Resultado del detector**: 0 falsos «sin verbo» en las 162 frases originales; los 6 que marca son rótulos reales. Sospechosas: 13 de 162.
     - **MARCA MALA tras `reparar()`**: «El seleccionador sintió emoción y orgullo. Recibió el MARCA Leyenda por hacer historia.». Pasa la revisión; queda el aviso de la relación temporal perdida.
-  - **Pendiente de decisión del usuario**: activar la regeneración con IA (`ia.regenerar`, apagada) tras ver `tests/INFORME_VERBOS.md`.
-  - **Siguiente**: Fase 2, prompt nuevo de Lectura Fácil en `lib/ai.js` con un `LanguageModel` simulado.
+  - Activar la regeneración con IA: **descartado** (sin IA). `ia.regenerar` se quitará en la Etapa 2.
+  - **Siguiente**: Etapa 2 (0.4.5), con plan y OK del usuario.
 
 ## Pendiente
+- **Comprobación del usuario en su Chrome de la 0.4.4** (↻ en `chrome://extensions`):
+  - una página recién abierta no cambia hasta pedirlo; el interruptor de cabecera, «Aplicar aquí», cerrar perfil y el punto verde del icono;
+  - **atajo**: `chrome://extensions/shortcuts` debe mostrar Alt+Mayús+L (si sale vacío, hubo choque: elegir otro); pulsarlo en una noticia aplica el último perfil y otra vez lo quita; comprobar que no cambia el idioma del teclado de Windows (si lo hace: Ctrl+Mayús+Y); sin perfil nunca elegido, abre el panel;
+  - «Sin anuncios» apagado tras actualizar (migración) y que elegir perfil no lo enciende;
+  - «Mantener en este sitio» en marca.com y www.marca.com.
+- **Etapa 2 (0.4.5) y Etapa 3 (0.5.0)**: pendientes de plan y OK del usuario.
+- **OneDrive y .git** (02/12/2026): al quitar dos `git worktree` de prueba, OneDrive no dejó borrar `.git/worktrees/clyar-F` y `.git/worktrees/clyar-043` (Permission denied). Git ya no los usa (`git worktree list` solo muestra main); se pueden borrar a mano con OneDrive en pausa. Si vuelven los bloqueos, proponer `git init --separate-git-dir` fuera de OneDrive.
 - **Comprobación del usuario en su Chrome de la 0.4.3** (recargar la extensión): tarjeta de Marca enmarcada, logo de Marca visible, rojo de Marca y colores de error/correcto, selector de paleta y los dos interruptores del panel.
 - **Tarjetas y colores de la web en otras webs**: solo probados en marca.com, elmundo.es (portada: nada enmarcado) y Wikipedia. Los umbrales de la detección genérica de tarjetas no se han probado en otra maquetación.
 - **Comprobación del usuario en su Chrome** de la 0.4.2 (recargar la extensión):
@@ -279,13 +345,13 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
   - En marca.com solo colapsa contenedores vacíos (scripts de anuncios).
   - 20minutos, wordreference y elmundotoday no muestran anuncios antes del consentimiento, así que no sirvieron de prueba.
 - **Huecos que no son de CLYAR**: 20minutos reserva bajo el menú un espacio de anuncio que ninguna regla reconoce (0 ocultos). No se toca.
-- **Parte B del plan de anuncios**, sin hacer:
+- **Parte B del plan de anuncios**, sin hacer (desde la 0.4.4, la parte cosmética solo corre con «Limpiar huecos» en la pestaña):
   - El anuncio superpuesto de Marca está **dentro del iframe de Dailymotion** (otro origen) y el content script no llega a él. Opción prevista: un content script `all_frames` **solo para Dailymotion** (YouTube no).
   - Decidir si se bloquea `imasdk.googleapis.com` y `media`, comprobando que el vídeo no quede en negro ni sonando.
 - **Funding Choices** (`fundingchoicesmessages.google.com`, bloqueado): falta comprobarlo en una web que lo use como aviso de cookies, para ver que no rompe el consentimiento.
 - **Prioridad C**, solo si quedan huecos: puntuación de anuncios y barridos extra.
 - **Manual del usuario en Marca**, con el consentimiento dado por él: anuncios ocultos, fotos visibles y vídeo reproduciéndose.
-- **Publicación**, solo conceptual. El usuario pidió un plan, no ejecutarlo: subir a GitHub (rama main) y a la Chrome Web Store. No se ha creado ningún repo.
+- **Publicación en GitHub y Chrome Web Store: no se hará** (decisión del 02/12/2026; uso local).
 
 ## Pruebas
 - **Motor de texto, dentro del proyecto, en `tests/`** (desde 0.5.0 en curso):
@@ -304,16 +370,21 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
     - `check-estilos.mjs` y `check-anuncios.mjs` (criterios automáticos);
     - `web-despues.mjs` (webs reales).
   - Scripts de la sesión del 01/12/2026 (0.4.3), en `%LOCALAPPDATA%\Temp\claude\25fc93ca61845b1e\0e993aca-8cb2-4766-bd6a-51b7272aa538\scratchpad\`: `check-tarjetas.mjs`, `check-colores.mjs`, `check-tardios.mjs`, `check-pasante.mjs`, `check-marca.mjs`, `perf-marca.mjs` (parpadeo y tiempos), `panel.mjs` (panel abierto como pestaña; el id de la extensión se saca con `chrome.runtime.id` desde el content script), `capturas.mjs`, `webs.mjs`, `check-anuncios2.mjs` (cuenta los avisos de sandbox frente a la página sin CLYAR).
+  - Scripts de la sesión del 02/12/2026 (0.4.4), en `%LOCALAPPDATA%\Temp\claude\25fc93ca61845b1e\82dabd57-a9f8-4521-90bf-0aba8194ee17\scratchpad\`: `e1.mjs` (banco: `lanzar` encuentra el service worker de CLYAR y da `nav.sw(expr)`, `nav.tabId(url)`, `nav.guardar(obj)`; `HUELLA_DOM`, `diferencias`), `test-a.mjs` … `test-g.mjs` (un punto cada uno), `test-igual.mjs` (estilos calculados 0.4.3 frente a 0.4.4, 21 casos), `test-marca.mjs`, `test-pictos.mjs`, `capas.mjs`. `cdp.mjs` acepta `CLYAR_PROYECTO` para cargar otra versión (p. ej. un `git worktree` de un commit anterior, que luego se quita con `git worktree remove`).
   - Los antiguos scripts de Python (`cdp.py`, `reglas.py`…) ya no existen.
 - Si hacen falta, se recrean así (**lecciones de Chrome 158**):
   - Lanzar Chrome for Testing con `--remote-debugging-port`, `--load-extension=<proyecto>`, `--disable-extensions-except=<proyecto>` y un perfil temporal.
   - Esperar unos 3 s tras arrancar: si no, el content script no se inyecta en la primera página.
-  - **Escribir los ajustes desde el contexto aislado del content script** (el contexto llamado «CLYAR - Lectura Clara»): `Runtime.evaluate` con su `contextId` y `chrome.storage.local.set(...)`.
-    - Desde CDP, las páginas de la extensión y el service worker no exponen `chrome.*`.
+  - **Manejar CLYAR desde su service worker** (0.4.4: ya no hay content script al cargar). **Chrome 158 trae otros service workers de extensión** («Gemini in Chrome», «Contextual Tasks»): hay que elegir el de CLYAR por `chrome.runtime.getManifest().name`. El de CLYAR **sí** expone `chrome.scripting`, `chrome.storage` y las funciones de `background.js` (`aplicarEn`, `desactivarEn`, `estadoDe`, `alMenu`, `alternarEnPestana`…). La nota antigua («el service worker no expone `chrome.*`») era por haber mirado el de Gemini.
+    - Las páginas de la extensión abiertas por CDP no exponen `chrome.*` a `Runtime.evaluate`, pero su propio código sí funciona: el panel se prueba abriéndolo como pestaña con `?pestana=<id>` y pulsando sus botones.
     - `Extensions.setStorageItems` no reconoce las extensiones cargadas con `--load-extension`.
+    - DevTools puede volver a crear un mundo aislado **vacío** de CLYAR en un proceso donde ya lo hubo: para «sin CLYAR» hay que mirar que no tenga `__clyar` ni `Clyar*`, no que no exista.
+    - Una pestaña en segundo plano no ejecuta `requestAnimationFrame`: CLYAR aplica al verse (traerla con `Target.activateTarget`), y `captureScreenshot` falla en una pestaña oculta.
+    - Si una prueba se cuelga, su Chrome for Testing puede quedar abierto en su puerto: usar otro puerto. **No matar `chrome.exe` en bloque** (cerraría también el Chrome del usuario).
   - Servir las demos por HTTP local (en `file://` el content script necesita el permiso de archivos).
   - El `clip` de `Page.captureScreenshot` va en coordenadas del documento: hay que sumar `scrollY`.
 - **Criterios que deben seguir cumpliéndose**:
+  - (0.4.4) Página sin tocar: 0 scripts de CLYAR y sin marcas `clyar`; `getRegisteredContentScripts()` vacío en `'demanda'`; elegir perfil no cambia `getEnabledRulesets()`; desactivar deja `body.outerHTML`, `<html>` y `<head>` idénticos y sin globales; dos pestañas independientes; estilos calculados idénticos a la 0.4.3 (`test-igual.mjs`).
   - En `demo/anuncios-test.html`:
     - se ocultan `#ad-texto, #ad-data, #ad-before, #ad-grande, #ad-en-video`;
     - siguen visibles `#menu-publicidad, #foto-editorial, #texto-1, #texto-2, #reproductor, #video, #controles, #foto-banner, #relacionadas, #editorial-sticky`;

@@ -11,7 +11,21 @@ Extensión de Chrome de la práctica de IPO (equipo C-02). Ayuda a leer textos d
 4. Fija el icono de CLYAR con la chincheta 📌 y púlsalo: se abre el panel lateral con los 4 perfiles.
 5. Pulsa un perfil para ver sus opciones; púlsalo otra vez para cerrarlo. Cada perfil tiene una guía corta con *Saltar tutorial*.
 
-Para probar con el artículo de ejemplo (`demo/articulo.html`) abriéndolo como archivo, activa en la tarjeta de la extensión **"Permitir el acceso a URLs de archivo"**. También funciona en cualquier noticia real.
+Para probar con el artículo de ejemplo (`demo/articulo.html`) abriéndolo como archivo, activa en la tarjeta de la extensión **"Permitir el acceso a URLs de archivo"**: sin ese permiso CLYAR no puede actuar en páginas `file://`. También funciona en cualquier noticia real.
+
+## Cómo se aplica CLYAR (versión 0.4.4: arranque a petición)
+- **CLYAR no hace nada en una página hasta que tú lo pides en esa pestaña.** Al abrir una web no se carga ningún script de CLYAR: coste cero.
+- Formas de pedirlo, siempre disponibles:
+  - **Panel lateral** (icono de CLYAR): elegir un perfil, cambiar un ajuste de lectura o visual, el interruptor de la cabecera («○ Listo» / «● Aplicado en esta pestaña») o «▶ Aplicar aquí».
+  - **Botón derecho** sobre un texto seleccionado: «Simplificar con CLYAR», «Resumir con CLYAR» (solo pone la tarjeta con el resultado, no cambia el resto de la página) y «Ver pictograma de…».
+  - **Atajo de teclado Alt+Mayús+L**: si CLYAR está aplicado en la pestaña, lo quita; si no, aplica el último perfil que usaste. Si nunca has elegido perfil, abre el panel. Se puede cambiar en `chrome://extensions/shortcuts`.
+- **Cada pestaña va por su cuenta**: tus preferencias se guardan para todo el navegador, pero solo se aplican en la pestaña donde lo pides. Si cambias un ajuste, cambia en la pestaña que estás viendo; las demás pestañas con CLYAR se ponen al día cuando vuelves a ellas.
+- Si navegas dentro de una pestaña con CLYAR (otro enlace, otra web), CLYAR se vuelve a aplicar al cargar la página nueva, hasta que lo quites o cierres la pestaña. La página nueva se ve un momento sin adaptar.
+- **Quitar CLYAR** (interruptor de la cabecera, cerrar el perfil o el atajo) deja la página exactamente como estaba: textos, clases, estilos y observadores.
+- El icono de CLYAR lleva un **punto verde** en las pestañas donde está aplicado.
+- **«Cuándo se aplica CLYAR»** (en el panel):
+  - **📌 Mantener en este sitio** (opcional): CLYAR se aplica solo cada vez que abras una página de ese sitio. Vale con y sin «www.» (`marca.com` y `www.marca.com`), pero no para otros subdominios (`deportes.marca.com`), ni para otro protocolo o puerto. Debajo está la lista de sitios fijados, con «Quitar». Fijar o quitar no cambia las pestañas abiertas: vale desde la próxima carga.
+  - **Aplicar CLYAR automáticamente en todas las páginas** (apagado): vuelta atrás al comportamiento anterior a la 0.4.4.
 
 Después de cambiar código: botón ↻ de la extensión en `chrome://extensions` y recarga la página que estés probando.
 
@@ -23,7 +37,7 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 | Archivo | Qué hace |
 |---|---|
 | `manifest.json` | Configuración de la extensión (Manifest V3) |
-| `background.js` | Abre el panel y la ventana de pictogramas, menú del botón derecho, busca pictogramas en ARASAAC |
+| `background.js` | Inyecta CLYAR en la pestaña donde se pide (única lista de archivos) y lleva el estado de cada pestaña; sitios fijados y arranque automático; atajo de teclado; menú del botón derecho; reglas de anuncios; busca pictogramas en ARASAAC |
 | `reglas/` | Lista propia de bloqueo de anuncios (97 dominios de 66 redes publicitarias) para el bloqueo de red de Chrome (`declarativeNetRequest`). Ver `reglas/LEEME.md` |
 | `lib/ventanas.js` | Abre la ventana de pictogramas (una sola) desde el panel o el menú del botón derecho |
 | `pictos/` | Ventana aparte con los pictogramas ARASAAC de la página que se está leyendo (no se insertan en el texto) |
@@ -32,7 +46,7 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 | `sidepanel/sidepanel.css` | Estilos, con un tema por perfil |
 | `img/` | Logos de CLYAR (versión clara y oscura, fondo transparente) |
 | `docs/analisis.md` | Análisis de algoritmos de resumen y de las necesidades de cada perfil |
-| `content/` | Lo que se hace sobre la página: botón *Simplificar* al seleccionar, párrafos adaptados, resaltado, modo foco, regla, voz, *Restablecer* |
+| `content/` | Lo que se hace sobre la página: párrafos adaptados, tarjeta de la selección, resaltado, modo foco, regla, voz, *Restablecer* y *desactivar*. `content/auto.js` solo lo usan los sitios fijados y el arranque automático |
 | `lib/ai.js` | Capa de IA: IA de Chrome → si no hay, `lib/mock.js` |
 | `lib/mock.js` | Motor del modo demo |
 | `lib/profiles.js` | Ajustes de los 4 perfiles (Lectura Fácil, Dislexia, Foco TDAH, Alto Contraste), temas de color y paletas de acento |
@@ -45,7 +59,7 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 ## Cómo probar las 9 tareas críticas
 | # | Tarea | Cómo probarla | Caso de error |
 |---|---|---|---|
-| 1 | Resumir texto | Selecciona un párrafo → botón flotante **✨ Simplificar / 📝 Resumir**. También en el panel y con el botón derecho | Selecciona 2-3 palabras → aviso "muy corto" |
+| 1 | Resumir texto | Selecciona un párrafo → panel **Resumir selección** / **Simplificar selección**, o botón derecho → *Resumir con CLYAR* | Selecciona 2-3 palabras → aviso "muy corto" |
 | 2 | Leer archivos | Panel → *Leer y resumir documentos* → arrastra un PDF o TXT | Sube un `.docx` o `.exe` → aviso con formatos válidos |
 | 3 | Simplificar web | Panel → *Simplificar página web completa* (se adapta al bajar) | Ábrelo en `chrome://settings` → "página no apta" |
 | 4 | Guardar resumen | Panel → *Guardar resumen de esta página* (historial + descarga .html) | Almacenamiento lleno → aviso |
@@ -58,6 +72,7 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 Siempre: **↺ Restablecer vista** deja la página exactamente como estaba, y cada párrafo adaptado tiene su botón **Ver original**.
 
 ## Rendimiento (para no romperlo al cambiar código)
+- **Página sin CLYAR**: 0 scripts y 0 KB (antes de la 0.4.4 se cargaban 6 scripts, unos 155 KB, en todas las páginas). Aplicarlo en marca.com cuesta unos 90 ms de inyección, una sola vez.
 - **Ajustes en la página** (`content.js`):
   - Cada parte (tipografía, contraste, puntero…) solo se recalcula si su ajuste ha cambiado.
   - Los cambios seguidos se agrupan en un solo fotograma (`requestAnimationFrame`).
@@ -78,10 +93,10 @@ Siempre: **↺ Restablecer vista** deja la página exactamente como estaba, y ca
 - **Pictogramas**: caché en memoria y guardado agrupado cada 2 s.
 
 ## Sin anuncios
-- Interruptor **«🚫 Sin anuncios»** en los 4 perfiles, activado al elegir cualquiera.
-- **Dos capas**:
-  1. Chrome bloquea las peticiones a las redes de publicidad de `reglas/anuncios.json`. El anuncio no llega a descargarse y la página va más rápida.
-  2. `content.js` oculta los huecos que quedan con unos 40 selectores y dos heurísticas: etiquetas «Publicidad» o «Patrocinado» y marcos con tamaño estándar de anuncio. En páginas en directo revisa lo nuevo cada 500 ms.
+- **Desde la 0.4.4 no depende del perfil.** Elegir un perfil ya no enciende nada de anuncios. Al actualizar desde la 0.4.3, el bloqueo se apaga una vez: vuelve a encenderlo en el panel si lo quieres.
+- **Dos partes, independientes**:
+  1. Interruptor **«🚫 Sin anuncios»** (apagado por defecto): Chrome bloquea las peticiones a las redes de publicidad de `reglas/anuncios.json`, en todas las páginas. El anuncio no llega a descargarse. No carga CLYAR en ninguna pestaña.
+  2. Botón **«🧹 Limpiar huecos de anuncios en esta página»**: solo en la pestaña actual y solo con CLYAR aplicado en ella. `content.js` oculta los huecos que quedan con unos 40 selectores y dos heurísticas: etiquetas «Publicidad» o «Patrocinado» y marcos con tamaño estándar de anuncio. En páginas en directo revisa lo nuevo cada 500 ms. Se mantiene al navegar dentro de esa pestaña.
 - El icono de CLYAR muestra cuántos anuncios se han bloqueado en la página.
 - Si una web deja de funcionar: **«Permitir anuncios en esta web»** y recargar.
 - **Protecciones para no quitar contenido** (versión 0.3.1):
@@ -90,7 +105,7 @@ Siempre: **↺ Restablecer vista** deja la página exactamente como estaba, y ca
   - Una imagen que aún no ha cargado no se toma por icono.
   - No se bloquean los archivos de vídeo publicitario, porque eso deja algunos reproductores en negro.
 - **Alto contraste**: las zonas de foto y vídeo no reciben color de fondo, para no tapar la imagen con capas opacas.
-- El panel muestra «En esta página: N anuncios ocultos» y avisa si hay que recargar la página para usar la versión nueva.
+- Con la limpieza encendida, el panel muestra «En esta página: N huecos de anuncios ocultos» y avisa si hay que recargar la página para usar la versión nueva.
 - **Versión 0.4.0**:
   - Selectores por sitio en `reglas/cosmeticos.js` (Unidad Editorial: Marca, El Mundo, Expansión…).
   - Etiquetas «Publicidad» detectadas también en atributos y en `::before`, porque Marca la pinta con CSS.
@@ -108,7 +123,7 @@ Siempre: **↺ Restablecer vista** deja la página exactamente como estaba, y ca
 - Sin listas externas (EasyList): no hay licencias que cumplir y apenas hay mantenimiento.
 
 ## Emojis e iconos de la web
-Mientras haya un perfil activo, los emojis (🇪🇸…) y las imágenes pequeñas que la web pone dentro del texto se quitan del texto. Se ven en la ventana de pictogramas, en «Iconos del texto». «Restablecer» los devuelve.
+Mientras CLYAR esté aplicado con un perfil, los emojis (🇪🇸…) y las imágenes pequeñas que la web pone dentro del texto se quitan del texto. Se ven en la ventana de pictogramas, en «Iconos del texto». «Restablecer» los devuelve.
 
 ## Temas de color (versión 0.4.2)
 - **Fotos de las tarjetas**: muchas webs ponen encima de la foto un enlace transparente que cubre toda la tarjeta. Antes el tema le pintaba el fondo y tapaba la foto (pasaba en la columna lateral de marca.com). Ahora esas capas, y los velos semitransparentes de los avisos de cookies y las ventanas modales, conservan los colores de la web.
@@ -150,14 +165,15 @@ Lo que se cambia en **Alto Contraste** (colores, letra, bordes, puntero, brillo)
 - `tests/evaluar.html`: la misma evaluación abriéndola en Chrome, sin instalar nada (solo el código actual).
 - Los interruptores de cada mejora están en `lib/config.js`.
 - No hace falta instalar nada con npm: solo Node.
-- La carpeta `tests/` no se usa en la extensión. Hay que excluirla al publicarla en la Chrome Web Store.
+- La carpeta `tests/` no se usa en la extensión.
 
 ## Depurar
-- Errores de la página: F12 en la pestaña (consola del content script).
+- Errores de la página: F12 en la pestaña (consola del content script). Solo hay content script en las pestañas donde CLYAR está aplicado.
 - Errores del panel: clic derecho dentro del panel → *Inspeccionar*.
 - Errores del background: enlace *service worker* en `chrome://extensions`.
 
 ## Pendiente / fuera del prototipo
+- **Publicación en GitHub y en la Chrome Web Store: no se hará.** CLYAR es de uso local.
 - Versión móvil (fuera del alcance según el documento).
 - Sugerencias de otros usuarios (Req. 13): necesitaría un servidor.
 - Hacer preguntas al texto: función posterior.
