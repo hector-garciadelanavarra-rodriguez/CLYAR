@@ -20,10 +20,12 @@ const leer = (p) => fs.readFileSync(path.join(RAIZ, p), 'utf8');
 const existe = (p) => fs.existsSync(path.join(RAIZ, p));
 
 // ----------------------------------------------------------- configuraciones
-// Scripts de lib/ que la extensión inyecta en las páginas, en el orden del manifest.
+// Scripts de lib/ que la extensión inyecta en las páginas, en su orden. Desde la 0.4.4 la lista
+// está en background.js (ARCHIVOS_JS: se inyecta a petición), no en content_scripts del manifest.
 function scriptsDelManifest() {
-  const m = JSON.parse(leer('manifest.json'));
-  return m.content_scripts[0].js.filter((s) => s.startsWith('lib/'));
+  const m = /const ARCHIVOS_JS = (\[[^\]]*\])/.exec(leer('background.js'));
+  if (!m) throw new Error('No se encuentra ARCHIVOS_JS en background.js');
+  return JSON.parse(m[1].replace(/'/g, '"')).filter((s) => s.startsWith('lib/'));
 }
 
 // "ajustes" se mezcla sobre ClyarConfig (lib/config.js) para encender o apagar mejoras.

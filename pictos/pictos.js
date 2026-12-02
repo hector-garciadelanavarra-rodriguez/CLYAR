@@ -63,20 +63,34 @@
     }
   }
 
+  // (0.4.4) La ventana sigue a la pestaña activa pero NO carga CLYAR en ella: solo lee las
+  // pestañas donde el usuario lo ha aplicado. En las demás ofrece «Usar aquí».
+  const NO_APLICADO = 'no-aplicado';
+  const esApta = (t) => !!(t && t.url && /^(https?|file):/.test(t.url));
+  async function estadoPestana(t) {
+    try {
+      const r = await chrome.runtime.sendMessage({ type: 'clyar-estado-pestana', tabId: t.id });
+      return r && r.ok ? r : { aplicada: false };
+    } catch (e) {
+      return { aplicada: false };
+    }
+  }
   async function enviar(msg) {
     const t = pestanaActual;
-    if (!t || !t.url || !/^(https?|file):/.test(t.url)) throw new Error(NO_APTA);
+    if (!esApta(t)) throw new Error(NO_APTA);
+    if (!(await estadoPestana(t)).aplicada) throw new Error(NO_APLICADO);
     try {
-      return await chrome.tabs.sendMessage(t.id, msg);
+      return await chrome.tabs.sendMessage(t.id, msg, { frameId: 0 });
     } catch (e) {
-      try {
-        await chrome.scripting.insertCSS({ target: { tabId: t.id }, files: ['content/content.css'] });
-        await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['lib/mock.js', 'lib/profiles.js', 'reglas/cosmeticos.js', 'content/content.js'] });
-        return await chrome.tabs.sendMessage(t.id, msg);
-      } catch (e2) {
-        throw new Error(NO_APTA);
-      }
+      throw new Error(NO_APTA);
     }
+  }
+  async function usarAqui() {
+    const t = pestanaActual;
+    if (!esApta(t)) return toast(NO_APTA);
+    const r = await chrome.runtime.sendMessage({ type: 'clyar-aplicar', tabId: t.id }).catch(() => null);
+    if (!r || !r.ok) return toast(NO_APTA);
+    cargar();
   }
 
   // ------------------------------------------------------------- tarjetas
@@ -168,6 +182,18 @@
       r = await enviar({ type: 'pictoPalabras', density: ajustes.pictos.density });
     } catch (e) {
       if (id !== pidiendo) return;
+      if (e.message === NO_APLICADO) {
+        // estado neutro: sin contadores ni pictogramas de la página
+        estado.className = 'estado';
+        estado.textContent = 'CLYAR no está aplicado en esta pestaña. ';
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn';
+        b.textContent = '▶ Usar aquí';
+        b.addEventListener('click', usarAqui);
+        estado.append(b);
+        return;
+      }
       estado.className = 'estado error';
       estado.textContent = e.message;
       return;
@@ -265,7 +291,7 @@
       try {
         await enviar({ type: 'resaltarIcono', i: Number(icono.dataset.icono) });
       } catch (err) {
-        toast(err.message);
+        toast(err.message === NO_APLICADO ? 'CLYAR no está aplicado en esta pestaña.' : err.message);
       }
       return;
     }
@@ -275,7 +301,7 @@
         const r = await enviar({ type: 'resaltarPalabra', palabra: tarjeta.dataset.palabra });
         if (!r || !r.ok) toast(`«${tarjeta.dataset.palabra}» no aparece en esta página.`);
       } catch (err) {
-        toast(err.message);
+        toast(err.message === NO_APLICADO ? 'CLYAR no está aplicado en esta pestaña.' : err.message);
       }
       return;
     }

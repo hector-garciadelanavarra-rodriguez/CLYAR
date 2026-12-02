@@ -11,7 +11,7 @@ const raiz = path.join(__dirname, '..');
 const ctx = { structuredClone };
 ctx.globalThis = ctx;
 vm.createContext(ctx);
-// Mismo orden que en manifest.json
+// Mismo orden que en la lista de background.js (ARCHIVOS_JS)
 for (const f of ['lib/colores.js', 'lib/profiles.js']) vm.runInContext(fs.readFileSync(path.join(raiz, f), 'utf8'), ctx);
 const { TEMAS, PALETAS, TEMAS_DALTONISMO, tokens, contraste } = ctx.ClyarPerfiles;
 const K = ctx.ClyarColores;

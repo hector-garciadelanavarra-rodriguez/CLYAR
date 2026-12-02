@@ -29,24 +29,25 @@
   }
   window.__clyarCargado = true;
   let retirado = false;
-  window.__clyar = {
+  // Atributo class de <html> antes de CLYAR: si no existía, al apagar no se deja un class="" vacío
+  const claseHtmlOriginal = document.documentElement.getAttribute('class');
+  // Todos los oyentes que CLYAR pone en la página llevan esta señal: al desactivar se quitan de una vez
+  const fin = new AbortController();
+  const conSenal = { signal: fin.signal };
+  const yo = {
     vivo,
     version,
     // medidas de coste para las pruebas (Chrome for Testing + CDP)
     medidas: () => ({ colores: medidasColores() }),
+    // la instancia nueva (otra versión) retira a esta: se deshace todo, pero las librerías ya
+    // son las de la versión nueva y no se borran
     retirar: () => {
       retirado = true;
-      try {
-        restablecer();
-        ['clyar-typo-estilo', 'clyar-contraste-estilo', 'clyar-visual-estilo', 'clyar-calma-estilo'].forEach((id) => estilo(id, null));
-        quitarTamanos();
-        desmarcarMedios();
-        ['clyar-typo', 'clyar-contraste', 'clyar-foco', 'clyar-calma'].forEach((c) => document.documentElement.classList.remove(c));
-      } catch (e) {
-        /* nada que limpiar */
-      }
+      apagar();
+      fin.abort();
     }
   };
+  window.__clyar = yo;
 
   const Mock = globalThis.ClyarMock;
   // Interruptores de estilo (lib/config.js → estilos). Si no hay configuración, todo encendido.
@@ -244,7 +245,7 @@
 
   const enPantalla = new Set();
   const esperarVisible = () =>
-    document.hidden ? new Promise((r) => document.addEventListener('visibilitychange', r, { once: true })) : null;
+    document.hidden ? new Promise((r) => document.addEventListener('visibilitychange', r, { once: true, signal: fin.signal })) : null;
 
   async function adaptarParrafo(p) {
     if (p.dataset.clyarAdaptado || retirado) return;
@@ -361,43 +362,8 @@
     t.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
-  // Botón flotante al seleccionar texto
-  let flotante = null;
-  function quitarFlotante() {
-    if (flotante) flotante.remove();
-    flotante = null;
-  }
-
-  document.addEventListener('mouseup', (e) => {
-    if (retirado) return;
-    if (!ajustes || !ajustes.active) return;
-    if (e.target.closest && e.target.closest('.clyar-ui')) return;
-    setTimeout(() => {
-      const sel = window.getSelection();
-      const texto = sel ? sel.toString().trim() : '';
-      quitarFlotante();
-      if (!texto || sel.rangeCount === 0) return;
-      const rango = sel.getRangeAt(0).cloneRange();
-      const rect = rango.getBoundingClientRect();
-      flotante = el('div', 'clyar-ui clyar-flotante');
-      flotante.innerHTML =
-        '<button type="button" data-t="simplificar">✨ Simplificar</button><button type="button" data-t="resumir">📝 Resumir</button>';
-      flotante.style.top = `${window.scrollY + rect.bottom + 8}px`;
-      flotante.style.left = `${Math.max(8, window.scrollX + rect.left)}px`;
-      flotante.addEventListener('mousedown', (ev) => ev.preventDefault());
-      flotante.addEventListener('click', (ev) => {
-        const t = ev.target.dataset.t;
-        if (!t) return;
-        quitarFlotante();
-        tarjetaSeleccion(t, texto, rango);
-      });
-      document.body.append(flotante);
-    }, 10);
-  });
-  document.addEventListener('mousedown', (e) => {
-    if (retirado) return;
-    if (flotante && !flotante.contains(e.target)) quitarFlotante();
-  });
+  // (0.4.4) Ya no hay botón flotante al seleccionar texto: la selección se simplifica o resume
+  // desde el menú contextual (botón derecho) o desde los botones del panel.
 
   // ------------------------------------------- Tarea 9: resaltar ideas clave
   async function obtenerClave() {
@@ -477,19 +443,19 @@
     if (retirado) return;
     const s = e.target.closest && e.target.closest('.clyar-vocab');
     if (s) mostrarTooltip(s);
-  });
+  }, conSenal);
   document.addEventListener('mouseout', (e) => {
     if (retirado) return;
     if (e.target.closest && e.target.closest('.clyar-vocab')) ocultarTooltip();
-  });
+  }, conSenal);
   document.addEventListener('focusin', (e) => {
     if (retirado) return;
     if (e.target.classList && e.target.classList.contains('clyar-vocab')) mostrarTooltip(e.target);
-  });
+  }, conSenal);
   document.addEventListener('focusout', (e) => {
     if (retirado) return;
     if (e.target.classList && e.target.classList.contains('clyar-vocab')) ocultarTooltip();
-  });
+  }, conSenal);
 
   // ----------------------------------------------------- Pictogramas ARASAAC
   // Los pictogramas ya NO se meten en el texto: se muestran en su propia ventana
@@ -695,6 +661,7 @@
       for (const c of cambios) for (const n of c.addedNodes) if (n.nodeType === 1) pendientes.push(n);
       if (temporizador || !pendientes.length) return;
       temporizador = setTimeout(() => {
+        if (retirado || !observadorMedios) return;
         const lote = pendientes;
         pendientes = [];
         temporizador = null;
@@ -1501,7 +1468,7 @@
       regla = el('div', 'clyar-ui clyar-regla');
       regla.setAttribute('aria-hidden', 'true');
       document.body.append(regla);
-      document.addEventListener('mousemove', moverRegla);
+      document.addEventListener('mousemove', moverRegla, conSenal);
     }
     if (ajustes.ruler && regla) {
       const rgb = COLORES_REGLA[ajustes.regla.color] || COLORES_REGLA.celeste;
@@ -1650,7 +1617,7 @@
       e.preventDefault();
       irA(foco.i - 1);
     }
-  });
+  }, conSenal);
 
   // «Ocultar distracciones»: clases EXACTAS (~=) en vez de trozos de texto, y nunca se oculta
   // nada que sea o contenga una figura, una foto, un vídeo o texto del artículo.
@@ -1826,7 +1793,8 @@
     programarCandidatos(raizBusqueda);
   }
 
-  const enEspera = typeof requestIdleCallback === 'function' ? (f) => requestIdleCallback(f, { timeout: 2000 }) : (f) => setTimeout(f, 200);
+  // (lo pendiente no se ejecuta si CLYAR se desactivó entretanto)
+  const enEspera = typeof requestIdleCallback === 'function' ? (f) => requestIdleCallback(() => !retirado && f(), { timeout: 2000 }) : (f) => setTimeout(() => !retirado && f(), 200);
   function programarCandidatos(raizBusqueda) {
     enEspera(() => {
       if (claveAnuncios !== 'true' || !raizBusqueda.isConnected) return;
@@ -1906,6 +1874,7 @@
       for (const c of cambios) for (const n of c.addedNodes) if (n.nodeType === 1 && !n.classList.contains('clyar-ui')) pendientes.push(n);
       if (temporizador || !pendientes.length) return;
       temporizador = setTimeout(() => {
+        if (retirado || !observadorAnuncios) return;
         const lote = pendientes;
         pendientes = [];
         temporizador = null;
@@ -2020,7 +1989,6 @@
     observador = null;
     enPantalla.clear();
     pararVoz();
-    quitarFlotante();
     ocultarTooltip();
     for (const [p, html] of originales) {
       // Solo se reescribe el párrafo que se sustituyó por el texto adaptado. Las marcas
@@ -2054,6 +2022,37 @@
     regla = null;
     velo = null;
     document.removeEventListener('mousemove', moverRegla);
+  }
+
+  // ------------------------------------------------- Apagar y desactivar
+  // Deja la página como estaba antes de aplicar CLYAR (mismo outerHTML): textos, marcas, clases,
+  // estilos, variables, observadores y temporizadores.
+  function apagar() {
+    ajustesPendientes = null;
+    tokensActuales = null; // lo pendiente del tema (logos, tarjetas, capas) ya no se aplica
+    try {
+      if (ajustes) aplicarAjustes({ active: false });
+      else restablecer();
+    } catch (e) {
+      console.warn('CLYAR: no se pudo deshacer todo', e);
+    }
+    ajustes = null;
+    estilo('clyar-fuentes', null);
+    estilo('clyar-anuncios-estilo', null);
+    const html = document.documentElement;
+    if (claseHtmlOriginal === null && html.getAttribute('class') === '') html.removeAttribute('class');
+  }
+  // Desactivar en esta pestaña (lo pide el panel, el atajo o el service worker): además de apagar,
+  // se quitan los oyentes, el canal de mensajes y las variables globales de este mundo aislado.
+  // Si el usuario vuelve a pedirlo, se inyecta de nuevo desde cero.
+  function desactivar() {
+    retirado = true;
+    apagar();
+    fin.abort();
+    chrome.runtime.onMessage.removeListener(alMensaje);
+    if (window.__clyar === yo) delete window.__clyar;
+    delete window.__clyarCargado;
+    ['ClyarConfig', 'ClyarMock', 'ClyarColores', 'ClyarPerfiles', 'ClyarCosmeticos'].forEach((k) => delete globalThis[k]);
   }
 
   // ------------------------------------------------------ Aplicar ajustes
@@ -2102,7 +2101,9 @@
   }
 
   // -------------------------------------------------------------- Mensajes
-  chrome.runtime.onMessage.addListener((msg, sender, responder) => {
+  // (0.4.4) Los ajustes llegan SOLO por mensaje del service worker (background.js), y solo a la
+  // pestaña donde el usuario los pide. La página ya no escucha los cambios de chrome.storage.
+  function alMensaje(msg, sender, responder) {
     if (retirado) return false;
     const t = msg && msg.type;
     const async = (p) => {
@@ -2111,6 +2112,18 @@
     };
     switch (t) {
       case 'ping':
+        responder({ ok: true, version, aplicado: !!ajustes });
+        return false;
+      case 'aplicar':
+        return async(
+          // (si cambió «Permitir anuncios en esta web», cambia la clave de aplicarSinAnuncios)
+          leerSitioPermitido().then(() => {
+            programarAjustes({ ...mezclarDefecto(msg.ajustes), active: true, limpiarAnuncios: !!msg.limpiarAnuncios });
+            return { ok: true };
+          })
+        );
+      case 'desactivar':
+        desactivar();
         responder({ ok: true });
         return false;
       case 'simplifyPage':
@@ -2187,11 +2200,11 @@
         return false;
     }
     return false;
-  });
+  }
+  chrome.runtime.onMessage.addListener(alMensaje);
 
-  // Cambios de ajustes (desde el panel o la bienvenida) se aplican en todas las pestañas
-  // requestAnimationFrame: varios cambios seguidos se aplican una sola vez, y en las
-  // pestañas que no se están viendo no se ejecuta hasta que el usuario vuelve a ellas.
+  // requestAnimationFrame: varios cambios seguidos se aplican una sola vez, y si la pestaña no
+  // se está viendo no se ejecuta hasta que el usuario vuelve a ella.
   let ajustesPendientes = null;
   let aplicacionProgramada = false;
   function programarAjustes(s) {
@@ -2202,23 +2215,11 @@
       aplicacionProgramada = false;
       const x = ajustesPendientes;
       ajustesPendientes = null;
-      if (x) aplicarAjustes(x);
+      if (x && !retirado) aplicarAjustes(x);
     });
   }
-  chrome.storage.onChanged.addListener((cambios, zona) => {
-    if (retirado || zona !== 'local') return;
-    if (cambios.settings) programarAjustes(mezclarDefecto(cambios.settings.newValue));
-    if (cambios.sitiosPermitidos && ajustes) {
-      leerSitioPermitido().then(() => {
-        claveAnuncios = '';
-        aplicarSinAnuncios();
-      });
-    }
-  });
 
   const mezclarDefecto = (s) => ClyarPerfiles.mezclar(ClyarPerfiles.DEFAULTS, s);
-
-  Promise.all([leerSitioPermitido(), chrome.storage.local.get('settings')]).then(([, { settings }]) =>
-    programarAjustes(mezclarDefecto(settings))
-  );
+  // Al cargarse no se aplica nada: se espera al mensaje «aplicar» (o a content/auto.js en los
+  // sitios fijados y en el arranque automático).
 })();

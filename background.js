@@ -30,6 +30,59 @@ chrome.runtime.onInstalled.addListener(() => {
 importScripts('lib/ventanas.js');
 const abrirPictos = (q) => ClyarVentanas.abrirVentanaPictos(q);
 
+// ---------- Arranque a petición (0.4.4) ----------
+// CLYAR no carga nada en una página hasta que el usuario lo pide en esa pestaña (panel, menú
+// contextual o atajo). Esta es la ÚNICA lista de archivos que se inyectan: el panel y la ventana
+// de pictogramas piden la inyección aquí.
+const ARCHIVOS_JS = ['lib/config.js', 'lib/mock.js', 'lib/colores.js', 'lib/profiles.js', 'reglas/cosmeticos.js', 'content/content.js'];
+const ARCHIVOS_CSS = ['content/content.css'];
+const VERSION = chrome.runtime.getManifest().version;
+// file:// solo funciona si el usuario activa «Permitir acceso a URLs de archivo» en chrome://extensions
+const esApta = (url) => /^(https?|file):/.test(url || '');
+
+// ¿Está ya el content script de esta versión en la pestaña? (marco principal)
+async function cargado(tabId) {
+  try {
+    const r = await chrome.tabs.sendMessage(tabId, { type: 'ping' }, { frameId: 0 });
+    return r && r.ok && r.version === VERSION ? r : null;
+  } catch (e) {
+    return null; // no hay content script (o es de una versión anterior, ya sin conexión)
+  }
+}
+
+// Inyecta los scripts y el CSS si hace falta. Doble guarda: el ping de aquí y, en content.js,
+// window.__clyar con la versión (si coincide, la segunda copia no hace nada).
+async function inyectar(tabId) {
+  if (await cargado(tabId)) return;
+  const tab = await chrome.tabs.get(tabId);
+  if (!esApta(tab.url)) throw new Error('no-apta');
+  await chrome.scripting.insertCSS({ target: { tabId }, files: ARCHIVOS_CSS });
+  await chrome.scripting.executeScript({ target: { tabId }, files: ARCHIVOS_JS });
+}
+
+// Aplica los ajustes guardados en ESA pestaña (y solo en esa)
+async function aplicarEn(tabId, opciones = {}) {
+  await inyectar(tabId);
+  const { settings = {} } = await chrome.storage.local.get('settings');
+  await chrome.tabs.sendMessage(tabId, { type: 'aplicar', ajustes: settings, limpiarAnuncios: !!opciones.limpiarAnuncios }, { frameId: 0 });
+}
+
+// Estado de una pestaña para el panel: cargada (hay content script) y aplicada (con ajustes)
+async function estadoDe(tabId) {
+  const r = await cargado(tabId);
+  return { cargada: !!r, aplicada: !!(r && r.aplicado) };
+}
+
+// Desactivar = la página queda como antes de aplicar CLYAR (lo deshace content.js)
+async function desactivarEn(tabId) {
+  try {
+    await chrome.tabs.sendMessage(tabId, { type: 'desactivar' }, { frameId: 0 });
+  } catch (e) {
+    /* no estaba cargado */
+  }
+  await chrome.scripting.removeCSS({ target: { tabId }, files: ARCHIVOS_CSS }).catch(() => {});
+}
+
 // ---------- Sin anuncios ----------
 // El bloqueo lo hace el propio Chrome con las reglas de reglas/anuncios.json
 // (declarativeNetRequest): coste casi nulo y el anuncio ni siquiera se descarga.
@@ -81,7 +134,11 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   }
   if (!tab || !tab.id) return;
   const task = info.menuItemId === 'clyar-resumir' ? 'resumir' : 'simplificar';
-  chrome.tabs.sendMessage(tab.id, { type: 'cardForSelection', task, text: info.selectionText }).catch(() => {});
+  // En una página nunca tocada el content script aún no está: se inyecta (sin aplicar ajustes:
+  // solo aparece la tarjeta con el resultado) y luego se le pide la tarjeta.
+  inyectar(tab.id)
+    .then(() => chrome.tabs.sendMessage(tab.id, { type: 'cardForSelection', task, text: info.selectionText }, { frameId: 0 }))
+    .catch((e) => console.warn('CLYAR menú contextual:', e.message || e));
 });
 
 // ---------- ARASAAC ----------
@@ -151,7 +208,25 @@ async function buscarEnArasaac(word, key) {
   return result;
 }
 
+// Respuesta común de las órdenes sobre una pestaña: { ok } o { ok: false, error }
+const responderCon = (p, sendResponse) => {
+  p.then(
+    (r) => sendResponse({ ok: true, ...(r || {}) }),
+    (e) => sendResponse({ ok: false, error: e && e.message === 'no-apta' ? 'no-apta' : String((e && e.message) || e) })
+  );
+  return true;
+};
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  const t = msg && msg.type;
+  // Órdenes del panel y de la ventana de pictogramas, siempre con la pestaña indicada
+  if (t === 'clyar-aplicar') return responderCon(aplicarEn(msg.tabId, msg), sendResponse);
+  if (t === 'clyar-desactivar') return responderCon(desactivarEn(msg.tabId), sendResponse);
+  if (t === 'clyar-inyectar') return responderCon(inyectar(msg.tabId), sendResponse);
+  // Consulta: nunca inyecta nada
+  if (t === 'clyar-estado-pestana') return responderCon(estadoDe(msg.tabId), sendResponse);
+  // content/auto.js (sitios fijados y arranque automático)
+  if (t === 'clyar-autoarranque' && sender.tab && sender.frameId === 0) return responderCon(aplicarEn(sender.tab.id), sendResponse);
   if (msg && msg.type === 'arasaac') {
     searchArasaac(msg.word).then(sendResponse);
     return true;

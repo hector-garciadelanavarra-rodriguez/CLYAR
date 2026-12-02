@@ -34,8 +34,11 @@
     dest[ult] = v;
   }
 
-  async function guardar() {
+  // Guarda los ajustes y los aplica en la pestaña activa de esta ventana (y solo en ella).
+  // { aplicar: false }: ajustes que no tocan la página (anuncios por red, arranque, sitios fijados).
+  async function guardar({ aplicar = true } = {}) {
     await S.guardarAjustes(ajustes);
+    if (aplicar) await aplicarAqui().catch(() => {});
   }
 
   async function pestana() {
@@ -44,22 +47,30 @@
   }
 
   const NO_APTA = 'Esta página no es apta: CLYAR no puede trabajar en páginas internas de Chrome. Abre una noticia o un artículo.';
+  const esApta = (t) => !!(t && t.url && /^(https?|file):/.test(t.url));
 
-  // Envía un mensaje al content script; si no está cargado, lo inyecta
-  async function enviar(msg) {
+  // Órdenes al service worker sobre la pestaña activa (él tiene la única lista de archivos)
+  async function ordenar(type, extra = {}) {
     const t = await pestana();
-    if (!t || !t.url || !/^(https?|file):/.test(t.url)) throw new Error(NO_APTA);
+    if (!esApta(t)) throw new Error(NO_APTA);
+    const r = await chrome.runtime.sendMessage({ type, tabId: t.id, ...extra });
+    if (!r || !r.ok) throw new Error(r && r.error === 'no-apta' ? NO_APTA : (r && r.error) || NO_APTA);
+    return r;
+  }
+  const aplicarAqui = (extra) => ordenar('clyar-aplicar', extra);
+  const desactivarAqui = () => ordenar('clyar-desactivar');
+
+  // Envía un mensaje al content script de la pestaña activa. Las acciones que pulsa el usuario
+  // (resumir, simplificar, leer…) lo cargan si hace falta, SIN aplicar ajustes; las consultas
+  // del panel ({ inyectar: false }) nunca cargan nada en la página.
+  async function enviar(msg, { inyectar = true } = {}) {
+    const t = await pestana();
+    if (!esApta(t)) throw new Error(NO_APTA);
+    if (inyectar) await ordenar('clyar-inyectar');
     try {
-      return await chrome.tabs.sendMessage(t.id, msg);
+      return await chrome.tabs.sendMessage(t.id, msg, { frameId: 0 });
     } catch (e) {
-      try {
-        await chrome.scripting.insertCSS({ target: { tabId: t.id }, files: ['content/content.css'] });
-        // Los mismos scripts y en el mismo orden que content_scripts en manifest.json
-        await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['lib/config.js', 'lib/mock.js', 'lib/colores.js', 'lib/profiles.js', 'reglas/cosmeticos.js', 'content/content.js'] });
-        return await chrome.tabs.sendMessage(t.id, msg);
-      } catch (e2) {
-        throw new Error(NO_APTA);
-      }
+      throw new Error(NO_APTA);
     }
   }
 
@@ -125,7 +136,7 @@
   const GUIAS = {
     lectura: [
       'Elige una herramienta de la lista numerada. Solo se abre una a la vez.',
-      'Selecciona un texto en la página y pulsa «✨ Simplificar» o «📝 Resumir».',
+      'Selecciona un texto en la página y pulsa «Resumir selección» aquí, o usa el botón derecho del ratón.',
       'Pulsa «🧩 Pictogramas» para ver los pictogramas ARASAAC en una ventana aparte.',
       '«↺ Restablecer vista» deja la página como estaba.'
     ],
@@ -464,14 +475,13 @@
   async function cerrarPerfil() {
     guardarDeshacer();
     const nombre = PERFILES[ajustes.profile].nombre;
-    const activo = ajustes.active;
     ajustes = structuredClone(DEFAULTS);
-    ajustes.active = activo;
-    await guardar();
+    // cerrar el perfil = la página de esta pestaña vuelve a estar como antes de aplicar CLYAR
+    await guardar({ aplicar: false });
     resaltando = false;
     hablando = false;
+    await desactivarAqui().catch(() => {});
     montarVista();
-    enviar({ type: 'reset' }).catch(() => {});
     toast(`Perfil «${nombre}» cerrado`, 'ok');
   }
 
@@ -500,17 +510,40 @@
     toast(`Color de acento: ${PALETAS[id].nombre}`, 'ok');
   }
 
+  // Interruptor de la cabecera: CLYAR aplicado o no en ESTA pestaña (antes era una pausa global)
   async function cambiarActivo(on) {
-    ajustes.active = on;
-    pintarActivo();
-    await guardar();
-    toast(on ? 'CLYAR activado' : 'CLYAR en pausa: la página vuelve a su aspecto original');
+    try {
+      if (on) await aplicarAqui();
+      else await desactivarAqui();
+      toast(on ? 'CLYAR aplicado en esta pestaña' : 'CLYAR quitado de esta pestaña: la página vuelve a su aspecto original', 'ok');
+    } catch (e) {
+      toast(e.message, 'error');
+    }
+    await pintarActivo();
+    pintarEstado();
   }
-  function pintarActivo() {
-    $('activo').checked = ajustes.active;
-    $('activo-txt').textContent = ajustes.active ? '● Activo' : '○ Pausado';
-    $('activo-txt').className = `chip ${ajustes.active ? 'chip-ok' : 'chip-off'}`;
-    vista.style.opacity = ajustes.active ? '' : '.55';
+
+  // Estado de la pestaña activa según el service worker: { apta, aplicada, ... }
+  let estadoPestana = { apta: false, aplicada: false };
+  async function leerEstadoPestana() {
+    const t = await pestana();
+    if (!esApta(t)) return (estadoPestana = { apta: false, aplicada: false });
+    try {
+      const r = await chrome.runtime.sendMessage({ type: 'clyar-estado-pestana', tabId: t.id });
+      estadoPestana = r && r.ok ? { apta: true, ...r } : { apta: true, aplicada: false };
+    } catch (e) {
+      estadoPestana = { apta: true, aplicada: false };
+    }
+    return estadoPestana;
+  }
+  async function pintarActivo() {
+    const e = await leerEstadoPestana();
+    const caja = $('activo');
+    caja.checked = !!e.aplicada;
+    caja.disabled = !e.apta;
+    $('activo-txt').textContent = !e.apta ? '— Página no apta' : e.aplicada ? '● Aplicado en esta pestaña' : '○ Listo';
+    $('activo-txt').className = `chip ${e.aplicada ? 'chip-ok' : 'chip-off'}`;
+    return e;
   }
 
   // ============================================================== resultados
@@ -609,7 +642,7 @@
         mostrarEsquema(r.resultado, r.motor);
       }),
 
-    'ir-parte': (b) => enviar({ type: 'irAParrafo', i: Number(b.dataset.i) }).catch((e) => toast(e.message, 'error')),
+    'ir-parte': (b) => enviar({ type: 'irAParrafo', i: Number(b.dataset.i) }, { inyectar: false }).catch((e) => toast(e.message, 'error')),
 
     simplificar: (b) =>
       conEspera(b, async () => {
@@ -640,7 +673,7 @@
     voz: (b) =>
       conEspera(null, async () => {
         if (hablando) {
-          await enviar({ type: 'ttsStop' });
+          await enviar({ type: 'ttsStop' }, { inyectar: false });
           hablando = false;
         } else {
           const r = await enviar({ type: 'tts' });
@@ -666,6 +699,9 @@
     },
 
     'elegir-archivo': () => $('archivo').click(),
+
+    // Estado neutro: aplicar los ajustes guardados en esta pestaña
+    'aplicar-aqui': () => cambiarActivo(true),
 
     // Ventana aparte con los pictogramas ARASAAC (fuera del texto)
     // Se abre directamente desde el panel (antes dependía del background y, si este no
@@ -699,9 +735,9 @@
     // --- TDAH: lectura enfocada
     'foco-on': () => cambiarAjuste('focus', true).then(() => setTimeout(pintarEstado, 400)),
     'foco-off': () => cambiarAjuste('focus', false).then(() => pintarFoco(null)),
-    'foco-ant': () => enviar({ type: 'focusMove', d: -1 }).then((r) => pintarFoco(r.foco)).catch(() => {}),
-    'foco-sig': () => enviar({ type: 'focusMove', d: 1 }).then((r) => pintarFoco(r.foco)).catch(() => {}),
-    'foco-leer': () => enviar({ type: 'focusRead' }).catch(() => {}),
+    'foco-ant': () => enviar({ type: 'focusMove', d: -1 }, { inyectar: false }).then((r) => pintarFoco(r.foco)).catch(() => {}),
+    'foco-sig': () => enviar({ type: 'focusMove', d: 1 }, { inyectar: false }).then((r) => pintarFoco(r.foco)).catch(() => {}),
+    'foco-leer': () => enviar({ type: 'focusRead' }, { inyectar: false }).catch(() => {}),
     colapsar: () => window.close(),
 
     // --- Alto contraste
@@ -748,7 +784,7 @@
       hablando = false;
       montarVista();
       try {
-        await enviar({ type: 'reset' });
+        await enviar({ type: 'reset' }, { inyectar: false });
         toast('Vista restablecida: la página está como al principio ✓', 'ok');
       } catch (e) {
         toast('Ajustes restablecidos ✓', 'ok');
@@ -814,7 +850,7 @@
 
   async function accionResaltar(on, silencioso = false) {
     try {
-      const r = await enviar({ type: 'highlight', off: !on });
+      const r = await enviar({ type: 'highlight', off: !on }, { inyectar: on });
       if (r && r.ok === false) throw new Error(r.error);
       resaltando = on;
       if (on && r.palabras && !silencioso) toast(`Ideas clave: ${r.palabras.slice(0, 6).join(', ')}…`, 'ok');
@@ -834,18 +870,26 @@
   }
   async function pintarEstadoYa() {
     const caja = $('estado');
+    const ep = await pintarActivo();
     let st = null;
-    try {
-      st = await enviar({ type: 'stats' });
-    } catch (e) {
-      /* página no apta */
+    // Solo se pregunta a la página si CLYAR está aplicado en ella (si no, no hay nada que contar)
+    if (ep.aplicada) {
+      try {
+        st = await enviar({ type: 'stats' }, { inyectar: false });
+      } catch (e) {
+        /* la página se está recargando */
+      }
     }
     if (caja) {
       const texto = $('estado-texto');
       const chips = $('estado-chips');
-      if (!st || !st.ok) {
+      if (!ep.apta) {
         texto.textContent = 'Abre una noticia o un artículo para empezar.';
         chips.innerHTML = '';
+      } else if (!ep.aplicada || !st || !st.ok) {
+        // estado neutro: sin contadores
+        texto.textContent = 'CLYAR no está aplicado en esta pestaña.';
+        chips.innerHTML = '<button type="button" class="chip chip-btn" data-accion="aplicar-aqui">▶ Aplicar aquí</button>';
       } else {
         texto.textContent = st.adaptados
           ? `Texto simplificado a nivel A2.${st.pictos ? ` ${st.pictos} pictogramas disponibles en la ventana de pictogramas.` : ''}`
@@ -856,7 +900,7 @@
           ${st.claves ? `<span class="chip chip-suave">Ideas clave: ${st.claves}</span>` : ''}`;
       }
     }
-    if ($('tdah-lectura')) pintarFoco(st && st.foco, st);
+    if ($('tdah-lectura')) pintarFoco(st && st.foco, st && st.ok ? st : null);
     pintarEstadoAnuncios(st);
   }
 
@@ -878,7 +922,7 @@
   // Tarjeta "Tu lectura" del perfil TDAH
   let ultimaStats = null;
   function pintarFoco(foco, st) {
-    if (st) ultimaStats = st;
+    if (st !== undefined) ultimaStats = st; // null: pestaña sin CLYAR, sin contadores
     if (!$('tdah-lectura')) return;
     const barra = $('foco-barra');
     if (foco) {

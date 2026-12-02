@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "CLYAR - Lectura Clara",
   "short_name": "CLYAR",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "description": "Asistente de lectura: resume, simplifica, añade pictogramas ARASAAC y adapta la página a tu forma de leer.",
   "minimum_chrome_version": "116",
   "icons": {
@@ -27,18 +27,14 @@
   "permissions": ["sidePanel", "storage", "unlimitedStorage", "activeTab", "scripting", "contextMenus", "downloads", "tabs", "declarativeNetRequest"],
   "declarative_net_request": {
     "rule_resources": [
-      { "id": "anuncios", "enabled": false, "path": "reglas/anuncios.json" }
+      {
+        "id": "anuncios",
+        "enabled": false,
+        "path": "reglas/anuncios.json"
+      }
     ]
   },
   "host_permissions": ["<all_urls>", "https://api.arasaac.org/*"],
-  "content_scripts": [
-    {
-      "matches": ["http://*/*", "https://*/*", "file:///*"],
-      "js": ["lib/config.js", "lib/mock.js", "lib/colores.js", "lib/profiles.js", "reglas/cosmeticos.js", "content/content.js"],
-      "css": ["content/content.css"],
-      "run_at": "document_idle"
-    }
-  ],
   "web_accessible_resources": [
     {
       "resources": ["fonts/*", "img/*"],
