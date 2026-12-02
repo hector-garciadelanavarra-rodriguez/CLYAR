@@ -134,11 +134,14 @@
     ${boton('abrir-pictos', '🧩 Abrir ventana de pictogramas')}
     <p class="nota">También desde el botón «🧩 Pictogramas» de arriba, en cualquier momento. Pictogramas de <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a> (Gobierno de Aragón), CC BY-NC-SA.</p>`;
 
-  // Interruptor «Sin anuncios», igual en los 4 perfiles
+  // Anuncios (0.4.4), igual en todas las vistas y sin depender del perfil:
+  //  · «Sin anuncios»: bloqueo por red para todo el navegador (apagado por defecto);
+  //  · «Limpiar huecos»: solo en esta pestaña y solo con CLYAR aplicado en ella.
   const anuncios = () => `
     <section class="tarjeta tarjeta-anuncios">
-      ${toggle('sinAnuncios', '🚫 Sin anuncios', 'Quita la publicidad de las páginas para que no distraiga')}
+      ${toggle('sinAnuncios', '🚫 Sin anuncios', 'Chrome no descarga la publicidad de las redes conocidas, en todas las páginas. No depende del perfil.')}
       <div class="anuncios-pie">
+        <button type="button" class="btn btn-sec btn-peq" data-accion="limpiar-anuncios" id="btn-limpiar">🧹 Limpiar huecos de anuncios en esta página</button>
         <button type="button" class="btn-link mini" data-accion="permitir-sitio" id="btn-permitir">Permitir anuncios en esta web</button>
         <small>Si una web deja de funcionar, permítela y recárgala.</small>
         <strong class="anuncios-estado" id="anuncios-estado" aria-live="polite"></strong>
@@ -167,7 +170,7 @@
   // ---------- Sin perfil: solo las 4 tarjetas. Al pulsar una se abren sus opciones.
   function inicio() {
     return {
-      main: perfiles(null, 'Elige tu perfil de accesibilidad') + opciones(),
+      main: perfiles(null, 'Elige tu perfil de accesibilidad') + anuncios() + opciones(),
       pie: pieInfo('🔒 100% privado y seguro')
     };
   }

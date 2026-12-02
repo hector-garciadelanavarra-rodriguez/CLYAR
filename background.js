@@ -190,9 +190,11 @@ async function desactivarEn(tabId) {
 // ---------- Sin anuncios ----------
 // El bloqueo lo hace el propio Chrome con las reglas de reglas/anuncios.json
 // (declarativeNetRequest): coste casi nulo y el anuncio ni siquiera se descarga.
+// Desde la 0.4.4 depende SOLO del interruptor «Sin anuncios» (settings.sinAnuncios, apagado por
+// defecto): ni del perfil ni de si CLYAR está aplicado en alguna pestaña.
 async function sincronizarAnuncios() {
   const { settings } = await chrome.storage.local.get('settings');
-  const on = !!(settings && settings.active !== false && settings.sinAnuncios);
+  const on = !!(settings && settings.sinAnuncios);
   await chrome.declarativeNetRequest
     .updateEnabledRulesets(on ? { enableRulesetIds: ['anuncios'] } : { disableRulesetIds: ['anuncios'] })
     .catch((e) => console.warn('CLYAR anuncios:', e));
@@ -229,7 +231,14 @@ chrome.runtime.onStartup.addListener(() => {
   enCola(sincronizarArranque, 'arranque');
   enCola(sincronizarSitios, 'sitios fijados');
 });
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener(async ({ reason, previousVersion }) => {
+  // Hasta la 0.4.3 «Sin anuncios» se encendía al elegir cualquier perfil. Desde la 0.4.4 es un
+  // interruptor propio y apagado por defecto: al actualizar se apaga una vez; el usuario lo
+  // vuelve a encender en el panel si lo quiere.
+  if (reason === 'update' && /^0\.([0-3]\.|4\.[0-3]$)/.test(previousVersion || '')) {
+    const { settings } = await chrome.storage.local.get('settings');
+    if (settings && settings.sinAnuncios) await chrome.storage.local.set({ settings: { ...settings, sinAnuncios: false } });
+  }
   sincronizarAnuncios();
   aplicarSitiosPermitidos();
   enCola(sincronizarArranque, 'arranque');

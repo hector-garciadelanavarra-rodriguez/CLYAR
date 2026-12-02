@@ -1858,7 +1858,9 @@
   }
 
   function aplicarSinAnuncios() {
-    const on = !!ajustes.sinAnuncios && !sitioPermitido;
+    // (0.4.4) Solo en esta pestaña y solo si el usuario pulsó «Limpiar huecos de anuncios»; el
+    // bloqueo por red (settings.sinAnuncios) es aparte y lo lleva background.js
+    const on = !!ajustes.limpiarAnuncios && !sitioPermitido;
     const clave = String(on);
     if (clave === claveAnuncios) return;
     claveAnuncios = clave;

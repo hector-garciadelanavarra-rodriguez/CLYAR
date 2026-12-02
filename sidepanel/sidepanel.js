@@ -174,7 +174,18 @@
     if (deshacerPila.length > 40) deshacerPila.shift();
   }
 
+  // «Sin anuncios» (bloqueo por red) es de todo el navegador y no depende del perfil: se conserva
+  // al elegir o cerrar un perfil, al restablecer y al deshacer.
+  const conAnuncios = (nuevos) => Object.assign(nuevos, { sinAnuncios: !!ajustes.sinAnuncios });
+
   async function cambiarAjuste(path, valor) {
+    if (path === 'sinAnuncios') {
+      // solo toca las reglas de red (background.js): no aplica nada en la pestaña
+      ajustes.sinAnuncios = !!valor;
+      await guardar({ aplicar: false });
+      toast(valor ? 'Sin anuncios: Chrome dejará de descargar la publicidad conocida. Recarga las páginas abiertas.' : 'Anuncios permitidos otra vez en todas las páginas. Recarga las páginas abiertas.', 'ok');
+      return;
+    }
     guardarDeshacer();
     escribir(ajustes, path, valor);
     const grupo = path.split('.')[0];
@@ -458,7 +469,7 @@
     // Pulsar otra vez el perfil activo lo cierra: se quitan sus opciones y la página vuelve a su aspecto original
     if (ajustes.profile === id) return cerrarPerfil();
     guardarDeshacer();
-    ajustes = conPersonal(ajustesDePerfil(id));
+    ajustes = conAnuncios(conPersonal(ajustesDePerfil(id)));
     ajustes.active = true;
     await guardar();
     resaltando = false;
@@ -478,7 +489,7 @@
   async function cerrarPerfil() {
     guardarDeshacer();
     const nombre = PERFILES[ajustes.profile].nombre;
-    ajustes = structuredClone(DEFAULTS);
+    ajustes = conAnuncios(structuredClone(DEFAULTS));
     // cerrar el perfil = la página de esta pestaña vuelve a estar como antes de aplicar CLYAR
     await guardar({ aplicar: false });
     resaltando = false;
@@ -779,6 +790,17 @@
     'aplicar-aqui': () => cambiarActivo(true),
     'quitar-sitio': (b) => cambiarSitioFijado(b.dataset.sitio, false),
 
+    // Ocultado de huecos de anuncios: solo en esta pestaña y con CLYAR ya aplicado en ella
+    'limpiar-anuncios': (b) =>
+      conEspera(b, async () => {
+        const e = await leerEstadoPestana();
+        if (!e.apta) throw new Error(NO_APTA);
+        if (!e.aplicada) throw new Error('Primero aplica CLYAR en esta pestaña (interruptor de arriba o «Aplicar aquí»).');
+        await aplicarAqui({ limpiarAnuncios: !e.limpiarAnuncios });
+        toast(e.limpiarAnuncios ? 'Huecos de anuncios visibles otra vez en esta página.' : 'Limpiando los huecos de anuncios de esta página…', 'ok');
+        setTimeout(pintarEstado, 1200);
+      }),
+
     // Ventana aparte con los pictogramas ARASAAC (fuera del texto)
     // Se abre directamente desde el panel (antes dependía del background y, si este no
     // estaba actualizado, el botón no hacía nada y no avisaba)
@@ -830,7 +852,7 @@
     deshacer: async () => {
       if (!deshacerPila.length) return toast('No hay más cambios que deshacer.');
       const perfilAntes = ajustes.profile;
-      ajustes = JSON.parse(deshacerPila.pop());
+      ajustes = conAnuncios(JSON.parse(deshacerPila.pop()));
       await guardar();
       // lo guardado para los otros perfiles sigue al último estado
       if (ajustes.profile === 'contraste') {
@@ -847,7 +869,7 @@
       const { active, profile } = ajustes;
       // restablecer = la página como al principio: se apagan todos los cambios visuales
       // (se mantiene el perfil elegido para no perder la vista del panel)
-      ajustes = structuredClone(DEFAULTS);
+      ajustes = conAnuncios(structuredClone(DEFAULTS));
       ajustes.active = active;
       ajustes.profile = profile;
       await guardar();
@@ -984,6 +1006,13 @@
   function pintarEstadoAnuncios(st) {
     const el = $('anuncios-estado');
     if (!el) return;
+    const btn = $('btn-limpiar');
+    if (btn) {
+      btn.disabled = !estadoPestana.aplicada;
+      btn.title = estadoPestana.aplicada ? '' : 'Aplica CLYAR en esta pestaña para poder limpiar sus huecos de anuncios';
+      btn.textContent = estadoPestana.limpiarAnuncios ? '↺ Volver a mostrar los huecos de anuncios' : '🧹 Limpiar huecos de anuncios en esta página';
+      btn.setAttribute('aria-pressed', String(!!estadoPestana.limpiarAnuncios));
+    }
     if (!st || !st.ok) return (el.textContent = '');
     const miVersion = chrome.runtime.getManifest ? chrome.runtime.getManifest().version : '';
     if (st.version !== miVersion) {
@@ -992,7 +1021,7 @@
       return;
     }
     el.className = 'anuncios-estado';
-    el.textContent = ajustes.sinAnuncios ? `✓ En esta página: ${st.anunciosOcultos} anuncios ocultos` : '';
+    el.textContent = estadoPestana.limpiarAnuncios ? `✓ En esta página: ${st.anunciosOcultos} huecos de anuncios ocultos` : '';
   }
 
   // Tarjeta "Tu lectura" del perfil TDAH
