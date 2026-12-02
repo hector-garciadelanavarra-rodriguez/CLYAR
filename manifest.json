@@ -21,6 +21,14 @@
   "side_panel": {
     "default_path": "sidepanel/sidepanel.html"
   },
+  "commands": {
+    "alternar-perfil": {
+      "suggested_key": {
+        "default": "Alt+Shift+L"
+      },
+      "description": "Aplicar o quitar CLYAR en esta pestaña (último perfil usado)"
+    }
+  },
   "background": {
     "service_worker": "background.js"
   },

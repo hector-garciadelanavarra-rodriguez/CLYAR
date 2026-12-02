@@ -187,9 +187,10 @@
         ${estado()}
         ${resultado()}
         ${titulo('Herramientas de lectura fácil', '<span class="titulo-extra">9 opciones</span>')}
-        ${acordeon('lf-1', '📝', 'azul', 'Resumir texto seleccionado', `
-          <p class="nota">Selecciona un texto en la página con el ratón y pulsa el botón. También puedes resumir la página entera.</p>
-          <div class="botones">${boton('resumir', 'Resumir selección')}${boton('resumir-pagina', 'Resumir toda la página', 'btn-sec')}</div>`, { num: 1, grupo: g })}
+        ${acordeon('lf-1', '📝', 'azul', 'Resumir o simplificar texto seleccionado', `
+          <p class="nota">Selecciona un texto en la página con el ratón y pulsa un botón (o usa el botón derecho del ratón). También puedes resumir la página entera.</p>
+          <div class="botones">${boton('resumir', 'Resumir selección')}${boton('simplificar-seleccion', 'Simplificar selección')}</div>
+          <div class="botones">${boton('resumir-pagina', 'Resumir toda la página', 'btn-sec')}</div>`, { num: 1, grupo: g })}
         ${acordeon('lf-2', '📄', 'morado', 'Leer y resumir archivos', zona(), { num: 2, grupo: g, open: true })}
         ${acordeon('lf-3', '✨', 'verde', 'Simplificar página web completa', `
           <p class="nota">Reescribe cada párrafo en Lectura Fácil según vas bajando por la página.</p>
@@ -230,6 +231,7 @@
         ${resultado()}
         ${titulo('Bloque de comprensión')}
         ${fila('resumir', '📝', 'azul', 'Resumir texto seleccionado')}
+        ${fila('simplificar-seleccion', '✂️', 'verde', 'Simplificar texto seleccionado')}
         ${fila('simplificar', '✨', 'verde', 'Simplificar página web completa')}
         ${fila('vocab', '📚', 'naranja', 'Sinónimos y vocabulario difícil')}
         <div class="fila fila-switch">
@@ -280,6 +282,7 @@
         ${estado()}
         ${titulo('Bloque de comprensión', '<span class="titulo-extra">4 herramientas</span>')}
         ${fila('resumir', '📝', 'azul', 'Resumir texto seleccionado')}
+        ${fila('simplificar-seleccion', '✂️', 'verde', 'Simplificar texto seleccionado')}
         ${acordeon('td-arch', '📄', 'morado', 'Leer y resumir archivos', zona(), { grupo: g })}
         ${fila('simplificar', '✨', 'verde', 'Simplificar página web completa')}
         ${acordeon('td-guardar', '💾', 'rosa', 'Guardar y recuperar resúmenes', historial(), { grupo: g })}

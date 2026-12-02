@@ -98,6 +98,7 @@ async function aplicarEn(tabId, opciones = {}) {
   const { settings, h } = await huellaActual(limpiar);
   await chrome.tabs.sendMessage(tabId, { type: 'aplicar', ajustes: settings, limpiarAnuncios: limpiar }, { frameId: 0 });
   await chrome.storage.session.set({ [clavePestana(tabId)]: { huella: h, limpiarAnuncios: limpiar } });
+  await indicador(tabId, true);
 }
 
 // Al volver a una pestaña aplicada: si sus ajustes cambiaron mientras no se veía, se actualiza
@@ -185,6 +186,7 @@ async function desactivarEn(tabId) {
     /* no estaba cargado */
   }
   await chrome.scripting.removeCSS({ target: { tabId }, files: ARCHIVOS_CSS }).catch(() => {});
+  await indicador(tabId, false);
 }
 
 // ---------- Sin anuncios ----------
@@ -247,24 +249,120 @@ chrome.runtime.onInstalled.addListener(async ({ reason, previousVersion }) => {
 chrome.storage.onChanged.addListener((c, zona) => {
   if (zona !== 'local') return;
   if (c.settings) sincronizarAnuncios();
+  if (c.settings || c.ultimoPerfil) leerPerfilAtajo().catch(() => {});
   if (c.sitiosPermitidos) aplicarSitiosPermitidos();
   if (c.arranque) enCola(sincronizarArranque, 'arranque');
   if (c.sitiosFijados) enCola(sincronizarSitios, 'sitios fijados');
 });
 
-chrome.contextMenus.onClicked.addListener((info, tab) => {
+// Menú contextual (función aparte para poder probarla)
+function alMenu(info, tab) {
   if (info.menuItemId === 'clyar-pictograma') {
-    abrirPictos(String(info.selectionText || '').trim().split(/\s+/).slice(0, 3).join(' '));
-    return;
+    return abrirPictos(String(info.selectionText || '').trim().split(/s+/).slice(0, 3).join(' '));
   }
-  if (!tab || !tab.id) return;
+  if (!tab || !tab.id) return Promise.resolve();
   const task = info.menuItemId === 'clyar-resumir' ? 'resumir' : 'simplificar';
   // En una página nunca tocada el content script aún no está: se inyecta (sin aplicar ajustes:
   // solo aparece la tarjeta con el resultado) y luego se le pide la tarjeta.
-  inyectar(tab.id)
+  return inyectar(tab.id)
     .then(() => chrome.tabs.sendMessage(tab.id, { type: 'cardForSelection', task, text: info.selectionText }, { frameId: 0 }))
     .catch((e) => console.warn('CLYAR menú contextual:', e.message || e));
+}
+chrome.contextMenus.onClicked.addListener(alMenu);
+
+// ---------- Atajo de teclado (commands → «alternar-perfil», Alt+Mayús+L por defecto) ----------
+// En la pestaña actual: si CLYAR está aplicado, lo quita; si no, aplica el último perfil usado.
+// Si nunca se eligió un perfil, abre el panel. sidePanel.open solo funciona dentro del gesto del
+// usuario y antes de esperar a nada: por eso el perfil se tiene ya leído en memoria.
+let perfilAtajo; // undefined: aún sin leer; null: nunca se eligió perfil
+function leerPerfilAtajo() {
+  return chrome.storage.local.get(['settings', 'ultimoPerfil']).then(({ settings, ultimoPerfil }) => {
+    perfilAtajo = (settings && settings.profile) || ultimoPerfil || null;
+    return perfilAtajo;
+  });
+}
+leerPerfilAtajo().catch(() => {});
+
+importScripts('lib/profiles.js');
+// Ajustes de un perfil con la personalización compartida de Alto Contraste (como conPersonal del
+// panel) y sin tocar el interruptor de anuncios
+async function ajustesParaPerfil(id, actuales) {
+  const { personal = {} } = await chrome.storage.local.get('personal');
+  const a = ClyarPerfiles.ajustesDePerfil(id);
+  for (const [ruta, v] of Object.entries(personal)) {
+    const ks = ruta.split('.');
+    const ult = ks.pop();
+    const dest = ks.reduce((x, k) => (x[k] = x[k] && typeof x[k] === 'object' ? x[k] : {}), a);
+    dest[ult] = v;
+  }
+  a.sinAnuncios = !!(actuales && actuales.sinAnuncios);
+  return a;
+}
+
+async function alternarEnPestana(tab) {
+  if (!tab || !tab.id) return 'sin-pestana';
+  if (await leerPestana(tab.id)) {
+    await desactivarEn(tab.id);
+    return 'desactivada';
+  }
+  const perfil = perfilAtajo === undefined ? await leerPerfilAtajo() : perfilAtajo;
+  if (!perfil) return 'sin-perfil';
+  const { settings = {} } = await chrome.storage.local.get('settings');
+  if (settings.profile !== perfil) await chrome.storage.local.set({ settings: await ajustesParaPerfil(perfil, settings) });
+  await aplicarEn(tab.id);
+  return 'aplicada';
+}
+chrome.commands.onCommand.addListener((orden, tab) => {
+  if (orden !== 'alternar-perfil' || !tab) return;
+  // dentro del gesto y sin esperas: si se sabe que nunca hubo perfil, se abre el panel
+  if (perfilAtajo === null) {
+    chrome.sidePanel.open({ tabId: tab.id }).catch(avisar('panel'));
+    return;
+  }
+  alternarEnPestana(tab)
+    .then((r) => r === 'sin-perfil' && chrome.sidePanel.open({ tabId: tab.id }).catch(avisar('panel')))
+    .catch(avisar('atajo'));
 });
+
+// ---------- Indicador de la pestaña ----------
+// Icono con un punto verde y título propio en las pestañas donde CLYAR está aplicado. No se usa
+// el texto de la insignia: allí Chrome muestra el contador de anuncios bloqueados.
+const ICONOS = { 16: 'icons/icon16.png', 32: 'icons/icon32.png' };
+let iconosConPunto = null;
+async function dibujarIconosConPunto() {
+  const out = {};
+  for (const [tam, ruta] of Object.entries(ICONOS)) {
+    const n = Number(tam);
+    const bmp = await createImageBitmap(await (await fetch(chrome.runtime.getURL(ruta))).blob());
+    const c = new OffscreenCanvas(n, n);
+    const x = c.getContext('2d');
+    x.drawImage(bmp, 0, 0, n, n);
+    const r = n * 0.25;
+    x.beginPath();
+    x.arc(n - r, n - r, r, 0, Math.PI * 2);
+    x.fillStyle = '#16a34a';
+    x.fill();
+    x.lineWidth = Math.max(1, n / 16);
+    x.strokeStyle = '#ffffff';
+    x.stroke();
+    out[tam] = x.getImageData(0, 0, n, n);
+  }
+  return out;
+}
+async function indicador(tabId, aplicada) {
+  try {
+    if (aplicada) {
+      iconosConPunto = iconosConPunto || (await dibujarIconosConPunto());
+      await chrome.action.setIcon({ tabId, imageData: iconosConPunto });
+      await chrome.action.setTitle({ tabId, title: 'CLYAR · aplicado en esta pestaña' });
+    } else {
+      await chrome.action.setIcon({ tabId, path: ICONOS });
+      await chrome.action.setTitle({ tabId, title: 'Abrir CLYAR' });
+    }
+  } catch (e) {
+    /* la pestaña se cerró */
+  }
+}
 
 // ---------- ARASAAC ----------
 const pictoCache = new Map();

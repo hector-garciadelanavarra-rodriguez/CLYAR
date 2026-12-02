@@ -41,7 +41,11 @@
     if (aplicar) await aplicarAqui().catch(() => {});
   }
 
+  // Pestaña sobre la que actúa el panel: la activa de su ventana. (Solo para las pruebas
+  // automáticas, con el panel abierto como pestaña: ?pestana=<id> fija otra.)
+  const PESTANA_PRUEBA = Number(new URLSearchParams(location.search).get('pestana')) || 0;
   async function pestana() {
+    if (PESTANA_PRUEBA) return chrome.tabs.get(PESTANA_PRUEBA).catch(() => null);
     const [t] = await chrome.tabs.query({ active: true, currentWindow: true });
     return t;
   }
@@ -137,7 +141,7 @@
   const GUIAS = {
     lectura: [
       'Elige una herramienta de la lista numerada. Solo se abre una a la vez.',
-      'Selecciona un texto en la página y pulsa «Resumir selección» aquí, o usa el botón derecho del ratón.',
+      'Selecciona un texto en la página y pulsa «Resumir selección» o «Simplificar selección» aquí, o usa el botón derecho del ratón.',
       'Pulsa «🧩 Pictogramas» para ver los pictogramas ARASAAC en una ventana aparte.',
       '«↺ Restablecer vista» deja la página como estaba.'
     ],
@@ -471,6 +475,7 @@
     guardarDeshacer();
     ajustes = conAnuncios(conPersonal(ajustesDePerfil(id)));
     ajustes.active = true;
+    await chrome.storage.local.set({ ultimoPerfil: id }); // para el atajo de teclado
     await guardar();
     resaltando = false;
     montarVista();
@@ -709,6 +714,18 @@
         if (texto.split(/\s+/).length < 12) return mostrarError('Resumen', `El texto es muy corto para resumirlo («${texto}»). Selecciona al menos un párrafo.`);
         const res = await AI.resumir(texto);
         mostrarResumen(res.resultado, res.motor, texto, 'Resumen del texto seleccionado');
+      }),
+
+    // Simplificar solo el texto seleccionado (sustituye al botón flotante de la página)
+    'simplificar-seleccion': (b) =>
+      conEspera(b, async () => {
+        const r = await enviar({ type: 'getSelection' });
+        const texto = (r && r.text) || '';
+        if (!texto) return mostrarError('Lectura Fácil', 'Primero selecciona con el ratón el texto que quieres simplificar en la página.');
+        const res = await AI.simplificar(texto);
+        const c = abrirResultado('Texto seleccionado en Lectura Fácil', res.motor);
+        if (c) c.append(nodo('p', '', res.resultado));
+        else toast(res.resultado, 'ok');
       }),
 
     'resumir-pagina': (b) =>
@@ -1246,6 +1263,9 @@
     }
   });
 
+  // Estado de las pestañas (lo cambia el service worker: atajo, sitios fijados, arranque automático)
+  chrome.storage.session.onChanged.addListener(() => pintarEstado());
+
   chrome.storage.onChanged.addListener(async (c, zona) => {
     if (zona !== 'local') return;
     if (c.settings) {
@@ -1257,6 +1277,7 @@
       else pintarControles();
     }
     if (c.history) pintarHistorial();
+    if (c.sitiosFijados || c.arranque) pintarOpciones();
   });
 
   montarVista();
