@@ -361,6 +361,7 @@
     }
     if (el.id === 'activo') return cambiarActivo(el.checked);
     if (el.id === 'arranque-auto') return cambiarArranque(el.checked);
+    if (el.id === 'fijar-sitio') return cambiarSitioFijado(el.dataset.sitio, el.checked);
     if (el.dataset.accionToggle === 'resaltar') return accionResaltar(el.checked);
     const path = el.dataset.set;
     if (!path) return;
@@ -533,11 +534,68 @@
     toast(auto ? 'CLYAR se aplicará solo en las páginas que cargues a partir de ahora.' : 'CLYAR solo se aplicará donde tú lo pidas.', 'ok');
     pintarOpciones();
   }
+  // «Mantener en este sitio»: el sitio es protocolo + nombre sin «www.» + puerto, y vale con y sin
+  // «www.» (lo registra background.js). Solo guarda la lista: no toca la pestaña abierta.
+  function sitioDe(url) {
+    try {
+      const u = new URL(url);
+      if (!/^https?:$/.test(u.protocol)) return null;
+      return `${u.protocol}//${u.hostname.replace(/^www\./, '')}${u.port ? `:${u.port}` : ''}`;
+    } catch (e) {
+      return null;
+    }
+  }
+  const nombreSitio = (s) => s.replace(/^https?:\/\//, '');
+  async function cambiarSitioFijado(sitio, fijar) {
+    if (!sitio) return;
+    const { sitiosFijados = [] } = await chrome.storage.local.get('sitiosFijados');
+    const lista = sitiosFijados.filter((s) => s !== sitio);
+    if (fijar) lista.push(sitio);
+    await chrome.storage.local.set({ sitiosFijados: lista });
+    toast(
+      fijar
+        ? `CLYAR se aplicará solo cada vez que abras ${nombreSitio(sitio)} (también con «www.»).`
+        : `${nombreSitio(sitio)} ya no está fijado. Las pestañas abiertas siguen igual hasta que las recargues o quites CLYAR.`,
+      'ok'
+    );
+    pintarOpciones();
+  }
+
   async function pintarOpciones() {
     const caja = $('arranque-auto');
     if (!caja) return;
-    const { arranque = 'demanda' } = await chrome.storage.local.get('arranque');
+    const { arranque = 'demanda', sitiosFijados = [] } = await chrome.storage.local.get(['arranque', 'sitiosFijados']);
     caja.checked = arranque === 'automatico';
+    const sitio = sitioDe(((await pestana()) || {}).url);
+    const zona = $('opciones-sitio');
+    if (zona) {
+      zona.innerHTML = sitio
+        ? `<label class="opcion opcion-switch">
+            <span class="opcion-txt">📌 Mantener en este sitio (<span data-nombre></span>)<small>También con «www.». Otros subdominios no. Vale desde la próxima vez que abras una página del sitio.</small></span>
+            <span class="switch"><input type="checkbox" id="fijar-sitio"><span aria-hidden="true"></span></span>
+          </label>`
+        : '<p class="nota">Abre una página web para poder fijar su sitio.</p>';
+      if (sitio) {
+        zona.querySelector('[data-nombre]').textContent = nombreSitio(sitio);
+        const c = $('fijar-sitio');
+        c.dataset.sitio = sitio;
+        c.checked = sitiosFijados.includes(sitio);
+      }
+    }
+    const ul = $('sitios-fijados');
+    if (ul) {
+      ul.innerHTML = '';
+      ul.hidden = !sitiosFijados.length;
+      for (const s of sitiosFijados) {
+        const li = document.createElement('li');
+        li.innerHTML = '<div class="h-titulo"></div><div class="h-botones"><button type="button" class="btn-link peligro" data-accion="quitar-sitio">Quitar</button></div>';
+        li.querySelector('.h-titulo').textContent = `📌 ${nombreSitio(s)}`;
+        const b = li.querySelector('button');
+        b.dataset.sitio = s;
+        b.setAttribute('aria-label', `Quitar ${nombreSitio(s)} de los sitios fijados`);
+        ul.append(li);
+      }
+    }
   }
 
   // Estado de la pestaña activa según el service worker: { apta, aplicada, ... }
@@ -719,6 +777,7 @@
 
     // Estado neutro: aplicar los ajustes guardados en esta pestaña
     'aplicar-aqui': () => cambiarActivo(true),
+    'quitar-sitio': (b) => cambiarSitioFijado(b.dataset.sitio, false),
 
     // Ventana aparte con los pictogramas ARASAAC (fuera del texto)
     // Se abre directamente desde el panel (antes dependía del background y, si este no
@@ -1145,13 +1204,17 @@
   // ======================================================== cambios externos
   chrome.tabs.onActivated.addListener(() => {
     pintarSitioPermitido();
+    pintarOpciones();
     resaltando = false;
     hablando = false;
     pintarControles();
     pintarEstado();
   });
   chrome.tabs.onUpdated.addListener((id, info, tab) => {
-    if (info.status === 'complete' && tab.active) pintarEstado();
+    if (info.status === 'complete' && tab.active) {
+      pintarEstado();
+      pintarOpciones();
+    }
   });
 
   chrome.storage.onChanged.addListener(async (c, zona) => {

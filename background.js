@@ -139,6 +139,36 @@ async function sincronizarArranque() {
   }
 }
 
+// «Mantener en este sitio»: un registro por sitio. Un sitio es protocolo + nombre sin «www.» +
+// puerto (p. ej. «https://marca.com»), y vale con y sin «www.» (marca.com y www.marca.com).
+// Otros subdominios (deportes.marca.com), otro protocolo u otro puerto son sitios distintos.
+// Fijar o quitar un sitio no toca las pestañas abiertas: vale desde la próxima carga.
+const PREFIJO_SITIO = 'sitio-';
+const esIP = (host) => /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(':') || host.startsWith('[');
+function patronesDeSitio(sitio) {
+  const u = new URL(sitio);
+  const puerto = u.port ? `:${u.port}` : '';
+  const host = u.hostname.replace(/^www\./, '');
+  const hosts = esIP(host) ? [host] : [host, `www.${host}`];
+  return hosts.map((h) => `${u.protocol}//${h}${puerto}/*`);
+}
+const idDeSitio = (sitio) => PREFIJO_SITIO + sitio.replace(/^https?:\/\//, (p) => p.slice(0, -3) + '_').replace(/[^a-z0-9_]/gi, '_');
+
+async function sincronizarSitios() {
+  const { sitiosFijados = [] } = await chrome.storage.local.get('sitiosFijados');
+  const ya = (await chrome.scripting.getRegisteredContentScripts()).filter((r) => r.id.startsWith(PREFIJO_SITIO));
+  if (ya.length) await chrome.scripting.unregisterContentScripts({ ids: ya.map((r) => r.id) });
+  const nuevos = [];
+  for (const sitio of new Set(sitiosFijados)) {
+    try {
+      nuevos.push({ id: idDeSitio(sitio), matches: patronesDeSitio(sitio), ...REGISTRO });
+    } catch (e) {
+      console.warn('CLYAR: sitio fijado no válido', sitio);
+    }
+  }
+  if (nuevos.length) await chrome.scripting.registerContentScripts(nuevos);
+}
+
 // Estado de una pestaña para el panel: aplicada (apuntada en la sesión) y cargada (hay content
 // script; p. ej. solo para una tarjeta del menú contextual, sin ajustes aplicados)
 async function estadoDe(tabId) {
@@ -190,21 +220,27 @@ chrome.declarativeNetRequest.setExtensionActionOptions?.({ displayActionCountAsB
 // Los registros se rehacen al instalar o actualizar (así siempre llevan la lista de archivos
 // de esta versión) y al arrancar Chrome
 const avisar = (que) => (e) => console.warn(`CLYAR ${que}:`, e);
+// Los registros se cambian de uno en uno (dos eventos seguidos chocarían con «id duplicado»)
+let colaRegistros = Promise.resolve();
+const enCola = (f, que) => (colaRegistros = colaRegistros.then(f).catch(avisar(que)));
 chrome.runtime.onStartup.addListener(() => {
   sincronizarAnuncios();
   aplicarSitiosPermitidos();
-  sincronizarArranque().catch(avisar('arranque'));
+  enCola(sincronizarArranque, 'arranque');
+  enCola(sincronizarSitios, 'sitios fijados');
 });
 chrome.runtime.onInstalled.addListener(() => {
   sincronizarAnuncios();
   aplicarSitiosPermitidos();
-  sincronizarArranque().catch(avisar('arranque'));
+  enCola(sincronizarArranque, 'arranque');
+  enCola(sincronizarSitios, 'sitios fijados');
 });
 chrome.storage.onChanged.addListener((c, zona) => {
   if (zona !== 'local') return;
   if (c.settings) sincronizarAnuncios();
   if (c.sitiosPermitidos) aplicarSitiosPermitidos();
-  if (c.arranque) sincronizarArranque().catch(avisar('arranque'));
+  if (c.arranque) enCola(sincronizarArranque, 'arranque');
+  if (c.sitiosFijados) enCola(sincronizarSitios, 'sitios fijados');
 });
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
