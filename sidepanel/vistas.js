@@ -145,6 +145,19 @@
       </div>
     </section>`;
 
+  // Cuándo se aplica CLYAR (0.4.4). Estos ajustes no tocan la página abierta: valen desde la
+  // próxima vez que se cargue. Los rellena sidepanel.js (pintarOpciones).
+  const opciones = () => `
+    <details class="acordeon acordeon-opciones" id="opciones-arranque">
+      <summary><span class="ico ico-azul" aria-hidden="true">⚙️</span><span class="fila-txt">Cuándo se aplica CLYAR</span></summary>
+      <div class="acc-cuerpo">
+        <p class="nota">CLYAR solo cambia una página cuando tú lo pides en esa pestaña.</p>
+        <div id="opciones-sitio"></div>
+        <ul id="sitios-fijados" class="historial"></ul>
+        ${interruptor('id="arranque-auto"', 'Aplicar CLYAR automáticamente en todas las páginas', 'Como antes de la versión 0.4.4. Vale desde la próxima página que cargues.')}
+      </div>
+    </details>`;
+
   const restablecer = () => `<button type="button" class="btn btn-reset" data-accion="reset">↺ Restablecer vista</button>`;
   const pieInfo = (izq = '🔒 100% privado y seguro') => `
     <div class="pie-info"><span>${izq}</span><button type="button" class="btn-link" data-accion="ayuda">Ayuda y soporte</button></div>`;
@@ -154,7 +167,7 @@
   // ---------- Sin perfil: solo las 4 tarjetas. Al pulsar una se abren sus opciones.
   function inicio() {
     return {
-      main: perfiles(null, 'Elige tu perfil de accesibilidad'),
+      main: perfiles(null, 'Elige tu perfil de accesibilidad') + opciones(),
       pie: pieInfo('🔒 100% privado y seguro')
     };
   }
@@ -166,6 +179,7 @@
       main: `
         ${perfiles('lectura')}
         ${anuncios()}
+        ${opciones()}
         ${guia(ctx.guia)}
         ${estado()}
         ${resultado()}
@@ -198,6 +212,7 @@
       main: `
         ${perfiles('dislexia')}
         ${anuncios()}
+        ${opciones()}
         <section class="tarjeta perfil-en-curso">
           <strong>Perfil Dislexia Friendly en curso</strong>
           <div class="estado-chips" id="chips-dislexia"></div>
@@ -245,6 +260,7 @@
       main: `
         ${perfiles('tdah')}
         ${anuncios()}
+        ${opciones()}
         ${guia(ctx.guia)}
         <section class="tarjeta tarjeta-foco" id="tdah-lectura" aria-live="polite">
           <div class="estado-cab"><strong>🎯 Tu lectura</strong><span class="chip chip-suave" id="foco-tiempo">—</span></div>
@@ -295,6 +311,7 @@
       main: `
         ${perfiles('contraste')}
         ${anuncios()}
+        ${opciones()}
         ${guia(ctx.guia)}
         <p class="nota nota-caja">💾 Lo que elijas aquí se guarda solo y se aplica también a Lectura Fácil, Dislexia y Foco TDAH (en la página y en este panel).</p>
         <section class="tarjeta seccion-num">

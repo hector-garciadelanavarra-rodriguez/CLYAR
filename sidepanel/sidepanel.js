@@ -130,6 +130,7 @@
     pintarFocoBotones();
     pintarActivo();
     pintarSitioPermitido();
+    pintarOpciones();
   }
 
   // ------------------------------------------------------------- tutorial
@@ -359,6 +360,7 @@
       return;
     }
     if (el.id === 'activo') return cambiarActivo(el.checked);
+    if (el.id === 'arranque-auto') return cambiarArranque(el.checked);
     if (el.dataset.accionToggle === 'resaltar') return accionResaltar(el.checked);
     const path = el.dataset.set;
     if (!path) return;
@@ -521,6 +523,21 @@
     }
     await pintarActivo();
     pintarEstado();
+  }
+
+  // ------------------------------------------------ Cuándo se aplica CLYAR
+  // Solo guarda la preferencia: el service worker registra o quita los scripts. No toca la
+  // pestaña abierta (vale desde la próxima página que se cargue).
+  async function cambiarArranque(auto) {
+    await chrome.storage.local.set({ arranque: auto ? 'automatico' : 'demanda' });
+    toast(auto ? 'CLYAR se aplicará solo en las páginas que cargues a partir de ahora.' : 'CLYAR solo se aplicará donde tú lo pidas.', 'ok');
+    pintarOpciones();
+  }
+  async function pintarOpciones() {
+    const caja = $('arranque-auto');
+    if (!caja) return;
+    const { arranque = 'demanda' } = await chrome.storage.local.get('arranque');
+    caja.checked = arranque === 'automatico';
   }
 
   // Estado de la pestaña activa según el service worker: { apta, aplicada, ... }

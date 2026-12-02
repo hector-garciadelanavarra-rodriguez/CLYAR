@@ -67,6 +67,22 @@ async function aplicarEn(tabId, opciones = {}) {
   await chrome.tabs.sendMessage(tabId, { type: 'aplicar', ajustes: settings, limpiarAnuncios: !!opciones.limpiarAnuncios }, { frameId: 0 });
 }
 
+// ---------- Scripts registrados: arranque automático y sitios fijados ----------
+// Vuelta atrás: con arranque = 'automatico' CLYAR se carga y se aplica solo en todas las páginas,
+// como hasta la 0.4.3 (pero sin tocar el manifest). Por defecto, 'demanda': no se registra nada.
+// content/auto.js va detrás de content.js y pide aquí que se apliquen los ajustes.
+const REGISTRO = { js: [...ARCHIVOS_JS, 'content/auto.js'], css: ARCHIVOS_CSS, runAt: 'document_idle', allFrames: false, persistAcrossSessions: true };
+const ID_AUTO = 'clyar-auto';
+
+async function sincronizarArranque() {
+  const { arranque = 'demanda' } = await chrome.storage.local.get('arranque');
+  const ya = await chrome.scripting.getRegisteredContentScripts({ ids: [ID_AUTO] });
+  if (ya.length) await chrome.scripting.unregisterContentScripts({ ids: [ID_AUTO] });
+  if (arranque === 'automatico') {
+    await chrome.scripting.registerContentScripts([{ id: ID_AUTO, matches: ['http://*/*', 'https://*/*', 'file:///*'], ...REGISTRO }]);
+  }
+}
+
 // Estado de una pestaña para el panel: cargada (hay content script) y aplicada (con ajustes)
 async function estadoDe(tabId) {
   const r = await cargado(tabId);
@@ -113,18 +129,24 @@ async function aplicarSitiosPermitidos() {
 
 // Número de anuncios bloqueados en el icono de CLYAR
 chrome.declarativeNetRequest.setExtensionActionOptions?.({ displayActionCountAsBadgeText: true }).catch(() => {});
+// Los registros se rehacen al instalar o actualizar (así siempre llevan la lista de archivos
+// de esta versión) y al arrancar Chrome
+const avisar = (que) => (e) => console.warn(`CLYAR ${que}:`, e);
 chrome.runtime.onStartup.addListener(() => {
   sincronizarAnuncios();
   aplicarSitiosPermitidos();
+  sincronizarArranque().catch(avisar('arranque'));
 });
 chrome.runtime.onInstalled.addListener(() => {
   sincronizarAnuncios();
   aplicarSitiosPermitidos();
+  sincronizarArranque().catch(avisar('arranque'));
 });
 chrome.storage.onChanged.addListener((c, zona) => {
   if (zona !== 'local') return;
   if (c.settings) sincronizarAnuncios();
   if (c.sitiosPermitidos) aplicarSitiosPermitidos();
+  if (c.arranque) sincronizarArranque().catch(avisar('arranque'));
 });
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
