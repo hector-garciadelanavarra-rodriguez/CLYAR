@@ -51,8 +51,16 @@ async function cargado(tabId) {
 }
 
 // Inyecta los scripts y el CSS si hace falta. Doble guarda: el ping de aquí y, en content.js,
-// window.__clyar con la versión (si coincide, la segunda copia no hace nada).
-async function inyectar(tabId) {
+// window.__clyar con la versión (si coincide, la segunda copia no hace nada). Dos peticiones a la
+// vez para la misma pestaña (p. ej. fin de carga + content/auto.js) comparten la misma inyección.
+const inyectando = new Map();
+function inyectar(tabId) {
+  if (!inyectando.has(tabId)) {
+    inyectando.set(tabId, inyectarYa(tabId).finally(() => inyectando.delete(tabId)));
+  }
+  return inyectando.get(tabId);
+}
+async function inyectarYa(tabId) {
   if (await cargado(tabId)) return;
   const tab = await chrome.tabs.get(tabId);
   if (!esApta(tab.url)) throw new Error('no-apta');
@@ -60,12 +68,60 @@ async function inyectar(tabId) {
   await chrome.scripting.executeScript({ target: { tabId }, files: ARCHIVOS_JS });
 }
 
-// Aplica los ajustes guardados en ESA pestaña (y solo en esa)
+// ---------- Estado por pestaña ----------
+// Las preferencias se guardan para todo el navegador (chrome.storage.local), pero se APLICAN solo
+// en las pestañas donde el usuario lo pide. Qué pestañas están aplicadas, y con qué ajustes, va en
+// chrome.storage.session (sobrevive a que Chrome duerma el service worker; se borra al cerrar Chrome).
+const clavePestana = (tabId) => `pestana:${tabId}`;
+async function leerPestana(tabId) {
+  const k = clavePestana(tabId);
+  return (await chrome.storage.session.get(k))[k] || null;
+}
+// Huella de lo aplicado: si al volver a una pestaña no coincide, sus ajustes cambiaron
+function huella(datos) {
+  const s = JSON.stringify(datos);
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+async function huellaActual(limpiarAnuncios) {
+  const { settings = {}, sitiosPermitidos = [] } = await chrome.storage.local.get(['settings', 'sitiosPermitidos']);
+  return { settings, h: huella({ settings, sitiosPermitidos, limpiarAnuncios: !!limpiarAnuncios }) };
+}
+
+// Aplica los ajustes guardados en ESA pestaña (y solo en esa) y la apunta como aplicada.
+// opciones.limpiarAnuncios: true/false lo cambia; sin indicar, se mantiene el de la pestaña.
 async function aplicarEn(tabId, opciones = {}) {
   await inyectar(tabId);
-  const { settings = {} } = await chrome.storage.local.get('settings');
-  await chrome.tabs.sendMessage(tabId, { type: 'aplicar', ajustes: settings, limpiarAnuncios: !!opciones.limpiarAnuncios }, { frameId: 0 });
+  const previo = await leerPestana(tabId);
+  const limpiar = typeof opciones.limpiarAnuncios === 'boolean' ? opciones.limpiarAnuncios : !!(previo && previo.limpiarAnuncios);
+  const { settings, h } = await huellaActual(limpiar);
+  await chrome.tabs.sendMessage(tabId, { type: 'aplicar', ajustes: settings, limpiarAnuncios: limpiar }, { frameId: 0 });
+  await chrome.storage.session.set({ [clavePestana(tabId)]: { huella: h, limpiarAnuncios: limpiar } });
 }
+
+// Al volver a una pestaña aplicada: si sus ajustes cambiaron mientras no se veía, se actualiza
+async function alVolverA(tabId) {
+  const reg = await leerPestana(tabId);
+  if (!reg) return;
+  const { h } = await huellaActual(reg.limpiarAnuncios);
+  if (h !== reg.huella) await aplicarEn(tabId);
+}
+chrome.tabs.onActivated.addListener(({ tabId }) => {
+  alVolverA(tabId).catch(avisar('pestaña'));
+});
+// Navegar dentro de una pestaña aplicada: al terminar de cargar se vuelve a aplicar, hasta que el
+// usuario la desactive o la cierre (también si cambia de web: el estado es de la pestaña).
+// En una navegación sin recarga (SPA) el script sigue vivo y solo se le reenvían los ajustes.
+chrome.tabs.onUpdated.addListener((tabId, info) => {
+  if (info.status !== 'complete') return;
+  leerPestana(tabId)
+    .then((reg) => reg && aplicarEn(tabId))
+    .catch(() => {}); // p. ej. ha ido a chrome:// o a la Chrome Web Store: queda apuntada
+});
+chrome.tabs.onRemoved.addListener((tabId) => {
+  chrome.storage.session.remove(clavePestana(tabId)).catch(() => {});
+});
 
 // ---------- Scripts registrados: arranque automático y sitios fijados ----------
 // Vuelta atrás: con arranque = 'automatico' CLYAR se carga y se aplica solo en todas las páginas,
@@ -83,14 +139,16 @@ async function sincronizarArranque() {
   }
 }
 
-// Estado de una pestaña para el panel: cargada (hay content script) y aplicada (con ajustes)
+// Estado de una pestaña para el panel: aplicada (apuntada en la sesión) y cargada (hay content
+// script; p. ej. solo para una tarjeta del menú contextual, sin ajustes aplicados)
 async function estadoDe(tabId) {
-  const r = await cargado(tabId);
-  return { cargada: !!r, aplicada: !!(r && r.aplicado) };
+  const [reg, r] = await Promise.all([leerPestana(tabId), cargado(tabId)]);
+  return { cargada: !!r, aplicada: !!reg, limpiarAnuncios: !!(reg && reg.limpiarAnuncios) };
 }
 
 // Desactivar = la página queda como antes de aplicar CLYAR (lo deshace content.js)
 async function desactivarEn(tabId) {
+  await chrome.storage.session.remove(clavePestana(tabId));
   try {
     await chrome.tabs.sendMessage(tabId, { type: 'desactivar' }, { frameId: 0 });
   } catch (e) {
