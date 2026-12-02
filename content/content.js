@@ -977,7 +977,21 @@
     }
     return o;
   }
-  // Se llama desde aplicarContraste ANTES de escribir la hoja del tema
+  // Foto de los colores originales, sin tema: se llama desde aplicarContraste antes de escribir la
+  // hoja del tema (una sola tarea; en marca.com, unos 15-25 ms)
+  let fotoPrevia = null;
+  function fotoColores() {
+    if (!globalThis.ClyarColores || !opcion('adaptarColoresWeb')) return;
+    const t0 = performance.now();
+    let n = 0;
+    for (const [e, texto] of candidatosColores(document.body, confColores().maxObservados)) {
+      if (colorOriginal.has(e)) continue;
+      colorOriginal.set(e, leerColor(e, texto));
+      n++;
+    }
+    fotoPrevia = { ms: performance.now() - t0, n };
+  }
+  // Se llama desde aplicarContraste después de fotoColores y ANTES de escribir la hoja del tema
   function iniciarColoresWeb(k) {
     quitarColoresWeb();
     if (!coloresWebActivo()) return;
@@ -986,22 +1000,27 @@
     const candidatos = candidatosColores(document.body, conf.maxObservados);
     const faltan = [...candidatos].filter(([e]) => !colorOriginal.has(e));
     const tBusqueda = performance.now() - t0;
-    let tapado = 0;
+    let tapado = 0; // nodos leídos quitándoles el tema a ellos solos (ya no se aparta la hoja entera)
     let tRecalculo = 0;
     if (faltan.length) {
-      // Si el tema ya estaba puesto (cambio de tema, interruptor del panel) se aparta UNA vez para
-      // leer los colores que aún no se conocen. La primera vez no hace falta: aún no hay tema.
+      // (medida aparte: el recálculo de estilos que ya estaba pendiente, p. ej. por el tamaño de letra)
+      const r0 = performance.now();
+      void getComputedStyle(document.body).color;
+      tRecalculo = performance.now() - r0;
       const hoja = document.getElementById('clyar-contraste-estilo');
-      tapado = hoja && !hoja.disabled ? 1 : 0;
-      if (tapado) hoja.disabled = true;
-      try {
-        // (medida aparte: el recálculo de estilos que ya estaba pendiente, p. ej. por el tamaño de letra)
-        const r0 = performance.now();
-        void getComputedStyle(document.body).color;
-        tRecalculo = performance.now() - r0;
+      if (hoja && !hoja.disabled && hoja.textContent) {
+        // El tema ya estaba puesto (cambio de tema o «Adaptar colores» encendido en caliente): los
+        // colores que aún no se conocen se leen quitando el tema SOLO a esos nodos (.clyar-sin-tema),
+        // como los nodos tardíos. Desde la 0.4.4 ya no se desactiva la hoja del tema entera.
+        // La primera vez (lo normal al aplicar a petición) aún no hay tema y se leen tal cual.
+        const lista = faltan.map(([e, texto]) => {
+          if (texto) e.__clyarTexto = true;
+          return e;
+        });
+        leerSinTema(lista, k);
+        tapado = lista.length;
+      } else {
         faltan.forEach(([e, texto]) => colorOriginal.set(e, leerColor(e, texto)));
-      } finally {
-        if (tapado) hoja.disabled = false;
       }
     }
     const foto = performance.now() - t0;
@@ -1083,7 +1102,12 @@
   }
   // Nodos que no estaban al poner el tema: se les quita el tema solo a ellos un instante
   function leerTardios(lista) {
-    const k = cw.k;
+    leerSinTema(lista, cw.k);
+    cw.tardios += lista.length;
+  }
+  // Lee el color original de unos nodos con el tema puesto: se les quita el tema solo a ellos
+  // (.clyar-sin-tema) y se les devuelve el atributo class tal cual
+  function leerSinTema(lista, k) {
     const delTema = new Set([k.texto, k.enlace, k.visitado].map((c) => ClyarColores.aHex(ClyarColores.leer(c).rgb)));
     const clases = lista.map((e) => e.getAttribute('class')); // se devuelven tal cual
     lista.forEach((e) => e.classList.add('clyar-sin-tema'));
@@ -1109,7 +1133,6 @@
       }
       colorOriginal.set(e, o);
     });
-    cw.tardios += lista.length;
   }
   function procesarColores() {
     if (!cw || !cw.cola.size) return;
@@ -1198,7 +1221,7 @@
   }
   // Medidas para las pruebas (window.__clyar.medidas)
   const r1 = (v) => Math.round(v * 10) / 10;
-  const medidasColores = () => (cw ? { foto: r1(cw.foto), busqueda: r1(cw.tBusqueda), recalculo: r1(cw.tRecalculo), leidos: cw.leidos, tapado: cw.tapado, tardios: cw.tardios, elementos: cw.n, ajustados: cw.ajustados, lotes: cw.lotes, ms: r1(cw.ms), loteMax: r1(cw.loteMax), observados: cw.observados, agotado: cw.agotado, cola: cw.cola.size, registro: cw.registro } : null);
+  const medidasColores = () => (cw ? { fotoPrevia: fotoPrevia && { ms: r1(fotoPrevia.ms), n: fotoPrevia.n }, foto: r1(cw.foto), busqueda: r1(cw.tBusqueda), recalculo: r1(cw.tRecalculo), leidos: cw.leidos, tapado: cw.tapado, tardios: cw.tardios, elementos: cw.n, ajustados: cw.ajustados, lotes: cw.lotes, ms: r1(cw.ms), loteMax: r1(cw.loteMax), observados: cw.observados, agotado: cw.agotado, cola: cw.cola.size, registro: cw.registro } : null);
 
   // Enlaces del texto del artículo: los únicos con color de enlace y subrayado fijo. Un enlace que
   // ocupa casi todo el párrafo es un titular (lista de noticias), no un enlace dentro del texto.
@@ -1350,6 +1373,10 @@
     vigilarMedios();
     enEspera(() => tokensActuales === k && marcarLogos(document.body));
     enEspera(() => tokensActuales === k && marcarTarjetas(document.body));
+    // (0.4.4) La primera vez que se pone el tema, los colores de la web se leen ANTES de escribir su
+    // hoja, aunque «Adaptar colores» esté apagado: si luego se enciende en caliente no hay que
+    // leer nada con el tema puesto (ni apartar la hoja entera, como hasta la 0.4.3).
+    if (!document.getElementById('clyar-contraste-estilo')) fotoColores();
     if (coloresWebActivo()) iniciarColoresWeb(k);
     else quitarColoresWeb();
     const borde = { normal: '1px', marcado: '2px', ultra: '4px' }[c.border] || '2px';
