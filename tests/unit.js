@@ -369,6 +369,42 @@ prueba('palabras prohibidas: 0 en la extensión, README.md, docs/ y tests/', () 
   if (malas.length) throw new Error(`${malas.length} coincidencias:\n      ${malas.slice(0, 30).join('\n      ')}`);
 });
 
+// ---------------------------------------------------------- privacidad (Práctica 3)
+// Los materiales de la evaluación de usabilidad solo pueden nombrar a los participantes con
+// códigos U1..Un. Se buscan correos, teléfonos, DNI/NIE y nombres propios evidentes (un nombre
+// de pila frecuente seguido de una palabra en mayúscula, como un apellido).
+const CARPETAS_PRIVADAS = ['usabilidad', path.join('docs', 'p3'), path.join('demo', 'usabilidad')];
+const NOMBRES_PILA = 'María|José|Juan|Antonio|Manuel|Francisco|David|Javier|Daniel|Carlos|Jesús|Alejandro|Miguel|Rafael|Pablo|Sergio|Pedro|Ángel|Fernando|Luis|Jorge|Alberto|Álvaro|Diego|Adrián|Raúl|Iván|Rubén|Óscar|Hugo|Martín|Lucas|Mateo|Carmen|Ana|Isabel|Laura|Lucía|Cristina|Marta|Elena|Paula|Sara|Andrea|Raquel|Pilar|Rosa|Sofía|Irene|Alba|Nuria|Silvia|Patricia|Beatriz|Julia|Claudia|Héctor|Teresa|Mercedes';
+const DATOS_PERSONALES = [
+  ['correo', /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+\.[\p{L}.]{2,}/u],
+  ['teléfono', /(?<![\p{N}.,])(?:(?:\+|00)34[\s.-]?)?[6-9](?:[\s.-]?\d){8}(?![\p{N}])/u],
+  ['DNI', /(?<![\p{L}\p{N}])\d{8}[\s-]?[A-HJ-NP-TV-Z](?![\p{L}\p{N}])/u],
+  ['NIE', /(?<![\p{L}\p{N}])[XYZ][\s-]?\d{7}[\s-]?[A-HJ-NP-TV-Z](?![\p{L}\p{N}])/u],
+  ['nombre', new RegExp(`(?<![\\p{L}])(?:${NOMBRES_PILA})\\s+\\p{Lu}\\p{Ll}+`, 'u')]
+];
+function buscarDatosPersonales(texto) {
+  const malas = [];
+  texto.split(/\r?\n/).forEach((l, i) => {
+    for (const [tipo, re] of DATOS_PERSONALES) {
+      const m = l.match(re);
+      if (m) malas.push(`${i + 1}: ${tipo} «${m[0]}»`);
+    }
+  });
+  return malas;
+}
+prueba('privacidad: el buscador encuentra correos, teléfonos, DNI/NIE y nombres', () => {
+  const positivos = ['escribe a alguien@ejemplo.es', 'llama al 612 345 678', 'tel. +34 912345678', 'DNI 12345678Z', 'NIE X1234567L', 'participante: Laura Gómez', 'lo dijo María Pérez'];
+  for (const t of positivos) igual(buscarDatosPersonales(t).length, 1, `debería detectar: ${t}`);
+  const negativos = ['U1;T1 Resumir selección', 'renta de 14.500 euros', 'de 4.000 a más de 11.000 títulos', 'color #1A2B3C', 'Rosa y la tarjeta', 'SUS 72,5 (U12)', 'abre a las 9:00 y cierra a las 21:00', 'commit ffbafd0'];
+  for (const t of negativos) igual(buscarDatosPersonales(t), [], `no debería detectar: ${t}`);
+});
+prueba('privacidad: 0 datos personales en usabilidad/, docs/p3/ y demo/usabilidad/', () => {
+  const lista = CARPETAS_PRIVADAS.filter((c) => fs.existsSync(path.join(RAIZ, c))).flatMap((c) => archivos(RAIZ, c));
+  cierto(lista.some((f) => f.startsWith('usabilidad')) && lista.some((f) => f.startsWith(path.join('docs', 'p3'))), 'faltan las carpetas de la evaluación');
+  const malas = lista.flatMap((f) => buscarDatosPersonales(leer(f)).map((m) => `${f}:${m}`));
+  if (malas.length) throw new Error(`${malas.length} posibles datos personales:\n      ${malas.slice(0, 30).join('\n      ')}`);
+});
+
 // ------------------------------------------------------------------ informe
 (async () => {
   await cola;
