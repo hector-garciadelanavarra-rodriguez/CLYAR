@@ -3,7 +3,7 @@
 > Plantilla. Rellena cada **[…]** con datos reales de las sesiones. No inventes resultados ni participantes. Si un dato no se recogió, escribe «No se recogió» y por qué.
 
 ## 1. Qué se evaluó
-- **Versión**: CLYAR 0.4.5, congelada con el tag de git `p3-evaluacion` (commit […]). Alcance: [`docs/p3/alcance-version.md`](../docs/p3/alcance-version.md).
+- **Versión**: CLYAR 0.4.6, congelada con el tag de git `p3-evaluacion-2` (commit […]). Alcance: [`docs/p3/alcance-version.md`](../docs/p3/alcance-version.md). El tag `p3-evaluacion` (0.4.5) es solo un registro. Si algún participante usó otra versión, se indica en la tabla de participantes.
 - **Tareas críticas** (pasos y mensajes en [`docs/p3/flujos.md`](../docs/p3/flujos.md)):
   - T1 Resumir un texto seleccionado (README, tarea 1);
   - T2 Simplificar una página web completa (README, tarea 3);
@@ -24,10 +24,10 @@
 ## 3. Participantes
 Solo con códigos. Sin nombres, correos, teléfonos, DNI ni nada que permita identificar a nadie.
 
-| Código | Perfil general (p. ej. «estudiante, uso diario de Chrome») | Perfil de CLYAR más cercano | Ha usado CLYAR antes (sí/no) |
-|---|---|---|---|
-| U1 | […] | […] | […] |
-| U… | […] | […] | […] |
+| Código | Perfil general (p. ej. «estudiante, uso diario de Chrome») | Perfil de CLYAR más cercano | Ha usado CLYAR antes (sí/no) | Versión de CLYAR (tag) |
+|---|---|---|---|---|
+| U1 | […] | […] | […] | […] (p. ej. `p3-evaluacion-2`) |
+| U… | […] | […] | […] | […] |
 
 ## 4. Resultados por tarea
 (De `plantilla-observacion.csv`.)

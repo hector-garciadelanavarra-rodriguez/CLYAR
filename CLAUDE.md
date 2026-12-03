@@ -97,20 +97,22 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - **Entre participantes se quita y se vuelve a cargar CLYAR**, en un **perfil de Chrome aparte solo para las pruebas** (nunca el de uso del usuario). Pasos en `usabilidad/reiniciar.md`. Los 3 pasos quedan como opción entre tareas del mismo participante.
     - Comprobado con CDP (`p3-quitar.mjs`): `chrome.management.uninstallSelf()` + volver a cargar → almacenamiento vacío y mismo id. Los clics en `chrome://extensions` no se automatizaron.
   - Escenarios **solo por HTTP local, nunca `file://`**: `usabilidad/servir.js` (Node, 127.0.0.1, solo GET, `.git` prohibido, sin registros, puerto 8080 o el que se pase). Comando en `usabilidad/guia-moderador.md`, que también recoge la nota sobre ARASAAC.
-  - **H1-T2 no se corrige antes de la evaluación**: va en una **0.4.6** posterior.
+  - **H1-T2 no se corrige antes de la evaluación**: va en una **0.4.6** posterior. (Actualizado: desaparece con la 0.4.6 · F1, al quitar el contador del panel.)
+  - **Desde la 0.4.6 · E**: las sesiones se hacen con el tag `p3-evaluacion-2` (se crea tras la comprobación del usuario en Chrome); `p3-evaluacion` queda como registro de la 0.4.5. Ver «Versión 0.4.6» → E.
   - **Etapa 3: no empezar hasta que el usuario lo diga.** Entonces, en una **rama `etapa-3`**: `main` y el tag `p3-evaluacion` quedan intactos, y las pruebas con usuarios se hacen con la versión del tag. Los commits de `main` posteriores al tag solo tocan documentación y herramientas (los archivos de la extensión son idénticos); el tag no se mueve.
 - **No verificado**: el perfil de Chrome aparte; los clics de «Quitar» y «Cargar descomprimida»; nada en el Chrome del usuario.
 
-## Versión 0.4.6 (en curso, 03/12/2026) · cambios de interfaz A-E
+## Versión 0.4.6 (en curso, 03/12/2026) · cambios de interfaz (capitular, B, C, D, F) y documentación P3 (E)
+- **Nombres** (decisión del usuario, 03/12/2026): «capitular» = el problema de la letra grande de Marca (antes «punto A»; su commit se llama «0.4.6 · A» y no se reescribe); «test-a» = la prueba de la Etapa 1 (`test-a.mjs`, inyección a petición de la 0.4.4).
 - **Pedido del usuario** (03/12/2026):
-  - A: letra capitular que no se ve en Marca;
+  - capitular (punto A): letra capitular que no se ve en Marca;
   - B: pantallas pequeñas;
   - C: cabecera mínima;
   - D: nada se marca ni se analiza solo;
   - E: actualizar la P3 y proponer el tag `p3-evaluacion-2`, sin mover los anteriores.
 
   Plan de B y C: `C:\Users\Administrador\.claude\plans\quiero-que-desarrolles-el-lively-toucan-of-75b59292-72cd-4e85-9ceb-f7e166577cee.md`.
-- **Orden acordado**: C → B → A (diagnóstico con evidencias y luego arreglo) → D → E. Cada uno con su plan y el OK del usuario.
+- **Orden acordado**: C → B → capitular (diagnóstico con evidencias y luego arreglo) → D → F → E. Cada uno con su plan y el OK del usuario.
 - **C · cabecera mínima** (commit «0.4.6 · C»):
   - Contenido: solo el logo y `<button id="activo" data-accion="activo">`.
   - Etiqueta cambiante, **sin `aria-pressed`** (decisión del usuario: se anunciaría «Pausar, pulsado»). El `aria-label` coincide con lo visible:
@@ -122,10 +124,8 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - **Voz**: apartado «🔊 Escuchar la página» (velocidad + Reproducir con `data-voz`) en Lectura Fácil (`lf-10`, ahora «10 opciones») y en TDAH (`td-voz`). Dislexia ya tenía el lector destacado. **Alto Contraste sin voz ni pictogramas** en el panel (vista solo visual; los pictogramas siguen en el menú contextual).
   - Fuera: `#btn-voz-cab`, el botón de Pictogramas de la cabecera, `#activo-txt`, `.cab-der` y `.switch-activo`.
   - Comprobado con CDP (`test-c.mjs`, 67 OK), en las 5 vistas a 320 y 420 px: cabecera = logo + botón (61-63 px de alto), contraste del botón 10,4-17,9:1, alternar aplicar/quitar con el punto del icono, el foco se queda en el botón, «En tu equipo» una vez y en el pie, sin desborde, la voz arranca desde el apartado nuevo, botón desactivado en una página no apta y 0 errores. Unit 34/34.
-  - **Pendiente para E**:
-    - `docs/p3/flujos.md` y `autoevaluacion-heuristicas.md` siguen describiendo la cabecera de la 0.4.5 («○ Listo», «● Aplicado en esta pestaña», interruptor);
-    - tras D, también describen la simplificación automática de Lectura Fácil (T2) y los contadores que se calculan solos.
-- **A · letra capitular** (commit «0.4.6 · A»; OK del usuario a los puntos 1 y 2 el 03/12/2026). Diagnóstico debajo.
+  - **Pendiente para E** (hecho en E): `docs/p3/flujos.md` y `autoevaluacion-heuristicas.md` describían la cabecera de la 0.4.5 y, tras D, la simplificación automática de Lectura Fácil (T2) y los contadores que se calculaban solos.
+- **Capitular** (commit «0.4.6 · A»; OK del usuario a los puntos 1 y 2 el 03/12/2026). Diagnóstico debajo.
   - **Arreglo** (`content.js`):
     1. **Regla base del tema**: `html.clyar-contraste body :not(.clyar-sin-tema):not(#clyar-nunca)::first-letter, …::first-line { color: inherit !important; -webkit-text-fill-color: currentcolor !important; }`. No toca el tamaño ni el `float`.
     2. **Matiz**:
@@ -146,8 +146,9 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
     - una capitular que aparece **después** de poner el tema (carga diferida) toma el color del texto del tema, sin conservar su matiz;
     - una capitular hecha con **imagen** solo se cubre si entra en la placa de logos (12×8 a 320×120);
     - `::before`/`::after` con color propio siguen sin ajustarse.
-- **A · diagnóstico (03/12/2026)**
-  - Caso: artículo de marca.com «Aunque el Black Friday…» (`/regalos-promociones/2026/11/30/6b0d604822601d1e218b4592.html`): `<p class="ue-c-article--first-letter-highlighted"><span class="capital-letter">A</span>unque…`.
+- **Capitular · diagnóstico (03/12/2026)**
+  - Caso: artículo de marca.com «Aunque el Black Friday…» (el de la cafetera; `/regalos-promociones/2026/11/30/6b0d604822601d1e218b4592.html`): `<p class="ue-c-article--first-letter-highlighted"><span class="capital-letter">A</span>unque…`.
+  - El artículo «En el minuto 90…» que el usuario citó no tiene dirección guardada: la capitular se midió solo en el de la cafetera y **ese queda sin medir**.
   - **Causa**: la regla de Marca `.ue-l-article--basic.marca-theme-v3 .ue-c-article--first-letter-highlighted::first-letter { float:left; color:#000; font-size:6.25rem/5.25rem… }`.
     - El tema de CLYAR pinta el color en los elementos, pero **no en los pseudoelementos**, y `adaptarColoresWeb` no los lee.
     - Por eso la capitular sigue negra (`rgb(0,0,0)`, también `-webkit-text-fill-color`) sobre el fondo del tema, y sigue flotando y ocupando las 3 líneas de hueco.
@@ -267,7 +268,21 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
     - Comprobado (`f-check.mjs f3`, 35 OK): pie de las 5 vistas a 320 y 420 px, voz en su apartado, sin desborde, Restablecer y Deshacer en el cuerpo de Alto Contraste; guía con el panel abierto (paso 1, foco, pedido borrado), con el panel cerrado (sale al abrirlo) y sin perfil (aviso).
     - **No verificado**: el clic real en el menú del icono y `sidePanel.open` con gesto (en CDP falla sin gesto; se llamó a `alMenu`).
   - **Regresiones tras F** (código final de F3): `unit.js` 34/34, `contrastes.js` sin fallos, `colores.js` 13/13, `d-check.mjs` 38/38, `test-c.mjs` 67/67, `a-check.mjs` 19/19, `b-check.mjs` 14/14, `f-check.mjs f2,f3` 58/58. `test-igual.mjs` (modo nuevo `046F`: «Sin anuncios» encendido en vez de `limpiarAnuncios`) frente a D (`3e0713b`, modo `044`, worktree temporal ya quitado): **21 casos, 1463 elementos, 0 diferencias**, 0 errores.
-  - Scripts de esta sesión en `%LOCALAPPDATA%\Temp\claude\s\011715469949\scratchpad\`: `f2-medir.mjs` (a/b/c), `f2-modulo.mjs` (coste aislado del módulo), `f-check.mjs` (`f2`, `f3`, `marca`) con `f3-check.mjs`, y copias de `d-check.mjs` (adaptado a F1), `test-c.mjs`, `a-check.mjs`, `b-check.mjs`, `test-igual.mjs` (con el modo `046F`), `e1.mjs`, `cdp.mjs`, `cmp-igual.mjs` y `rep.js`.
+  - Scripts de esta sesión en `%LOCALAPPDATA%\Temp\claude\s\011715469949\scratchpad\`: `f2-medir.mjs` (a/b/c), `f2-modulo.mjs` (coste aislado del módulo), `f-check.mjs` (`f2`, `f3`, `marca`) con `f3-check.mjs`, y copias de `d-check.mjs` (adaptado a F1), `test-c.mjs`, `a-check.mjs`, `b-check.mjs`, `test-igual.mjs` (con el modo `046F`), `e1.mjs`, `cdp.mjs`, `cmp-igual.mjs` y `rep.js`. Para E: `p3-escenarios.mjs` (adaptado a la 0.4.6).
+- **E · documentación P3 de la 0.4.6** (commit «0.4.6 · E»; **sin código** de la extensión ni `manifest.json`).
+  - **Decisiones del usuario (03/12/2026)**:
+    1. Las sesiones con participantes se hacen con el tag **`p3-evaluacion-2`** (anotado). `p3-evaluacion` (0.4.5, `644c678`) queda como registro y **no se mueve**. Si un participante usara otra versión, el informe da la versión de cada uno (columna «Versión de CLYAR (tag)» en `usabilidad/plantilla-informe.md`).
+    2. H1-T2 desaparece con F1 (no hay contador en el panel) y así se marca; no hay corrección en la 0.4.7.
+    3. Autoevaluación rehecha para la 0.4.6 con «Qué cambió desde la 0.4.5». La observación nueva de T2 (¿se encuentra la herramienta de simplificar, ahora que nada se hace solo?) es una **PROPUESTA sin severidad**: la decide el usuario. Las demás severidades son propuestas de Claude.
+    4. No cambian los textos de `demo/usabilidad/`, `encuesta.md`, `calculadora-sus.html` ni `plantilla-observacion.csv`. Comprobado con grep: las instrucciones de los escenarios siguen sin nombrar botones.
+    5. **El tag `p3-evaluacion-2` NO se crea hasta que el usuario confirme en su Chrome** la versión final (cabecera, pie, «Sin anuncios», migración de ajustes y capitular). Entonces: `git tag -a p3-evaluacion-2` sobre el commit que él diga, sin mover los anteriores.
+  - **Archivos**:
+    - `docs/p3/flujos.md`: rehecho (cabecera de un botón, pie mínimo, sin tarjeta de estado, T2 por la herramienta 3 de Lectura Fácil con el aviso de F1 y «↺ Quitar simplificación», «Sin anuncios» con solo el interruptor, mensajes con su línea de código);
+    - `docs/p3/autoevaluacion-heuristicas.md`: rehecha; H1-T2 y H2-T2 «desaparecen con F1»; H6-T2 propuesta con severidad «?». Resumen: 4 de severidad 2, 11 de severidad 1, 1 sin decidir y 2 que desaparecen;
+    - `docs/p3/alcance-version.md`: 0.4.6, tag `p3-evaluacion-2` (se crea tras la comprobación en Chrome), `p3-evaluacion` como registro, versión por participante;
+    - `usabilidad/plantilla-informe.md` (línea de versión y columna de tag) y `usabilidad/reiniciar.md` (tag nuevo y nota de comprobación de la 0.4.6); README, sección de la Práctica 3.
+  - **Comprobado**: `p3-escenarios.mjs` con la 0.4.6, 29/29 (las 3 tareas con sus mensajes, elegir Lectura Fácil no adapta la página, 0 peticiones fuera del servidor local, el reinicio de 3 pasos deja el escenario 2 idéntico); `unit.js` 34/34 (0 palabras prohibidas y 0 datos personales en los documentos nuevos).
+  - **No verificado**: nada en el Chrome del usuario (es la condición para el tag); el perfil de Chrome aparte y los clics de «Quitar» / «Cargar descomprimida».
 
 ## Versión actual: **0.4.5** (03/12/2026) · motor de texto solo de algoritmos
 - Commits: `8acc577` 1 motor local · `f899cc2` 2 interfaz · `6581db2` 3 voz local · `a7221ab` 4 ARASAAC · `22dfd50` 5 pruebas · «0.4.5 · 6» (docs y versión). El commit 1 se corrigió con `--amend` nada más crearlo (había salido sin archivos).
@@ -523,7 +538,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
 - **0.4.4** (02/12/2026): arranque a petición, estado por pestaña, sitios fijados, arranque automático opcional, anuncios independientes del perfil, atajo e indicador, sin burbuja, colores leídos antes del tema. Ver «Versión 0.4.4».
 - **P3** (03/12/2026): materiales de evaluación de usabilidad sobre la 0.4.5, sin cambios de la extensión. Tag `p3-evaluacion`. Ver «Bloque P3».
 - **0.4.5** (03/12/2026): motor de texto solo de algoritmos (`lib/motor.js`, textos largos en el service worker), «🔒 En tu equipo», voz solo local, ARASAAC con palabras sueltas y sin conexión, huella del motor y buscador de palabras prohibidas. Ver «Versión actual».
-- **0.4.6** (en curso, 03/12/2026): cabecera mínima (C), letra ajustada al ancho (B), letras capitulares visibles con los temas (A) y nada se marca ni se analiza solo, con migración de ajustes (D) y panel minimalista (F: sin tarjeta de estado, anuncios con solo el interruptor y limpieza siempre con `content/anuncios.js`, pie mínimo y «Ver guía de CLYAR»). Falta E. Ver «Versión 0.4.6».
+- **0.4.6** (en curso, 03/12/2026): cabecera mínima (C), letra ajustada al ancho (B), letras capitulares visibles con los temas (capitular) y nada se marca ni se analiza solo, con migración de ajustes (D) y panel minimalista (F: sin tarjeta de estado, anuncios con solo el interruptor y limpieza siempre con `content/anuncios.js`, pie mínimo y «Ver guía de CLYAR») y documentación P3 al día (E; tag `p3-evaluacion-2` pendiente de la comprobación del usuario en Chrome). Ver «Versión 0.4.6».
 
 ## Plan 0.5.0 anterior «Resumen y Lectura Fácil naturales y fieles» (24/11/2026) · **sustituido el 02/12/2026**
 - **Fase 2 CANCELADA** (generación de texto, pasada de fluidez, embeddings: fuera por la regla fija) y Fases 3-4 sustituidas por la Etapa 3 del plan del 02/12/2026. Lo de abajo queda como historia; lo de las Fases 0 y 1 (`nlp.js`, `calidad.js`, corpus, métricas) se reutiliza.
@@ -598,8 +613,8 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - «Sin anuncios» apagado tras actualizar (migración) y que elegir perfil no lo enciende;
   - «Mantener en este sitio» en marca.com y www.marca.com.
 - **Comprobación del usuario en su Chrome de la 0.4.5** (↻ en `chrome://extensions`): ver la lista en «Versión actual» → «No verificado» y el resumen de la sesión del 03/12/2026 (etiqueta «🔒 En tu equipo», «Escuchar» con una voz Microsoft, pictogramas sin conexión).
-- **Bloque P3**: hecho (tag `p3-evaluacion`). La prueba con participantes, los 3 evaluadores expertos y el informe los hace el equipo.
-- **0.4.6 en curso** (ver «Versión 0.4.6»; `manifest.json` ya en 0.4.6): C, B, capitular (A), D y F hechos. Falta E (plan aprobado).
+- **Bloque P3**: hecho (tag `p3-evaluacion`, 0.4.5). Para la 0.4.6, materiales al día (E) y **tag `p3-evaluacion-2` pendiente** de que el usuario compruebe la versión final en su Chrome. La prueba con participantes, los 3 evaluadores expertos y el informe los hace el equipo.
+- **0.4.6 en curso** (ver «Versión 0.4.6»; `manifest.json` ya en 0.4.6): C, B, capitular, D, F y E hechos. Falta: la comprobación del usuario en su Chrome (cabecera, pie, «Ver guía de CLYAR», «Sin anuncios» y su menú «Permitir», migración de ajustes desde la 0.4.5 y capitular en Marca) y, tras ella, el tag `p3-evaluacion-2`. **Después, esperar**: ni Etapa 3 ni 0.4.7 sin que lo diga.
 - **Etapa 3 (0.5.0)**: **esperar a que el usuario lo diga**. Se hará en la rama `etapa-3` (no en `main`), con plan y OK.
 - **Comprobación del usuario en su Chrome de la 0.4.3** (recargar la extensión): tarjeta de Marca enmarcada, logo de Marca visible, rojo de Marca y colores de error/correcto, selector de paleta y los dos interruptores del panel.
 - **Tarjetas y colores de la web en otras webs**: solo probados en marca.com, elmundo.es (portada: nada enmarcado) y Wikipedia. Los umbrales de la detección genérica de tarjetas no se han probado en otra maquetación.
@@ -638,7 +653,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
     - `check-estilos.mjs` y `check-anuncios.mjs` (criterios automáticos);
     - `web-despues.mjs` (webs reales).
   - Scripts de la sesión del 01/12/2026 (0.4.3), en `%LOCALAPPDATA%\Temp\claude\25fc93ca61845b1e\0e993aca-8cb2-4766-bd6a-51b7272aa538\scratchpad\`: `check-tarjetas.mjs`, `check-colores.mjs`, `check-tardios.mjs`, `check-pasante.mjs`, `check-marca.mjs`, `perf-marca.mjs` (parpadeo y tiempos), `panel.mjs` (panel abierto como pestaña; el id de la extensión se saca con `chrome.runtime.id` desde el content script), `capturas.mjs`, `webs.mjs`, `check-anuncios2.mjs` (cuenta los avisos de sandbox frente a la página sin CLYAR).
-  - Scripts de la sesión del 02/12/2026 (0.4.4), en `%LOCALAPPDATA%\Temp\claude\25fc93ca61845b1e\82dabd57-a9f8-4521-90bf-0aba8194ee17\scratchpad\`: `e1.mjs` (banco: `lanzar` encuentra el service worker de CLYAR y da `nav.sw(expr)`, `nav.tabId(url)`, `nav.guardar(obj)`; `HUELLA_DOM`, `diferencias`), `test-a.mjs` … `test-g.mjs` (un punto cada uno), `test-igual.mjs` (estilos calculados 0.4.3 frente a 0.4.4, 21 casos), `test-marca.mjs`, `test-pictos.mjs`, `capas.mjs`. `cdp.mjs` acepta `CLYAR_PROYECTO` para cargar otra versión (p. ej. un `git worktree` de un commit anterior, que luego se quita con `git worktree remove`).
+  - Scripts de la sesión del 02/12/2026 (0.4.4), en `%LOCALAPPDATA%\Temp\claude\25fc93ca61845b1e\82dabd57-a9f8-4521-90bf-0aba8194ee17\scratchpad\`: `e1.mjs` (banco: `lanzar` encuentra el service worker de CLYAR y da `nav.sw(expr)`, `nav.tabId(url)`, `nav.guardar(obj)`; `HUELLA_DOM`, `diferencias`), `test-a.mjs` … `test-g.mjs` (un punto cada uno; «test-a» = la prueba de la Etapa 1, inyección a petición), `test-igual.mjs` (estilos calculados 0.4.3 frente a 0.4.4, 21 casos), `test-marca.mjs`, `test-pictos.mjs`, `capas.mjs`. `cdp.mjs` acepta `CLYAR_PROYECTO` para cargar otra versión (p. ej. un `git worktree` de un commit anterior, que luego se quita con `git worktree remove`).
   - Los antiguos scripts de Python (`cdp.py`, `reglas.py`…) ya no existen.
 - Si hacen falta, se recrean así (**lecciones de Chrome 158**):
   - Lanzar Chrome for Testing con `--remote-debugging-port`, `--load-extension=<proyecto>`, `--disable-extensions-except=<proyecto>` y un perfil temporal.
