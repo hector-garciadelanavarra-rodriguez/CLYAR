@@ -61,46 +61,24 @@
   let ultimoVocab = []; // palabras difíciles ya explicadas (para la ventana de pictogramas)
   const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-  // ---------------------------------------------------------------- IA
-  // Pide el trabajo al panel lateral (que tiene la IA de Chrome).
-  // Si el panel está cerrado o no responde, usa el modo demo.
-  const MAX_IA = 2;
-  let iaEnCurso = 0;
-  const iaEsperando = [];
-  async function turnoIA() {
-    if (iaEnCurso < MAX_IA) iaEnCurso++;
-    else await new Promise((r) => iaEsperando.push(r)); // el hueco lo cede liberarIA
-  }
-  function liberarIA() {
-    const siguiente = iaEsperando.shift();
-    if (siguiente) siguiente();
-    else iaEnCurso--;
-  }
-
-  // seguirSi: si al llegar su turno ya no hace falta (el usuario siguió bajando), no se pide
-  async function ia(tarea, texto, seguirSi) {
-    await turnoIA();
-    if (seguirSi && !seguirSi()) {
-      liberarIA();
-      return null;
+  // ------------------------------------------------------- Motor de texto
+  // El motor de CLYAR (lib/motor.js) funciona en el equipo, sin red y sin necesitar el panel.
+  // Los textos cortos (un párrafo, una selección) se calculan aquí mismo. Los largos (la página
+  // entera) se calculan en el service worker de CLYAR, para no parar la página; si no responde, aquí.
+  // seguirSi: si ya no hace falta (el usuario siguió bajando), no se calcula
+  async function calcular(tarea, texto, seguirSi) {
+    if (seguirSi && !seguirSi()) return null;
+    const opciones = { perfil: ajustes && ajustes.profile };
+    const largo = (globalThis.ClyarConfig && ClyarConfig.motor && ClyarConfig.motor.largoSegundoPlano) || Infinity;
+    if (texto.length > largo) {
+      try {
+        const r = await chrome.runtime.sendMessage({ type: 'clyar-motor', tarea, entrada: texto, opciones });
+        if (r && r.ok) return { resultado: r.resultado, motor: r.motor };
+      } catch (e) {
+        /* sin service worker: se calcula aquí */
+      }
     }
-    try {
-      const r = await chrome.runtime.sendMessage({ type: 'clyar-ai', task: tarea, text: texto });
-      if (r && r.ok) return r;
-    } catch (e) {
-      /* panel cerrado */
-    } finally {
-      liberarIA();
-    }
-    const demo = {
-      simplificar: Mock.simplificar,
-      resumir: Mock.resumirCompleto,
-      ideaPrincipal: Mock.ideaPrincipal,
-      ideasClave: Mock.ideasClave,
-      vocabulario: Mock.vocabulario,
-      esquema: Mock.esquema
-    };
-    return { ok: true, resultado: demo[tarea](texto), motor: 'demo' };
+    return globalThis.ClyarMotor[tarea](texto, opciones);
   }
 
   // ---------------------------------------------------------- utilidades
@@ -217,7 +195,7 @@
         '<div class="clyar-idea-icono" aria-hidden="true">💡</div><div><div class="clyar-idea-titulo">Idea clave de esta sección (Lectura Fácil)</div><div class="clyar-idea-texto">Analizando…</div></div>';
       const destino = ps[0].closest('ul, ol') || ps[0];
       destino.before(tarjeta);
-      ia('ideaPrincipal', ps.map(textoLimpio).join('\n')).then((r) => {
+      calcular('ideaPrincipal', ps.map(textoLimpio).join('\n')).then((r) => {
         tarjeta.querySelector('.clyar-idea-texto').textContent = r.resultado;
         tarjeta.title = r.motor === 'ia' ? 'Generado con la IA de Chrome' : 'Generado en modo demo';
       });
@@ -254,7 +232,7 @@
     p.classList.add('clyar-cargando');
     const original = textoLimpio(p);
     await esperarVisible(); // en pestañas ocultas no se gasta IA
-    const r = await ia('simplificar', original, () => enPantalla.has(p) && !retirado);
+    const r = await calcular('simplificar', original, () => enPantalla.has(p) && !retirado);
     p.classList.remove('clyar-cargando');
     if (!r) {
       // ya no estaba en pantalla: se adaptará cuando el usuario vuelva a él
@@ -323,7 +301,7 @@
       t.querySelector('[data-a="original"]').remove();
       t.querySelector('[data-a="voz"]').remove();
     } else {
-      const r = await ia(tarea, texto);
+      const r = await calcular(tarea, texto);
       const resultado = r.resultado;
       cuerpo.innerHTML = '';
       if (resultado && typeof resultado === 'object') {
@@ -368,7 +346,7 @@
   // ------------------------------------------- Tarea 9: resaltar ideas clave
   async function obtenerClave() {
     if (!palabrasClave) {
-      const r = await ia('ideasClave', textoPagina());
+      const r = await calcular('ideasClave', textoPagina());
       palabrasClave = (r.resultado || []).map((w) => String(w).toLowerCase().trim()).filter((w) => w.length > 2);
     }
     return palabrasClave;
@@ -406,7 +384,7 @@
     if (!ps.length) return { ok: false, error: 'No hay texto para analizar en esta página.' };
     marcarParrafos(ps);
     desenvolver('.clyar-vocab');
-    const r = await ia('vocabulario', textoPagina());
+    const r = await calcular('vocabulario', textoPagina());
     const lista = (r.resultado || []).filter((x) => x && x.palabra);
     ultimoVocab = lista;
     const mapa = new Map(lista.map((x) => [x.palabra.toLowerCase(), x.explicacion]));
@@ -419,7 +397,7 @@
         return s;
       });
     });
-    return { ok: true, total: mapa.size, motor: r.motor };
+    return { ok: true, total: mapa.size };
   }
 
   // Solo texto: los pictogramas están en su ventana aparte, no dentro del texto
@@ -2081,7 +2059,7 @@
     chrome.runtime.onMessage.removeListener(alMensaje);
     if (window.__clyar === yo) delete window.__clyar;
     delete window.__clyarCargado;
-    ['ClyarConfig', 'ClyarMock', 'ClyarColores', 'ClyarPerfiles', 'ClyarCosmeticos'].forEach((k) => delete globalThis[k]);
+    ['ClyarConfig', 'ClyarMock', 'ClyarMotor', 'ClyarColores', 'ClyarPerfiles', 'ClyarCosmeticos'].forEach((k) => delete globalThis[k]);
   }
 
   // ------------------------------------------------------ Aplicar ajustes

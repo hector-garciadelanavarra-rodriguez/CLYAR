@@ -34,7 +34,7 @@ const abrirPictos = (q) => ClyarVentanas.abrirVentanaPictos(q);
 // CLYAR no carga nada en una página hasta que el usuario lo pide en esa pestaña (panel, menú
 // contextual o atajo). Esta es la ÚNICA lista de archivos que se inyectan: el panel y la ventana
 // de pictogramas piden la inyección aquí.
-const ARCHIVOS_JS = ['lib/config.js', 'lib/mock.js', 'lib/colores.js', 'lib/profiles.js', 'reglas/cosmeticos.js', 'content/content.js'];
+const ARCHIVOS_JS = ['lib/config.js', 'lib/mock.js', 'lib/motor.js', 'lib/colores.js', 'lib/profiles.js', 'reglas/cosmeticos.js', 'content/content.js'];
 const ARCHIVOS_CSS = ['content/content.css'];
 const VERSION = chrome.runtime.getManifest().version;
 // file:// solo funciona si el usuario activa «Permitir acceso a URLs de archivo» en chrome://extensions
@@ -284,6 +284,23 @@ function leerPerfilAtajo() {
 leerPerfilAtajo().catch(() => {});
 
 importScripts('lib/profiles.js');
+
+// ---------- Motor de texto para textos largos ----------
+// La página calcula ella misma los textos cortos (un párrafo, una selección). Los largos (la página
+// entera) los manda aquí para no bloquear su hilo principal. Mismo motor, mismo resultado, sin red.
+importScripts('lib/config.js', 'lib/mock.js', 'lib/motor.js');
+const TAREAS_MOTOR = new Set(['simplificar', 'resumir', 'ideaPrincipal', 'ideasClave', 'vocabulario', 'esquema']);
+function alMotor(msg, sendResponse) {
+  if (!TAREAS_MOTOR.has(msg.tarea)) {
+    sendResponse({ ok: false, error: 'tarea desconocida' });
+    return false;
+  }
+  ClyarMotor[msg.tarea](msg.entrada, msg.opciones || {}).then(
+    (r) => sendResponse({ ok: true, ...r }),
+    (e) => sendResponse({ ok: false, error: String((e && e.message) || e) })
+  );
+  return true;
+}
 // Ajustes de un perfil con la personalización compartida de Alto Contraste (como conPersonal del
 // panel) y sin tocar el interruptor de anuncios
 async function ajustesParaPerfil(id, actuales) {
@@ -450,6 +467,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (t === 'clyar-estado-pestana') return responderCon(estadoDe(msg.tabId), sendResponse);
   // content/auto.js (sitios fijados y arranque automático)
   if (t === 'clyar-autoarranque' && sender.tab && sender.frameId === 0) return responderCon(aplicarEn(sender.tab.id), sendResponse);
+  if (t === 'clyar-motor') return alMotor(msg, sendResponse);
   if (msg && msg.type === 'arasaac') {
     searchArasaac(msg.word).then(sendResponse);
     return true;

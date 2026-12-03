@@ -3,7 +3,7 @@
   'use strict';
   const { PERFILES, TEMAS, PALETAS, DEFAULTS, ajustesDePerfil } = ClyarPerfiles;
   const S = ClyarStorage;
-  const AI = ClyarAI;
+  const Motor = ClyarMotor;
   const $ = (id) => document.getElementById(id);
   const vista = $('vista');
   const pie = $('pie');
@@ -89,36 +89,11 @@
     }
   }
 
-  // ================================================ IA para el content script
-  chrome.runtime.onMessage.addListener((msg, sender, responder) => {
-    if (msg && msg.type === 'clyar-estado') {
-      pintarFoco(msg.foco);
-      return false;
-    }
-    if (!msg || msg.type !== 'clyar-ai') return false;
-    const fn = AI[msg.task];
-    if (!fn) return false;
-    fn(msg.text)
-      .then((r) => responder({ ok: true, ...r }))
-      .catch((e) => responder({ ok: false, error: String(e) }));
-    return true;
+  // ================================================ avisos del content script
+  chrome.runtime.onMessage.addListener((msg) => {
+    if (msg && msg.type === 'clyar-estado') pintarFoco(msg.foco);
+    return false;
   });
-
-  // ======================================================== estado del motor
-  async function pintarMotor() {
-    const e = await AI.estado(true);
-    const chip = $('motor');
-    if (e === 'ia') {
-      chip.textContent = '✦ IA local';
-      chip.className = 'chip chip-ia';
-      chip.title = 'El texto se procesa con la IA integrada de Chrome, en tu ordenador.';
-    } else {
-      chip.textContent = 'Modo demo';
-      chip.className = 'chip chip-demo';
-      chip.title = 'Este Chrome no tiene IA integrada: se usan reglas de simplificación y resumen.';
-    }
-    $('activar-ia').hidden = !(e === 'descargable' || e === 'descargando');
-  }
 
   // ================================================================== vistas
   function montarVista() {
@@ -638,6 +613,7 @@
   }
 
   // ============================================================== resultados
+  const opcionesMotor = () => ({ perfil: ajustes.profile });
   function abrirResultado(titulo, motor) {
     const r = $('resultado');
     if (!r) return null;
@@ -712,7 +688,7 @@
         const texto = (r && r.text) || '';
         if (!texto) return mostrarError('Resumen', 'Primero selecciona con el ratón el texto que quieres resumir en la página.');
         if (texto.split(/\s+/).length < 12) return mostrarError('Resumen', `El texto es muy corto para resumirlo («${texto}»). Selecciona al menos un párrafo.`);
-        const res = await AI.resumir(texto);
+        const res = await Motor.resumir(texto, opcionesMotor());
         mostrarResumen(res.resultado, res.motor, texto, 'Resumen del texto seleccionado');
       }),
 
@@ -722,7 +698,7 @@
         const r = await enviar({ type: 'getSelection' });
         const texto = (r && r.text) || '';
         if (!texto) return mostrarError('Lectura Fácil', 'Primero selecciona con el ratón el texto que quieres simplificar en la página.');
-        const res = await AI.simplificar(texto);
+        const res = await Motor.simplificar(texto, opcionesMotor());
         const c = abrirResultado('Texto seleccionado en Lectura Fácil', res.motor);
         if (c) c.append(nodo('p', '', res.resultado));
         else toast(res.resultado, 'ok');
@@ -733,7 +709,7 @@
         const d = await enviar({ type: 'getPageData' });
         if (!d || !d.parrafos || !d.parrafos.length) throw new Error('Esta página no tiene texto suficiente para resumirla.');
         const texto = d.parrafos.map((p) => p.original).join('\n');
-        const res = await AI.resumir(texto);
+        const res = await Motor.resumir(texto, opcionesMotor());
         mostrarResumen(res.resultado, res.motor, texto, 'Resumen de la página');
       }),
 
@@ -741,7 +717,7 @@
       conEspera(b, async () => {
         const d = await enviar({ type: 'getPageData' });
         if (!d || !d.parrafos || d.parrafos.length < 2) throw new Error('El texto es demasiado corto para dividirlo en partes.');
-        const r = await AI.esquema(d.parrafos.map((p) => p.original));
+        const r = await Motor.esquema(d.parrafos.map((p) => p.original), opcionesMotor());
         mostrarEsquema(r.resultado, r.motor);
       }),
 
@@ -926,18 +902,6 @@
       guiasVistas[ajustes.profile] = true;
       await chrome.storage.local.set({ guiasVistas });
       reemplazarGuia(ajustes.profile);
-    },
-
-    'activar-ia': async (b) => {
-      b.disabled = true;
-      try {
-        await AI.activarIA((p) => (b.textContent = `Descargando ${Math.round(p * 100)}%`));
-        toast('IA local activada ✓', 'ok');
-      } catch (e) {
-        toast('No se pudo activar la IA local. Seguimos en modo demo.', 'error');
-      }
-      b.disabled = false;
-      pintarMotor();
     }
   };
 
@@ -1155,13 +1119,13 @@
   // Crea un resumen completo (idea + puntos + datos + párrafos adaptados) y lo guarda
   const MAX_PARRAFOS = 30;
   async function crearEntrada({ title, url, source, textos, adaptados = [] }, progreso) {
-    const res = await AI.resumir(textos.join('\n'));
+    const res = await Motor.resumir(textos.join('\n'), opcionesMotor());
     const parrafos = [];
     for (let i = 0; i < textos.length; i++) {
       let adaptado = adaptados[i] || null;
       if (!adaptado && i < MAX_PARRAFOS) {
         progreso && progreso(i + 1, Math.min(textos.length, MAX_PARRAFOS));
-        adaptado = (await AI.simplificar(textos[i])).resultado;
+        adaptado = (await Motor.simplificar(textos[i], opcionesMotor())).resultado;
       }
       parrafos.push({ original: textos[i], adaptado });
     }
@@ -1281,5 +1245,4 @@
   });
 
   montarVista();
-  pintarMotor();
 })();
