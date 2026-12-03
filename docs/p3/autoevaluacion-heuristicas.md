@@ -22,7 +22,7 @@
 | Tarea | Observación | Sev. | Recomendación |
 |---|---|:-:|---|
 | T1 | El panel muestra el resultado en la misma sección y la tarjeta de la página dice «Procesando…» mientras calcula. El botón pulsado se marca como ocupado. | 0 | — |
-| T2 | La cabecera dice «● Aplicado en esta pestaña» y cada párrafo muestra que se está adaptando. Pero el contador «Párrafos adaptados X/Y» de la tarjeta de estado se actualiza solo una vez, 1,5 s después de pulsar, y no a medida que se baja por la página (visto en el código: `setTimeout(pintarEstado, 1500)`; no hay aviso desde la página). | 2 | Avisar al panel cada vez que se adapta un párrafo, o refrescar el contador mientras la pestaña esté aplicada. |
+| T2 | La cabecera dice «● Aplicado en esta pestaña» y cada párrafo muestra que se está adaptando. Pero el contador «Párrafos adaptados X/Y» de la tarjeta de estado se actualiza una vez, 1,5 s después de pulsar, y no a medida que se baja por la página: solo vuelve a contar al cambiar de pestaña. Comprobado con CDP en `demo/usabilidad/escenario-2.html`: tras bajar hasta el final, la página tenía 7 de 7 párrafos adaptados y el panel seguía diciendo «Párrafos adaptados: 4/7». | 2 | Avisar al panel cada vez que se adapta un párrafo, o refrescar el contador mientras la pestaña esté aplicada. |
 | T3 | La comprobación WCAG, la vista previa y la página cambian en vivo. | 0 | — |
 
 ## H2 · Relación entre el sistema y el mundo real

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prueba de usabilidad · Tareas</title>
+  <link rel="stylesheet" href="usabilidad.css">
+</head>
+<body>
+  <header class="cabecera">
+    <p><strong>Prueba de usabilidad</strong> · Páginas de ejemplo locales (no usan internet)</p>
+  </header>
+  <main>
+    <h1>Tus tareas</h1>
+    <p>Haz las tareas en este orden. No hay respuestas buenas ni malas: estamos probando la herramienta, no a ti. Puedes decir en voz alta lo que piensas mientras lo haces.</p>
+    <p class="aviso" id="aviso" role="status"></p>
+    <p class="ultima" id="ultima"></p>
+
+    <ol class="tareas">
+      <li>
+        <h2>Tarea 1</h2>
+        <p>Quieres saber, en pocas líneas, qué cambia en el préstamo digital de la biblioteca. Consigue un resumen de ese apartado sin tener que leerlo entero.</p>
+        <p><a class="ir" href="escenario-1.html">Abrir la noticia de la biblioteca</a></p>
+      </li>
+      <li>
+        <h2>Tarea 2</h2>
+        <p>La nota sobre las ayudas al transporte te resulta difícil de leer. Haz que toda la nota sea más fácil de leer. Después, comprueba qué decía exactamente el texto original en el párrafo de los requisitos.</p>
+        <p><a class="ir" href="escenario-2.html">Abrir la nota de las ayudas</a></p>
+      </li>
+      <li>
+        <h2>Tarea 3</h2>
+        <p>Tu asociación quiere que leas sus notas con sus colores. Los tienes en el recuadro del final de la nota de las ayudas. Pon esos colores en tu navegador y deja guardada una combinación que se lea bien.</p>
+        <p><a class="ir" href="escenario-2.html#colores">Abrir la nota de las ayudas</a></p>
+      </li>
+    </ol>
+  </main>
+  <footer class="pie">
+    <span>Para el moderador: entre participante y participante.</span>
+    <button type="button" class="reiniciar" data-reiniciar>↺ Restablecer todo</button>
+  </footer>
+  <script src="reiniciar.js"></script>
+</body>
+</html>
