@@ -33,13 +33,32 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
 - Si pide ver el código o los diffs, mostrarlo completo y literal.
 - Hacer commits de git solo si lo pide.
   - Desde el 24/11/2026 la carpeta es un **repositorio git local** (rama `main`, sin remoto ni push).
+  - **Desde el 03/12/2026 el proyecto está en `C:\Users\Administrador\proyectos\proyecto_1`**, fuera de OneDrive, con su `.git` dentro. Todo es local; no hay nube ni scripts de copia (ver «Copia de seguridad»).
   - El usuario autorizó **un commit por fase** del plan 0.5.0 y, el 02/12/2026, **un commit por punto** de cada etapa (0.4.4, 0.4.5, 0.5.0).
   - Antes de cada etapa: **plan corto y esperar su OK**. Al terminar: qué cambió, archivos, pruebas, capturas y qué no se pudo verificar.
-  - Vigilar que OneDrive no dé conflictos con `.git`. Si los da, avisar y proponer `git init --separate-git-dir` fuera de OneDrive.
 - Nunca aceptar avisos de cookies o consentimiento en webs de terceros en nombre del usuario.
 - No meter datos personales del usuario en peticiones externas.
 
-## Plan del 02/12/2026 (manda sobre los anteriores)
+## Orden de trabajo (03/12/2026, manda sobre lo anterior)
+Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. Commits pequeños. Al terminar cada bloque: qué cambió, archivos, resultados y qué NO se pudo verificar.
+1. Mover el proyecto fuera de OneDrive — **hecho el 03/12/2026** (ver «Copia de seguridad»).
+2. **Etapa 2 (0.4.5)**: como se aprobó el 03/12/2026, con estos añadidos:
+   - el motor de texto es un **motor de algoritmos**: ninguna relación con la otra tecnología ni en interfaz, nombres internos, comentarios, mensajes o docs. Se renombran identificadores, el tipo de mensaje del content script, el valor `motor` y los textos;
+   - el buscador de palabras prohibidas (con límites de palabra, distinguiendo mayúsculas, excluyendo `tests/corpus/`; también ids o clases acabados en «-ia») debe dar 0 en la extensión, README y `docs/`. En CLAUDE.md, una sola regla breve;
+   - lo que pide la Práctica 3 sobre cómo se desarrolló el proyecto va **solo en la memoria del equipo**, nunca en README ni `docs/`;
+   - pictogramas sin conexión comprobados de principio a fin (también dentro de una página, y con CSP estricta); etiqueta «En tu equipo» con `aria-label`.
+3. **Bloque P3** (Práctica 3 de IPO: prototipo avanzado y evaluación de usabilidad), en `docs/p3/`, `demo/usabilidad/` y `usabilidad/`:
+   - tareas críticas de P1/P2 (si no están claras, **no inventarlas**: proponer 3 candidatas y esperar confirmación);
+   - flujos verificados con CDP (estados vacíos, errores claros con salida, progreso, confirmación, deshacer; teclado, foco, `aria-live`, contraste, tamaño de botones);
+   - autoevaluación con las heurísticas de Nielsen (solo previa: no sustituye a los 3 evaluadores expertos);
+   - artículos de prueba locales controlados y «Restablecer todo»;
+   - herramientas sin red ni dependencias: `plantilla-observacion.csv`, `encuesta.md` (los 20 ítems y 5 abiertas que pegará el usuario, más 5 personalizadas que hay que proponer y esperar OK), `calculadora-sus.html` y `plantilla-informe.md`;
+   - **no inventar resultados ni participantes**; participantes como U1..Un; sin telemetría;
+   - `docs/p3/alcance-version.md`.
+4. **Etapa 3 (0.5.0)**, motor de algoritmos.
+5. **Congelar la versión a evaluar** con un tag de git cuando el usuario lo diga.
+
+## Plan del 02/12/2026
 - **Orden**: 0.4.4 arranque a petición → **0.4.5 quitar la IA** → **0.5.0 motor matemático** (sustituye a las Fases 2-4 del plan 0.5.0 anterior). Plan de la Etapa 1: `C:\Users\Administrador\.claude\plans\pasted-content-id-21a2-trabaj-immutable-boot-of-82dabd57-a9f8-4521-90bf-0aba8194ee17.md`. Las Etapas 2 y 3 están descritas en el mensaje del usuario de esa sesión; cada una necesita su plan y su OK.
 - **Etapa 2 (0.4.5)**: quitar de `lib/ai.js` LanguageModel, Summarizer, cola, tiempos de espera y map-reduce; misma API pública (`simplificar, resumir, ideaPrincipal, ideasClave, vocabulario, esquema`) con `{ resultado, motor: 'clyar' }` y caché LRU por perfil + versión de configuración + hash del texto. Quitar la insignia «IA local» y toda mención a IA, Gemini, Nano y «modo demo» (panel, visor, content, README, docs, CLAUDE.md, tests). Voz: solo voces `localService: true` (si no hay, mensaje claro). ARASAAC: mensaje claro sin conexión, caché, solo palabras sueltas; decir en el plan si conviene empaquetar un subconjunto.
 - **Etapa 3 (0.5.0)**: `lib/simplificar.js` por reglas (segmentación con verbo, conectores, ritmo 8-18 palabras, léxico con rasgos, garantía de no invención + `calidad.js`), Snowball español, BM25 en TextRank, `detectarTipo()`, palabras clave tipo YAKE, resumen extractivo con reparación de referencias, tabla acción → algoritmo → parámetros en `lib/config.js`, evaluación con Lead-3/Luhn/TextRank y `tests/REVISION_MANUAL.md`. Documentar que es una adaptación asistida por algoritmos, no Lectura Fácil certificada.
@@ -325,6 +344,14 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
   - Activar la regeneración con IA: **descartado** (sin IA). `ia.regenerar` se quitará en la Etapa 2.
   - **Siguiente**: Etapa 2 (0.4.5), con plan y OK del usuario.
 
+## Copia de seguridad
+- **Qué copiar**: la carpeta `C:\Users\Administrador\proyectos\proyecto_1` **completa**. Incluye `.git`, es decir, todo el historial. La copia la hace el usuario a mano, a un disco externo, cuando quiere. No hay scripts ni copias en la nube.
+- **Restaurar**: copiar la carpeta de vuelta (a la misma ruta u otra) y abrirla en VS Code; `git log` y `git status` funcionan tal cual.
+  - Si cambia la ruta, al cargar la extensión en Chrome cambia su ID: se pierden los datos guardados de CLYAR (ajustes, historial…) y hay que volver a asignar el atajo.
+- **Copias antiguas que el usuario borrará a mano cuando lo decida** (no tocarlas):
+  - la carpeta original en OneDrive (`…\OneDrive - UFV\Documentos\3_ING_INFORMATICA\IPO_2026_2027\proyecto_1`);
+  - `C:\Users\Administrador\repos-git\` (copia de `.git` y bundle del 03/12/2026, de un intento anterior).
+
 ## Pendiente
 - **Comprobación del usuario en su Chrome de la 0.4.4** (↻ en `chrome://extensions`):
   - una página recién abierta no cambia hasta pedirlo; el interruptor de cabecera, «Aplicar aquí», cerrar perfil y el punto verde del icono;
@@ -332,7 +359,6 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
   - «Sin anuncios» apagado tras actualizar (migración) y que elegir perfil no lo enciende;
   - «Mantener en este sitio» en marca.com y www.marca.com.
 - **Etapa 2 (0.4.5) y Etapa 3 (0.5.0)**: pendientes de plan y OK del usuario.
-- **OneDrive y .git** (02/12/2026): al quitar dos `git worktree` de prueba, OneDrive no dejó borrar `.git/worktrees/clyar-F` y `.git/worktrees/clyar-043` (Permission denied). Git ya no los usa (`git worktree list` solo muestra main); se pueden borrar a mano con OneDrive en pausa. Si vuelven los bloqueos, proponer `git init --separate-git-dir` fuera de OneDrive.
 - **Comprobación del usuario en su Chrome de la 0.4.3** (recargar la extensión): tarjeta de Marca enmarcada, logo de Marca visible, rojo de Marca y colores de error/correcto, selector de paleta y los dos interruptores del panel.
 - **Tarjetas y colores de la web en otras webs**: solo probados en marca.com, elmundo.es (portada: nada enmarcado) y Wikipedia. Los umbrales de la detección genérica de tarjetas no se han probado en otra maquetación.
 - **Comprobación del usuario en su Chrome** de la 0.4.2 (recargar la extensión):
@@ -411,6 +437,7 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
   - Ojo al medir: la rueda simulada (`Input.dispatchMouseEvent` mouseWheel) **no desplaza** en Chrome for Testing sin interfaz; usar `scrollTo` en cada fotograma.
   - En elmundo.es: ninguna foto de `figure` oculta.
   - En Wikipedia: nada cambia.
+- Los scripts de CDP (`cdp.mjs`) cargan la extensión desde `C:/Users/Administrador/proyectos/proyecto_1` (o desde `CLYAR_PROYECTO`). El ID de la extensión descomprimida depende de la ruta: en la carpeta nueva es `dnghphlilgcmdmjlhddlafapklajbcgn`. Se calcula con SHA-256 de la ruta en UTF-16LE; las 32 primeras cifras hexadecimales se pasan a las letras a-p.
 - **Prueba manual rápida**:
   1. ↻ en `chrome://extensions` y recargar la pestaña.
   2. Recorrer los 4 perfiles, la pausa y «Restablecer».
