@@ -81,12 +81,8 @@ html.clyar-kw-negrita .clyar-kw { font-weight: 800 !important; }
 /* Emojis e iconos de la web: fuera del texto (se ven en la ventana de pictogramas) */
 .clyar-icono-oculto { display: none !important; }
 
-/* Anuncios detectados por las heurísticas (etiqueta «Publicidad», tamaños estándar) */
-.clyar-anuncio-oculto { display: none !important; }
-/* Contenedor que se queda vacío al ocultar un anuncio: fuera, para no dejar un hueco */
-.clyar-hueco { display: none !important; }
-/* Anuncios dentro de un reproductor: invisibles, pero sin quitarlos para no parar el vídeo */
-.clyar-anuncio-invisible { opacity: 0 !important; pointer-events: none !important; }
+/* (0.4.6 · F2) Las clases de anuncios (.clyar-anuncio-oculto, .clyar-hueco, .clyar-anuncio-invisible)
+   las pone y las estiliza content/anuncios.js */
 
 /* ---------- Regla de lectura ---------- */
 .clyar-regla {

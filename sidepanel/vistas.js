@@ -138,18 +138,12 @@
     ${rango('voice.rate', 0.6, 1.4, 0.1, 'Velocidad', 'x')}
     <div class="botones">${boton('voz', 'Reproducir', 'btn-pri', 'data-voz')}</div>`;
 
-  // Anuncios (0.4.4), igual en todas las vistas y sin depender del perfil:
-  //  · «Sin anuncios»: bloqueo por red para todo el navegador (apagado por defecto);
-  //  · «Limpiar huecos»: solo en esta pestaña y solo con CLYAR aplicado en ella.
+  // Anuncios, igual en todas las vistas y sin depender del perfil (0.4.6 · F2: solo título e
+  // interruptor). Encendido: Chrome no descarga la publicidad conocida y content/anuncios.js oculta
+  // los huecos en todas las páginas. «Permitir anuncios en esta web» está en el botón derecho.
   const anuncios = () => `
     <section class="tarjeta tarjeta-anuncios">
-      ${toggle('sinAnuncios', '🚫 Sin anuncios', 'Chrome no descarga la publicidad de las redes conocidas, en todas las páginas. No depende del perfil.')}
-      <div class="anuncios-pie">
-        <button type="button" class="btn btn-sec btn-peq" data-accion="limpiar-anuncios" id="btn-limpiar">🧹 Limpiar huecos de anuncios en esta página</button>
-        <button type="button" class="btn-link mini" data-accion="permitir-sitio" id="btn-permitir">Permitir anuncios en esta web</button>
-        <small>Si una web deja de funcionar, permítela y recárgala.</small>
-        <strong class="anuncios-estado" id="anuncios-estado" aria-live="polite"></strong>
-      </div>
+      ${toggle('sinAnuncios', '🚫 Sin anuncios')}
     </section>`;
 
   // Cuándo se aplica CLYAR (0.4.4). Estos ajustes no tocan la página abierta: valen desde la

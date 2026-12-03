@@ -14,7 +14,7 @@ Extensión de Chrome de la práctica de IPO (equipo C-02). Ayuda a leer textos d
 Para probar con el artículo de ejemplo (`demo/articulo.html`) abriéndolo como archivo, activa en la tarjeta de la extensión **"Permitir el acceso a URLs de archivo"**: sin ese permiso CLYAR no puede actuar en páginas `file://`. También funciona en cualquier noticia real.
 
 ## Cómo se aplica CLYAR (versión 0.4.4: arranque a petición)
-- **CLYAR no hace nada en una página hasta que tú lo pides en esa pestaña.** Al abrir una web no se carga ningún script de CLYAR: coste cero.
+- **CLYAR no hace nada en una página hasta que tú lo pides en esa pestaña.** Al abrir una web no se carga ningún script de CLYAR: coste cero. Única excepción, elegida por ti: con **«🚫 Sin anuncios»** encendido se carga en cada página el pequeño módulo que oculta los huecos de anuncios (`content/anuncios.js`, 14,5 KB; ver «Sin anuncios»).
 - Formas de pedirlo, siempre disponibles:
   - **Panel lateral** (icono de CLYAR): elegir un perfil, cambiar un ajuste de lectura o visual, el botón de la cabecera («▶ Activar» / «⏸ Pausar», desde la 0.4.6) o «▶ Aplicar aquí».
   - **Botón derecho** sobre un texto seleccionado: «Simplificar con CLYAR», «Resumir con CLYAR» (solo pone la tarjeta con el resultado, no cambia el resto de la página) y «Ver pictograma de…».
@@ -50,6 +50,7 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 - **Al actualizar desde la 0.4.5 o anterior**, CLYAR apaga una vez en tus ajustes guardados las ayudas que antes venían encendidas (negritas, regla, modo teatro, ocultar distracciones, avisos de pausa, subrayar enlaces y pictogramas). El resto de tu personalización (tamaño, colores, «Sin anuncios») se conserva.
 
 ## Panel mínimo (versión 0.4.6)
+- **Tarjeta «Sin anuncios»**: solo el título y el interruptor. Los huecos se limpian siempre que está encendido (ver «Sin anuncios»); «Permitir anuncios en esta web» está en el menú del botón derecho.
 - **Sin tarjeta de estado**: Lectura Fácil y Foco TDAH ya no tienen la tarjeta «Estado del análisis ARASAAC» (nivel, párrafos adaptados, botón de pictogramas). Al simplificar, el panel avisa «Simplificando la página: los párrafos se adaptan según los lees.» y el botón pasa a «↺ Quitar simplificación». La ventana de pictogramas se abre desde la herramienta 6 («Iconos ARASAAC y pictogramas»).
 
 ## Qué hace cada parte
@@ -68,7 +69,7 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 | `docs/p3/` | Práctica 3: flujos de las 3 tareas críticas, autoevaluación heurística y alcance de la versión evaluada |
 | `demo/usabilidad/` | Escenarios locales de la prueba de usabilidad (hoja de tareas y 2 artículos de ejemplo) con «Restablecer todo» |
 | `usabilidad/` | Herramientas de evaluación (observación, encuesta, calculadora SUS, plantilla de informe y guion de reinicio). No forman parte de la extensión |
-| `content/` | Lo que se hace sobre la página: párrafos adaptados, tarjeta de la selección, resaltado, modo foco, regla, voz, *Restablecer* y *desactivar*. `content/auto.js` solo lo usan los sitios fijados y el arranque automático |
+| `content/` | Lo que se hace sobre la página: párrafos adaptados, tarjeta de la selección, resaltado, modo foco, regla, voz, *Restablecer* y *desactivar*. `content/auto.js` solo lo usan los sitios fijados y el arranque automático. `content/anuncios.js` (0.4.6) oculta los huecos de anuncios con «Sin anuncios» encendido, aparte del resto |
 | `lib/motor.js` | Motor de texto: la API común (simplificar, resumir, idea principal, palabras clave, vocabulario, esquema) con caché; lo usan la página, el panel y el service worker |
 | `lib/mock.js` | Algoritmos del motor de texto (TextRank, MMR, cobertura de datos, reglas de Lectura Fácil) |
 | `lib/config.js` | Configuración fija del motor y de los temas de color (interruptores y `version`, que hay que subir si cambia el resultado del motor) |
@@ -142,18 +143,19 @@ Siempre: **↺ Restablecer vista** deja la página exactamente como estaba, y ca
 
 ## Sin anuncios
 - **Desde la 0.4.4 no depende del perfil.** Elegir un perfil ya no enciende nada de anuncios. Al actualizar desde la 0.4.3, el bloqueo se apaga una vez: vuelve a encenderlo en el panel si lo quieres.
-- **Dos partes, independientes**:
-  1. Interruptor **«🚫 Sin anuncios»** (apagado por defecto): Chrome bloquea las peticiones a las redes de publicidad de `reglas/anuncios.json`, en todas las páginas. El anuncio no llega a descargarse. No carga CLYAR en ninguna pestaña.
-  2. Botón **«🧹 Limpiar huecos de anuncios en esta página»**: solo en la pestaña actual y solo con CLYAR aplicado en ella. `content.js` oculta los huecos que quedan con unos 40 selectores y dos heurísticas: etiquetas «Publicidad» o «Patrocinado» y marcos con tamaño estándar de anuncio. En páginas en directo revisa lo nuevo cada 500 ms. Se mantiene al navegar dentro de esa pestaña.
+- **Un solo interruptor, «🚫 Sin anuncios»** (apagado por defecto). En el panel solo están el título y el interruptor (0.4.6). Encendido, en todas las páginas:
+  1. **Red**: Chrome bloquea las peticiones a las redes de publicidad de `reglas/anuncios.json`. El anuncio no llega a descargarse.
+  2. **Huecos** (0.4.6, siempre, sin botón): `content/anuncios.js` oculta los huecos que quedan con unos 40 selectores, los de cada sitio (`reglas/cosmeticos.js`) y dos heurísticas: etiquetas «Publicidad» o «Patrocinado» y marcos con tamaño estándar de anuncio. En páginas en directo revisa lo nuevo cada 500 ms. Es un módulo aparte de CLYAR: funciona aunque CLYAR no esté aplicado en la pestaña.
+- **Al encenderlo**, los huecos se ocultan al momento también en las pestañas ya abiertas; para que dejen de descargarse los anuncios hay que recargarlas. **Al apagarlo**, cada página abierta queda exactamente como estaba (sin recargar) y deja de cargarse el módulo en las páginas nuevas.
+- **Coste medido en marca.com**: el módulo usa 38-41 ms del hilo principal en total, sin ninguna tarea larga (de más de 50 ms). Con el bloqueo de red, la carga de la página usa la mitad de hilo principal (1450 frente a 2706 ms).
 - El icono de CLYAR muestra cuántos anuncios se han bloqueado en la página.
-- Si una web deja de funcionar: **«Permitir anuncios en esta web»** y recargar.
+- Si una web deja de funcionar: **botón derecho → «Permitir anuncios en esta web»** (casilla; solo aparece con «Sin anuncios» encendido) y recargar. Los huecos vuelven a verse al momento. Para volver a bloquearlos, desmarcar la casilla.
 - **Protecciones para no quitar contenido** (versión 0.3.1):
   - Los selectores usan clases exactas, no trozos de texto: antes `ad-container` también ocultaba `head-container` o `video-ad-container`.
   - Nunca se oculta nada dentro de una figura, foto o reproductor de vídeo, ni un bloque que contenga una foto grande.
   - Una imagen que aún no ha cargado no se toma por icono.
   - No se bloquean los archivos de vídeo publicitario, porque eso deja algunos reproductores en negro.
 - **Alto contraste**: las zonas de foto y vídeo no reciben color de fondo, para no tapar la imagen con capas opacas.
-- Con la limpieza encendida, el panel muestra «En esta página: N huecos de anuncios ocultos» y avisa si hay que recargar la página para usar la versión nueva.
 - **Versión 0.4.0**:
   - Selectores por sitio en `reglas/cosmeticos.js` (Unidad Editorial: Marca, El Mundo, Expansión…).
   - Etiquetas «Publicidad» detectadas también en atributos y en `::before`, porque Marca la pinta con CSS.

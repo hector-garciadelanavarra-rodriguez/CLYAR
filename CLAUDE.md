@@ -233,6 +233,32 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
     - la migración en el Chrome del usuario (↻ de verdad en `chrome://extensions`);
     - la ventana de pictogramas cerrada por el usuario con la X (se probó con `chrome.windows.remove`);
     - marca.com con D.
+- **F · panel minimalista** (03/12/2026). Plan aprobado con 3 ajustes: `C:\Users\Administrador\.claude\plans\pasted-content-id-e2d5-sesi-n-velvet-parasol-of-8662c3f6-2eeb-48fc-aa9e-e98e1228a95f.md`.
+  - **Decisiones del usuario**:
+    - «🔒 En tu equipo» se queda en el pie;
+    - el pie con «solo Restablecer» vale para LF, Dislexia y TDAH (Alto Contraste e inicio no cambian);
+    - «Permitir anuncios en esta web» pasa al menú contextual;
+    - la tarjeta de estado sale de LF y de TDAH;
+    - «Ayuda y soporte» se sustituye por «Ver guía de CLYAR» en el menú del icono;
+    - después pidió hacerlo todo seguido, sin parar entre puntos (en F2, la opción la elige Claude con las medidas).
+  - **F1 · sin tarjeta «Estado del análisis ARASAAC»** (commit `abeb736`; sus notas de CLAUDE.md van en el commit de F2, porque el de F1 salió sin ellas y no se reescribe el historial):
+    - fuera `estado()` de `vistas.js` (LF y TDAH), la acción `ver-datos`, el `Set` `datosPedidos` y su CSS (`.tarjeta-estado`);
+    - el chip «▶ Aplicar aquí» del estado neutro sobraba (lo hace la cabecera); la acción `aplicar-aqui` sigue (ventana de pictogramas);
+    - `stats` solo se pide con la vista TDAH abierta (tarjeta «🎯 Tu lectura») y con simplificación, resaltado o foco en marcha;
+    - acceso a la ventana de pictogramas: herramienta 6 de LF (`lf-6`), `dx-pictos`, `td-pictos` y el menú «Ver pictograma de…»;
+    - aviso de T2 en `#toast` (`aria-live`): «Simplificando la página: los párrafos se adaptan según los lees.» (sin «N de M», que se quedaría viejo); el botón sigue alternando a «↺ Quitar simplificación»;
+    - **H1-T2 deja de existir** (no hay contador en el panel). No hay corrección en la 0.4.7 por esto.
+    - Comprobado: `d-check.mjs` (adaptado a F1) 0 fallos, `test-c.mjs` 0 fallos, `unit.js` 34/34.
+  - **F2 · tarjeta «Sin anuncios» = título + interruptor; limpieza siempre con el interruptor encendido** (commit «0.4.6 · F2»):
+    - **Medido antes de elegir** (`f2-medir.mjs`, 3 rondas, mediana):
+      - (a) CSS registrado sin JS: 2,0-2,3 KB, 9 ms en marca.com (36 ocultos), pero en la demo solo oculta 1 de 5 (sin heurísticas) y **`removeCSS` no quita la hoja registrada de las pestañas abiertas** (comprobado): rompe «al apagar, página idéntica» hasta recargar.
+      - (b) JS solo en pestañas aplicadas: 5/5 y DOM idéntico, pero sin limpieza en las pestañas donde CLYAR no se pidió.
+      - (c) JS registrado en todas las páginas con el interruptor encendido: 5/5, DOM idéntico al apagar (escucha `storage`), 14,5 KB.
+    - **Elegida (c)** por Claude (el usuario pidió hacerlo todo seguido): es la única que limpia siempre y cumple las 3 líneas rojas. Lo que se pierde: el principio «0 scripts en una página sin tocar» deja de valer **mientras «Sin anuncios» está encendido** (solo el módulo de anuncios, sin `content.js` ni globales `Clyar*`).
+    - Código: `content/anuncios.js` (nuevo, código movido de `content.js`); `background.js` (`ANUNCIOS_JS`, registro, inyección en abiertas, menú «Permitir anuncios en esta web», `aplicarEn`/`estadoDe`/huella sin `limpiarAnuncios`); `content.js` sin anuncios (`aplicarSinAnuncios`, `anunciosOcultos` de `stats`/`estado-acciones`, `limpiarAnuncios`, `leerSitioPermitido` fuera; `restablecer` ya no toca los anuncios); `content.css` sin las clases de anuncios; panel sin `limpiar-anuncios`, `permitir-sitio`, `pintarSitioPermitido`, `pintarEstadoAnuncios` (el aviso de versión vieja pasa a un `toast` una vez por pestaña: `avisarVersionVieja`). **Sin permisos nuevos**; sin migración (`sitiosPermitidos` sigue valiendo).
+    - Comprobado (`f-check.mjs f2`, 25 OK): en `demo/anuncios-test.html`, la pestaña ya abierta se limpia al encender sin recargar (5 ocultos, 10 visibles), solo con el módulo (sin `__clyar` ni `Clyar*`); vídeo avanzando; 0 avisos de sandbox nuevos; carga nueva limpia por el registro; menú «Permitir» guarda el dominio, crea la regla 1000 y los huecos vuelven al momento, y al desmarcar se vuelven a ocultar; con CLYAR aplicado y desactivado los anuncios siguen igual; al apagar, registro y reglas fuera y página idéntica sin recargar.
+    - marca.com (`f-check.mjs marca` y `f2-modulo.mjs`): 34 ocultos, 0 figuras ocultas (VETO), 95 fotos de `figure` visibles; módulo aislado 38-41 ms de hilo principal en 4 s y 0 tareas de más de 50 ms; carga completa con el interruptor 1450 ms frente a 2706 sin él (por el bloqueo de red).
+    - **No verificado**: la casilla del menú contextual pintada de verdad (se llamó a `alMenu`); iframes de anuncios de otro origen (solo marco principal, igual que antes).
 
 ## Versión actual: **0.4.5** (03/12/2026) · motor de texto solo de algoritmos
 - Commits: `8acc577` 1 motor local · `f899cc2` 2 interfaz · `6581db2` 3 voz local · `a7221ab` 4 ARASAAC · `22dfd50` 5 pruebas · «0.4.5 · 6» (docs y versión). El commit 1 se corrigió con `--amend` nada más crearlo (había salido sin archivos).
@@ -360,15 +386,15 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
 - Permisos: `sidePanel, storage, unlimitedStorage, activeTab, scripting, contextMenus, downloads, tabs, declarativeNetRequest`.
 - `host_permissions`: `<all_urls>`.
 - Ruleset estático `anuncios`, desactivado por defecto: lo enciende `background.js`.
-- **Sin `content_scripts`** desde la 0.4.4. La lista de archivos que se inyectan está SOLO en `background.js` (`ARCHIVOS_JS`): `lib/config.js`, `lib/mock.js`, `lib/motor.js`, `lib/voz.js`, `lib/colores.js`, `lib/profiles.js`, `reglas/cosmeticos.js` y `content/content.js` (más `content/content.css`). `tests/evaluar.js` la lee de ahí. `sidepanel.html` carga `lib/colores.js` antes de `profiles.js`.
+- **Sin `content_scripts`** desde la 0.4.4. La lista de archivos que se inyectan está SOLO en `background.js` (`ARCHIVOS_JS`): `lib/config.js`, `lib/mock.js`, `lib/motor.js`, `lib/voz.js`, `lib/colores.js`, `lib/profiles.js` y `content/content.js` (más `content/content.css`). `tests/evaluar.js` la lee de ahí. Desde la 0.4.6 · F2, `reglas/cosmeticos.js` ya no va ahí: va con `content/anuncios.js` en `ANUNCIOS_JS`. `sidepanel.html` carga `lib/colores.js` antes de `profiles.js`.
 - `commands`: `alternar-perfil`, Alt+Shift+L (no es un permiso).
 
 **`background.js`**
 - **Arranque a petición (0.4.4)**:
   - `inyectar(tabId)`: `ping` (misma versión) → si no, `insertCSS` + `executeScript`; dos peticiones a la vez comparten la misma (`inyectando`). Solo `http(s)` y `file` (este, con «Permitir acceso a URLs de archivo»).
-  - `aplicarEn(tabId, { limpiarAnuncios })`: inyecta, manda `aplicar` con `settings` y apunta la pestaña en `chrome.storage.session` (`pestana:<id>` → `{ huella, limpiarAnuncios }`; la huella es un hash de `settings` + `sitiosPermitidos` + limpieza). Pone el indicador.
+  - `aplicarEn(tabId)`: inyecta, manda `aplicar` con `settings` y apunta la pestaña en `chrome.storage.session` (`pestana:<id>` → `{ huella }`; la huella es un hash de `settings`). Pone el indicador. (Hasta F2 llevaba también `limpiarAnuncios` y `sitiosPermitidos`.)
   - `desactivarEn(tabId)`: borra el apunte, manda `desactivar`, `removeCSS`, quita el indicador.
-  - `estadoDe(tabId)` → `{ cargada, aplicada, limpiarAnuncios }` (nunca inyecta).
+  - `estadoDe(tabId)` → `{ cargada, aplicada }` (nunca inyecta).
   - `tabs.onActivated` → `alVolverA`: si la huella cambió, se vuelve a aplicar. `tabs.onUpdated` (`complete`) en una pestaña apuntada → `aplicarEn`. `tabs.onRemoved` → se borra.
   - Mensajes: `clyar-aplicar`, `clyar-desactivar`, `clyar-inyectar`, `clyar-estado-pestana` (todos con `tabId`) y `clyar-autoarranque` (desde `content/auto.js`).
   - Registros (`REGISTRO` = scripts + `content/auto.js`, `persistAcrossSessions`), siempre en cola (`enCola`): `sincronizarArranque` (clave `arranque`: `'demanda'` | `'automatico'`, id `clyar-auto`) y `sincronizarSitios` (clave `sitiosFijados`: lista de `protocolo//host-sin-www[:puerto]`; id `sitio-…`; patrones con y sin `www.`). Se rehacen en `onInstalled`, `onStartup` y al cambiar la clave.
@@ -378,7 +404,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
 - Menú contextual (`alMenu`): simplificar y resumir inyectan (sin aplicar) y piden la tarjeta; «Ver pictograma de «%s»».
 - Búsqueda en ARASAAC: palabras sueltas, caché de palabras (`pictogramas`) y de imágenes (Cache API), entregadas como `data:` (0.4.5, ver «Versión actual»).
 - Motor para textos largos: mensaje `clyar-motor` → `alMotor` (0.4.5).
-- `sincronizarAnuncios()`: enciende o apaga el ruleset según `settings.sinAnuncios` y nada más (ni perfil ni `active`).
+- `sincronizarAnuncios({ inyectarAbiertas })`: enciende o apaga el ruleset según `settings.sinAnuncios` (ni perfil ni `active`). Desde F2, además (en `enCola`): registra `clyar-anuncios` (`ANUNCIOS_JS` = `reglas/cosmeticos.js` + `content/anuncios.js`, `http(s)`, `document_end`, solo marco principal, `persistAcrossSessions`) y lo inyecta en las pestañas abiertas al encenderlo y en `onInstalled` (relevo de huérfanos); al apagarlo quita el registro. Muestra u oculta el menú `clyar-permitir` (casilla, `contexts: ['page']`), cuya marca se pone al día en `tabs.onActivated`/`onUpdated` y al cambiar `sitiosPermitidos` (`marcarMenuPermitir`, `cambiarPermitido`).
 - `aplicarSitiosPermitidos()`: regla dinámica `allowAllRequests`, id 1000.
 - Contador en el icono.
 
@@ -408,7 +434,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
 - Pulsar un pictograma resalta la palabra en la página.
 
 ### `content/content.js`: mecanismos importantes
-- **Arranque a petición (0.4.4)**: al cargarse **no aplica nada** ni escucha `chrome.storage`. Mensajes nuevos: `aplicar { ajustes, limpiarAnuncios }` (lee `sitiosPermitidos`, mezcla con `DEFAULTS` y fuerza `active: true`) y `desactivar`. `ping` responde `{ ok, version, aplicado }`.
+- **Arranque a petición (0.4.4)**: al cargarse **no aplica nada** ni escucha `chrome.storage`. Mensajes nuevos: `aplicar { ajustes }` (mezcla con `DEFAULTS` y fuerza `active: true`; desde F2 no lee `sitiosPermitidos`) y `desactivar`. `ping` responde `{ ok, version, aplicado }`.
 - **`apagar()`**: `aplicarAjustes({ active: false })` + fuentes + estilo de anuncios + fuera el `class=""` vacío (si `<html>` no tenía `class`). **`desactivar()`**: `retirado = true`, `apagar()`, `AbortController` (`conSenal`: todos los oyentes de `document`), quita su `onMessage` y borra `window.__clyar`, `__clyarCargado` y los `globalThis.Clyar*` del mundo aislado. `enEspera` y los temporizadores de los `MutationObserver` no hacen nada con `retirado`. Criterio: `body.outerHTML`, `<html>` y `<head>` idénticos.
 - **Relevo de versiones**: `window.__clyar` con `vivo()`, `version` y `retirar()` (= `apagar` + quitar oyentes; **no** borra las librerías, que ya son las de la versión nueva).
   - Al recargar la extensión, el script nuevo retira al antiguo, que sigue huérfano en las pestañas abiertas.
@@ -428,17 +454,17 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - **No volver a reescribir párrafos enteros con `innerHTML`**: recrea iframes y vuelve el aviso de sandbox.
 - **`aplicarAjustes`**: cada paso va en su propio try/catch.
 - **Sin burbuja flotante** (0.4.4): se quitó `.clyar-flotante` y sus oyentes `mouseup`/`mousedown`.
-- **Sin anuncios**, con dos capas:
+- **Sin anuncios**, con dos capas. **Desde la 0.4.6 · F2 el ocultado cosmético NO está en `content.js`**, sino en `content/anuncios.js` (mismo código, movido; `content.js` solo conserva `PROTEGIDO` y `enEspera`):
   1. Red: `declarativeNetRequest`.
-  2. Ocultado cosmético:
+  2. Ocultado cosmético (`content/anuncios.js`, módulo aparte con su relevo `window.__clyarAnuncios` = `{ vivo, version, ocultos(), retirar() }`; guarda `ClyarCosmeticos` y borra la global; sus clases `.clyar-anuncio-*`/`.clyar-hueco` van en su propia hoja `#clyar-anuncios-estilo`, ya no en `content.css`):
      - `SELECTORES_ANUNCIO` exactos, más los cosméticos del sitio.
      - Etiquetas «Publicidad» detectadas en el texto, en atributos y en `::before`/`::after`. Solo se buscan en candidatos, dentro de `requestIdleCallback`.
      - `NO_ES_ETIQUETA` descarta los enlaces de menús y pies de página.
      - **VETO**: nunca se oculta lo que es o contiene `figure`, `figcaption`, `video`, `picture` o texto de artículo (un `p` de más de 120 caracteres). La etiqueta «Publicidad» gana a «contiene una imagen grande».
      - Dentro de un reproductor, el anuncio se hace invisible con `.clyar-anuncio-invisible` (`opacity: 0`), sin pararlo.
      - Un `MutationObserver` agrupa los cambios cada 500 ms.
-     - «Permitir anuncios en esta web» se guarda en `sitiosPermitidos`.
-     - (0.4.4) El ocultado depende de `ajustes.limpiarAnuncios` (de la pestaña), ya no de `sinAnuncios`.
+     - «Permitir anuncios en esta web» se guarda en `sitiosPermitidos` (desde F2 desde el menú contextual).
+     - (0.4.6 · F2) El módulo lee `settings.sinAnuncios` y `sitiosPermitidos` de `chrome.storage.local` y escucha sus cambios: encendido y no permitido → `encender()`; si no → `apagar()` (página idéntica). Colapsar huecos solo si `ClyarConfig.estilos.colapsarHuecos === true` (apagado).
 - **Alto contraste**: las zonas de foto y vídeo se marcan con `clyar-medio` y no reciben fondo.
 - **Temas de color** (0.4.2, `aplicarContraste`). Interruptores en `lib/config.js` → `estilos`: `tokens`, `respetarCapas`, `bordesSutiles`, `enlacesLimpios`, `placaLogos`, `medirLogos` y `colapsarHuecos` (este, apagado). Con uno en `false`, ese punto vuelve a la 0.4.1. `lib/config.js` se carga ahora como primer content script.
   - **Tokens**: `ClyarPerfiles.tokens(contrast)` → variables `--clyar-*` en `html.clyar-contraste`. Todo el CSS del tema y los colores de `content.css` sobre la página las usan, con el color antiguo como respaldo.
@@ -564,10 +590,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - «Mantener en este sitio» en marca.com y www.marca.com.
 - **Comprobación del usuario en su Chrome de la 0.4.5** (↻ en `chrome://extensions`): ver la lista en «Versión actual» → «No verificado» y el resumen de la sesión del 03/12/2026 (etiqueta «🔒 En tu equipo», «Escuchar» con una voz Microsoft, pictogramas sin conexión).
 - **Bloque P3**: hecho (tag `p3-evaluacion`). La prueba con participantes, los 3 evaluadores expertos y el informe los hace el equipo.
-- **0.4.6 en curso** (ver «Versión 0.4.6»; `manifest.json` ya en 0.4.6): C, B, A y D hechos. Falta E, con plan y OK:
-  - actualizar `docs/p3/` a la cabecera nueva y a «nada se hace solo» (sobre todo T2: Lectura Fácil ya no simplifica sola);
-  - proponer el tag `p3-evaluacion-2`.
-- **0.4.6** (después de la evaluación): corregir H1-T2, el contador «Párrafos adaptados» del panel (ver `docs/p3/autoevaluacion-heuristicas.md`). Necesita plan y OK.
+- **0.4.6 en curso** (ver «Versión 0.4.6»; `manifest.json` ya en 0.4.6): C, B, A, D y F1 hechos. Faltan F2, F3 y E (plan aprobado).
 - **Etapa 3 (0.5.0)**: **esperar a que el usuario lo diga**. Se hará en la rama `etapa-3` (no en `main`), con plan y OK.
 - **Comprobación del usuario en su Chrome de la 0.4.3** (recargar la extensión): tarjeta de Marca enmarcada, logo de Marca visible, rojo de Marca y colores de error/correcto, selector de paleta y los dos interruptores del panel.
 - **Tarjetas y colores de la web en otras webs**: solo probados en marca.com, elmundo.es (portada: nada enmarcado) y Wikipedia. Los umbrales de la detección genérica de tarjetas no se han probado en otra maquetación.
@@ -581,7 +604,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - En marca.com solo colapsa contenedores vacíos (scripts de anuncios).
   - 20minutos, wordreference y elmundotoday no muestran anuncios antes del consentimiento, así que no sirvieron de prueba.
 - **Huecos que no son de CLYAR**: 20minutos reserva bajo el menú un espacio de anuncio que ninguna regla reconoce (0 ocultos). No se toca.
-- **Parte B del plan de anuncios**, sin hacer (desde la 0.4.4, la parte cosmética solo corre con «Limpiar huecos» en la pestaña):
+- **Parte B del plan de anuncios**, sin hacer (desde la 0.4.6 · F2 la parte cosmética corre en todas las páginas con «Sin anuncios» encendido, solo en el marco principal):
   - El anuncio superpuesto de Marca está **dentro del iframe de Dailymotion** (otro origen) y el content script no llega a él. Opción prevista: un content script `all_frames` **solo para Dailymotion** (YouTube no).
   - Decidir si se bloquea `imasdk.googleapis.com` y `media`, comprobando que el vídeo no quede en negro ni sonando.
 - **Funding Choices** (`fundingchoicesmessages.google.com`, bloqueado): falta comprobarlo en una web que lo use como aviso de cookies, para ver que no rompe el consentimiento.
@@ -632,7 +655,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
 - **Criterios que deben seguir cumpliéndose**:
   - (P3) `node tests/unit.js` 34 de 34 (con la privacidad); los escenarios de `demo/usabilidad/` sin peticiones fuera del servidor local; el reinicio de 3 pasos deja el escenario 2 idéntico a como era sin CLYAR.
   - (0.4.5) `node tests/unit.js` 32 de 32 (incluye 0 palabras prohibidas y la huella del motor); 0 tareas de más de 50 ms en la página al simplificar una noticia larga; textos idénticos a la versión anterior si el motor no cambia; sin conexión, los pictogramas ya vistos se ven y un fallo de red no se guarda.
-  - (0.4.4) Página sin tocar: 0 scripts de CLYAR y sin marcas `clyar`; `getRegisteredContentScripts()` vacío en `'demanda'`; elegir perfil no cambia `getEnabledRulesets()`; desactivar deja `body.outerHTML`, `<html>` y `<head>` idénticos y sin globales; dos pestañas independientes; estilos calculados idénticos a la 0.4.3 (`test-igual.mjs`).
+  - (0.4.4) Página sin tocar: 0 scripts de CLYAR y sin marcas `clyar` (desde F2, con «Sin anuncios» apagado; encendido, solo `content/anuncios.js`); `getRegisteredContentScripts()` vacío en `'demanda'`; elegir perfil no cambia `getEnabledRulesets()`; desactivar deja `body.outerHTML`, `<html>` y `<head>` idénticos y sin globales; dos pestañas independientes; estilos calculados idénticos a la 0.4.3 (`test-igual.mjs`).
   - En `demo/anuncios-test.html`:
     - se ocultan `#ad-texto, #ad-data, #ad-before, #ad-grande, #ad-en-video`;
     - siguen visibles `#menu-publicidad, #foto-editorial, #texto-1, #texto-2, #reproductor, #video, #controles, #foto-banner, #relacionadas, #editorial-sticky`;

@@ -108,7 +108,6 @@
     pintarEstado();
     pintarFocoBotones();
     pintarActivo();
-    pintarSitioPermitido();
     pintarOpciones();
   }
 
@@ -162,7 +161,8 @@
       // solo toca las reglas de red (background.js): no aplica nada en la pestaña
       ajustes.sinAnuncios = !!valor;
       await guardar({ aplicar: false });
-      toast(valor ? 'Sin anuncios: Chrome dejará de descargar la publicidad conocida. Recarga las páginas abiertas.' : 'Anuncios permitidos otra vez en todas las páginas. Recarga las páginas abiertas.', 'ok');
+      // (0.4.6 · F2) Los huecos se ocultan y vuelven al momento; lo que ya se descargó, al recargar
+      toast(valor ? 'Sin anuncios: huecos de anuncios ocultos en todas las páginas. Para no descargarlos, recarga las páginas abiertas.' : 'Anuncios otra vez en todas las páginas. Recarga las páginas abiertas para que se descarguen.', 'ok');
       return;
     }
     guardarDeshacer();
@@ -793,17 +793,6 @@
     activo: async () => cambiarActivo(!(await leerEstadoPestana()).aplicada),
     'quitar-sitio': (b) => cambiarSitioFijado(b.dataset.sitio, false),
 
-    // Ocultado de huecos de anuncios: solo en esta pestaña y con CLYAR ya aplicado en ella
-    'limpiar-anuncios': (b) =>
-      conEspera(b, async () => {
-        const e = await leerEstadoPestana();
-        if (!e.apta) throw new Error(NO_APTA);
-        if (!e.aplicada) throw new Error('Primero aplica CLYAR en esta pestaña (botón «▶ Activar» de arriba o «Aplicar aquí»).');
-        await aplicarAqui({ limpiarAnuncios: !e.limpiarAnuncios });
-        toast(e.limpiarAnuncios ? 'Huecos de anuncios visibles otra vez en esta página.' : 'Limpiando los huecos de anuncios de esta página…', 'ok');
-        setTimeout(pintarEstado, 1200);
-      }),
-
     // Ventana aparte con los pictogramas ARASAAC (fuera del texto)
     // Se abre directamente desde el panel (antes dependía del background y, si este no
     // estaba actualizado, el botón no hacía nada y no avisaba)
@@ -816,24 +805,6 @@
         toast(`No se pudo abrir la ventana de pictogramas: ${e.message || e}`, 'error');
       }
       pintarBotonesAcciones();
-    },
-
-    // Permitir o volver a bloquear los anuncios en la web actual
-    'permitir-sitio': async () => {
-      const t = await pestana();
-      let dominio = '';
-      try {
-        dominio = new URL(t.url).hostname.replace(/^www\./, '');
-      } catch (e) {
-        /* sin URL */
-      }
-      if (!dominio || !/^https?:/.test(t.url)) return toast('Abre una página web para cambiar este ajuste.', 'error');
-      const { sitiosPermitidos = [] } = await chrome.storage.local.get('sitiosPermitidos');
-      const yaPermitido = sitiosPermitidos.includes(dominio);
-      const nueva = yaPermitido ? sitiosPermitidos.filter((d) => d !== dominio) : [...sitiosPermitidos, dominio];
-      await chrome.storage.local.set({ sitiosPermitidos: nueva });
-      pintarSitioPermitido();
-      toast(yaPermitido ? `Anuncios bloqueados otra vez en ${dominio}. Recarga la página.` : `Anuncios permitidos en ${dominio}. Recarga la página.`, 'ok');
     },
 
     // --- TDAH: lectura enfocada
@@ -921,19 +892,6 @@
     }
   };
 
-  async function pintarSitioPermitido() {
-    const b = $('btn-permitir');
-    if (!b) return;
-    let dominio = '';
-    try {
-      dominio = new URL((await pestana()).url).hostname.replace(/^www\./, '');
-    } catch (e) {
-      /* sin URL */
-    }
-    const { sitiosPermitidos = [] } = await chrome.storage.local.get('sitiosPermitidos');
-    b.textContent = dominio && sitiosPermitidos.includes(dominio) ? `Volver a bloquear anuncios en ${dominio}` : 'Permitir anuncios en esta web';
-  }
-
   function reemplazarGuia(id) {
     const g = $('guia');
     if (!g) return;
@@ -989,7 +947,7 @@
     }
     pintarBotonesAcciones();
     if ($('tdah-lectura')) pintarFoco(estadoAcc.foco || (st && st.foco), st && st.ok ? st : null);
-    pintarEstadoAnuncios(estadoAcc.ok ? estadoAcc : st);
+    avisarVersionVieja(estadoAcc);
     pintarControles();
   }
 
@@ -1014,26 +972,14 @@
   // La ventana de pictogramas se puede cerrar desde su propia barra: el botón se pone al día
   chrome.windows.onRemoved.addListener(() => pintarBotonesAcciones());
 
-  // Cuántos anuncios se han quitado, y aviso si la página sigue con un script antiguo
-  function pintarEstadoAnuncios(st) {
-    const el = $('anuncios-estado');
-    if (!el) return;
-    const btn = $('btn-limpiar');
-    if (btn) {
-      btn.disabled = !estadoPestana.aplicada;
-      btn.title = estadoPestana.aplicada ? '' : 'Aplica CLYAR en esta pestaña para poder limpiar sus huecos de anuncios';
-      btn.textContent = estadoPestana.limpiarAnuncios ? '↺ Volver a mostrar los huecos de anuncios' : '🧹 Limpiar huecos de anuncios en esta página';
-      btn.setAttribute('aria-pressed', String(!!estadoPestana.limpiarAnuncios));
-    }
-    if (!st || !st.ok) return (el.textContent = '');
-    const miVersion = chrome.runtime.getManifest ? chrome.runtime.getManifest().version : '';
-    if (st.version !== miVersion) {
-      el.textContent = '↻ Recarga esta página para aplicar la versión nueva de CLYAR.';
-      el.className = 'anuncios-estado aviso';
-      return;
-    }
-    el.className = 'anuncios-estado';
-    el.textContent = estadoPestana.limpiarAnuncios ? `✓ En esta página: ${st.anunciosOcultos} huecos de anuncios ocultos` : '';
+  // Si la pestaña sigue con el script de una versión anterior de CLYAR, se avisa una vez
+  const avisadasVersion = new Set();
+  async function avisarVersionVieja(st) {
+    if (!st || !st.ok || !st.version || st.version === chrome.runtime.getManifest().version) return;
+    const t = await pestana();
+    if (!t || avisadasVersion.has(t.id)) return;
+    avisadasVersion.add(t.id);
+    toast('↻ Recarga esta página para aplicar la versión nueva de CLYAR.');
   }
 
   // Tarjeta "Tu lectura" del perfil TDAH
@@ -1244,7 +1190,6 @@
 
   // ======================================================== cambios externos
   chrome.tabs.onActivated.addListener(() => {
-    pintarSitioPermitido();
     pintarOpciones();
     resaltando = false;
     hablando = false;

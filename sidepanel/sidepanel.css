@@ -99,9 +99,6 @@ main { padding: 4px 12px 14px; }
 
 /* ---------- Sin anuncios ---------- */
 .tarjeta-anuncios { display: flex; flex-direction: column; gap: 6px; }
-.anuncios-pie { display: flex; flex-direction: column; gap: 2px; }
-.anuncios-estado { font-size: 13px; color: var(--ok); }
-.anuncios-estado.aviso { color: var(--aviso); }
 
 /* ---------- Bienvenida (sin perfil) ---------- */
 .bienvenida { text-align: center; padding: 18px 14px; }

@@ -22,6 +22,16 @@ chrome.runtime.onInstalled.addListener(() => {
       title: 'Ver pictograma de «%s»',
       contexts: ['selection']
     });
+    // (0.4.6 · F2) Sustituye al enlace del panel; solo se ve con «Sin anuncios» encendido
+    chrome.contextMenus.create({
+      id: 'clyar-permitir',
+      type: 'checkbox',
+      title: 'Permitir anuncios en esta web',
+      contexts: ['page'],
+      documentUrlPatterns: ['http://*/*', 'https://*/*'],
+      visible: false
+    });
+    chrome.storage.local.get('settings').then(({ settings }) => actualizarMenuPermitir(settings && settings.sinAnuncios));
   });
   // Sin pantalla de bienvenida: todo empieza en el panel lateral (icono de CLYAR)
 });
@@ -34,7 +44,7 @@ const abrirPictos = (q) => ClyarVentanas.abrirVentanaPictos(q);
 // CLYAR no carga nada en una página hasta que el usuario lo pide en esa pestaña (panel, menú
 // contextual o atajo). Esta es la ÚNICA lista de archivos que se inyectan: el panel y la ventana
 // de pictogramas piden la inyección aquí.
-const ARCHIVOS_JS = ['lib/config.js', 'lib/mock.js', 'lib/motor.js', 'lib/voz.js', 'lib/colores.js', 'lib/profiles.js', 'reglas/cosmeticos.js', 'content/content.js'];
+const ARCHIVOS_JS = ['lib/config.js', 'lib/mock.js', 'lib/motor.js', 'lib/voz.js', 'lib/colores.js', 'lib/profiles.js', 'content/content.js'];
 const ARCHIVOS_CSS = ['content/content.css'];
 const VERSION = chrome.runtime.getManifest().version;
 // file:// solo funciona si el usuario activa «Permitir acceso a URLs de archivo» en chrome://extensions
@@ -84,20 +94,19 @@ function huella(datos) {
   for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
   return (h >>> 0).toString(36);
 }
-async function huellaActual(limpiarAnuncios) {
-  const { settings = {}, sitiosPermitidos = [] } = await chrome.storage.local.get(['settings', 'sitiosPermitidos']);
-  return { settings, h: huella({ settings, sitiosPermitidos, limpiarAnuncios: !!limpiarAnuncios }) };
+async function huellaActual() {
+  const { settings = {} } = await chrome.storage.local.get('settings');
+  return { settings, h: huella({ settings }) };
 }
 
 // Aplica los ajustes guardados en ESA pestaña (y solo en esa) y la apunta como aplicada.
-// opciones.limpiarAnuncios: true/false lo cambia; sin indicar, se mantiene el de la pestaña.
-async function aplicarEn(tabId, opciones = {}) {
+// (0.4.6 · F2) Los huecos de anuncios ya no van por pestaña: los limpia content/anuncios.js con el
+// interruptor «Sin anuncios» (ver sincronizarAnuncios).
+async function aplicarEn(tabId) {
   await inyectar(tabId);
-  const previo = await leerPestana(tabId);
-  const limpiar = typeof opciones.limpiarAnuncios === 'boolean' ? opciones.limpiarAnuncios : !!(previo && previo.limpiarAnuncios);
-  const { settings, h } = await huellaActual(limpiar);
-  await chrome.tabs.sendMessage(tabId, { type: 'aplicar', ajustes: settings, limpiarAnuncios: limpiar }, { frameId: 0 });
-  await chrome.storage.session.set({ [clavePestana(tabId)]: { huella: h, limpiarAnuncios: limpiar } });
+  const { settings, h } = await huellaActual();
+  await chrome.tabs.sendMessage(tabId, { type: 'aplicar', ajustes: settings }, { frameId: 0 });
+  await chrome.storage.session.set({ [clavePestana(tabId)]: { huella: h } });
   await indicador(tabId, true);
 }
 
@@ -105,7 +114,7 @@ async function aplicarEn(tabId, opciones = {}) {
 async function alVolverA(tabId) {
   const reg = await leerPestana(tabId);
   if (!reg) return;
-  const { h } = await huellaActual(reg.limpiarAnuncios);
+  const { h } = await huellaActual();
   if (h !== reg.huella) await aplicarEn(tabId);
 }
 chrome.tabs.onActivated.addListener(({ tabId }) => {
@@ -174,7 +183,7 @@ async function sincronizarSitios() {
 // script; p. ej. solo para una tarjeta del menú contextual, sin ajustes aplicados)
 async function estadoDe(tabId) {
   const [reg, r] = await Promise.all([leerPestana(tabId), cargado(tabId)]);
-  return { cargada: !!r, aplicada: !!reg, limpiarAnuncios: !!(reg && reg.limpiarAnuncios) };
+  return { cargada: !!r, aplicada: !!reg };
 }
 
 // Desactivar = la página queda como antes de aplicar CLYAR (lo deshace content.js)
@@ -194,13 +203,67 @@ async function desactivarEn(tabId) {
 // (declarativeNetRequest): coste casi nulo y el anuncio ni siquiera se descarga.
 // Desde la 0.4.4 depende SOLO del interruptor «Sin anuncios» (settings.sinAnuncios, apagado por
 // defecto): ni del perfil ni de si CLYAR está aplicado en alguna pestaña.
-async function sincronizarAnuncios() {
+// (0.4.6 · F2) Con el interruptor encendido, además, la limpieza de huecos se hace siempre, sin
+// botón: content/anuncios.js se registra en todas las páginas http(s) y se inyecta en las que ya
+// están abiertas. Al apagarlo se quita el registro; el módulo de cada pestaña abierta oye el cambio
+// en chrome.storage y deja la página como estaba.
+const ANUNCIOS_JS = ['reglas/cosmeticos.js', 'content/anuncios.js'];
+const ID_ANUNCIOS = 'clyar-anuncios';
+async function sincronizarAnuncios({ inyectarAbiertas = false } = {}) {
   const { settings } = await chrome.storage.local.get('settings');
   const on = !!(settings && settings.sinAnuncios);
   await chrome.declarativeNetRequest
     .updateEnabledRulesets(on ? { enableRulesetIds: ['anuncios'] } : { disableRulesetIds: ['anuncios'] })
     .catch((e) => console.warn('CLYAR anuncios:', e));
+  actualizarMenuPermitir(on);
+  enCola(async () => {
+    const ya = (await chrome.scripting.getRegisteredContentScripts({ ids: [ID_ANUNCIOS] })).length > 0;
+    if (on && !ya) {
+      await chrome.scripting.registerContentScripts([{ id: ID_ANUNCIOS, matches: ['http://*/*', 'https://*/*'], js: ANUNCIOS_JS, runAt: 'document_end', allFrames: false, persistAcrossSessions: true }]);
+      inyectarAbiertas = true; // recién encendido: también en las pestañas que ya están abiertas
+    } else if (!on && ya) {
+      await chrome.scripting.unregisterContentScripts({ ids: [ID_ANUNCIOS] });
+    }
+    if (on && inyectarAbiertas) await anunciosEnAbiertas();
+  }, 'anuncios');
 }
+async function anunciosEnAbiertas() {
+  const pestanas = await chrome.tabs.query({ url: ['http://*/*', 'https://*/*'] });
+  await Promise.all(pestanas.map((t) => chrome.scripting.executeScript({ target: { tabId: t.id }, files: ANUNCIOS_JS }).catch(() => {})));
+}
+
+// «Permitir anuncios en esta web» (0.4.6 · F2): en el menú del botón derecho, solo con «Sin
+// anuncios» encendido. Es una casilla: marcada si la web de la pestaña activa está permitida.
+const dominioDe = (url) => {
+  try {
+    const u = new URL(url);
+    return /^https?:$/.test(u.protocol) ? u.hostname.replace(/^www\./, '') : '';
+  } catch (e) {
+    return '';
+  }
+};
+function actualizarMenuPermitir(on) {
+  chrome.contextMenus.update('clyar-permitir', { visible: !!on }, () => void chrome.runtime.lastError);
+}
+async function marcarMenuPermitir(url) {
+  const dominio = dominioDe(url);
+  if (!dominio) return;
+  const { sitiosPermitidos = [] } = await chrome.storage.local.get('sitiosPermitidos');
+  chrome.contextMenus.update('clyar-permitir', { checked: sitiosPermitidos.includes(dominio) }, () => void chrome.runtime.lastError);
+}
+async function cambiarPermitido(url, permitir) {
+  const dominio = dominioDe(url);
+  if (!dominio) return;
+  const { sitiosPermitidos = [] } = await chrome.storage.local.get('sitiosPermitidos');
+  const nueva = permitir ? [...new Set([...sitiosPermitidos, dominio])] : sitiosPermitidos.filter((d) => d !== dominio);
+  await chrome.storage.local.set({ sitiosPermitidos: nueva });
+}
+chrome.tabs.onActivated.addListener(({ tabId }) => {
+  chrome.tabs.get(tabId).then((t) => marcarMenuPermitir(t.url)).catch(() => {});
+});
+chrome.tabs.onUpdated.addListener((tabId, info, tab) => {
+  if (info.url && tab.active) marcarMenuPermitir(info.url).catch(() => {});
+});
 
 // Webs donde el usuario permite anuncios (por si una web deja de funcionar con el bloqueo)
 async function aplicarSitiosPermitidos() {
@@ -271,7 +334,8 @@ chrome.runtime.onInstalled.addListener(async ({ reason, previousVersion }) => {
   // Hasta la 0.4.4 un fallo de red se guardaba como «no hay pictograma» (pictoCache): se descarta
   // esa caché y se empieza otra («pictogramas») que solo guarda lo que ARASAAC contesta.
   if (reason === 'update') chrome.storage.local.remove('pictoCache').catch(() => {});
-  sincronizarAnuncios();
+  // (al recargar la extensión, el módulo de anuncios de las pestañas abiertas queda huérfano: se releva)
+  sincronizarAnuncios({ inyectarAbiertas: true });
   aplicarSitiosPermitidos();
   enCola(sincronizarArranque, 'arranque');
   enCola(sincronizarSitios, 'sitios fijados');
@@ -280,13 +344,17 @@ chrome.storage.onChanged.addListener((c, zona) => {
   if (zona !== 'local') return;
   if (c.settings) sincronizarAnuncios();
   if (c.settings || c.ultimoPerfil) leerPerfilAtajo().catch(() => {});
-  if (c.sitiosPermitidos) aplicarSitiosPermitidos();
+  if (c.sitiosPermitidos) {
+    aplicarSitiosPermitidos();
+    chrome.tabs.query({ active: true, lastFocusedWindow: true }).then(([t]) => t && marcarMenuPermitir(t.url)).catch(() => {});
+  }
   if (c.arranque) enCola(sincronizarArranque, 'arranque');
   if (c.sitiosFijados) enCola(sincronizarSitios, 'sitios fijados');
 });
 
 // Menú contextual (función aparte para poder probarla)
 function alMenu(info, tab) {
+  if (info.menuItemId === 'clyar-permitir') return cambiarPermitido((tab && tab.url) || info.pageUrl, !!info.checked);
   if (info.menuItemId === 'clyar-pictograma') {
     // la ventana busca cada palabra por separado (como mucho 3)
     return abrirPictos(String(info.selectionText || '').trim().split(/\s+/).slice(0, 3).join(' '));
@@ -552,7 +620,7 @@ const responderCon = (p, sendResponse) => {
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   const t = msg && msg.type;
   // Órdenes del panel y de la ventana de pictogramas, siempre con la pestaña indicada
-  if (t === 'clyar-aplicar') return responderCon(aplicarEn(msg.tabId, msg), sendResponse);
+  if (t === 'clyar-aplicar') return responderCon(aplicarEn(msg.tabId), sendResponse);
   if (t === 'clyar-desactivar') return responderCon(desactivarEn(msg.tabId), sendResponse);
   if (t === 'clyar-inyectar') return responderCon(inyectar(msg.tabId), sendResponse);
   // Consulta: nunca inyecta nada

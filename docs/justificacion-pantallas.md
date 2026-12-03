@@ -47,6 +47,7 @@ Una ayuda que sirve a un perfil puede **molestar** a otro. Por eso no se activan
   - En Alto Contraste los anuncios no respetan los colores elegidos.
 - Al bloquearse en la red, además, las páginas cargan antes.
 - Se puede apagar, o permitir una web concreta, para respetar el control del usuario.
+- **Solo título e interruptor** (0.4.6): una sola decisión, sin botones ni textos de más. Encendido, también oculta los huecos que deja la publicidad, sin pedir nada más; «Permitir anuncios en esta web», que se usa poco y solo cuando una web falla, pasa al menú del botón derecho.
 
 **Emojis e iconos de la web**: salen del texto y se ven en la ventana de pictogramas, igual que los pictogramas ARASAAC. El texto queda limpio y el apoyo visual sigue a un clic.
 
