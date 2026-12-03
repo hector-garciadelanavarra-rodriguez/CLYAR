@@ -68,9 +68,8 @@ Una ayuda que sirve a un perfil puede **molestar** a otro. Por eso no se activan
 | **Las 9 herramientas numeradas** (del 1 al 9), con solo una abierta a la vez | Siguen el orden del análisis de tareas. Los números dan un recorrido claro a usuarios no técnicos y facilitan explicarlo ("pulsa la 3"). Abrir una cierra la anterior para no saturar |
 | **Simplificar la página**: párrafos reescritos en Lectura Fácil, con "Ver original" | Es la necesidad principal del perfil: frases cortas y vocabulario sencillo (norma UNE 153101, nivel A2) |
 | **Tarjeta "Idea clave de esta sección"** | Da el resumen antes del detalle, para saber de qué trata el texto |
-| **Ventana aparte de pictogramas ARASAAC** (apartado «Iconos ARASAAC y pictogramas» y botón de la tarjeta de estado) | Un apoyo visual que ayuda a entender, no solo a decorar (conclusión de la encuesta). Va **fuera del texto**: la página y los resúmenes quedan limpios, sin imágenes que corten las frases, y el usuario decide cuándo consultarlos (control). Al pulsar un pictograma, la página baja hasta esa palabra y la ilumina |
+| **Ventana aparte de pictogramas ARASAAC** (herramienta 6, «Iconos ARASAAC y pictogramas») | Un apoyo visual que ayuda a entender, no solo a decorar (conclusión de la encuesta). Va **fuera del texto**: la página y los resúmenes quedan limpios, sin imágenes que corten las frases, y el usuario decide cuándo consultarlos (control). Al pulsar un pictograma, la página baja hasta esa palabra y la ilumina |
 | **Negrita en palabras clave** y letra Atkinson al 110 % | Permite localizar los datos rápido, el objetivo más repetido en la encuesta |
-| **Tarjeta "Estado del análisis ARASAAC"** | Muestra lo que CLYAR ha cambiado en la página. Da sensación de control |
 | **Botón "Escuchar"** fijo abajo | Apoyo auditivo opcional, sin quitar espacio |
 
 **Lo que no tiene y por qué**

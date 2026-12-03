@@ -87,13 +87,6 @@
         </div>`
       : '';
 
-  const estado = () => `
-    <section class="tarjeta tarjeta-estado" id="estado" aria-live="polite">
-      <div class="estado-cab"><strong>Estado del análisis ARASAAC</strong><span class="chip chip-suave" id="estado-nivel">Nivel A2</span></div>
-      <p id="estado-texto" class="estado-texto">Comprobando esta pestaña…</p>
-      <div class="estado-chips" id="estado-chips"></div>
-    </section>`;
-
   const resultado = () => `
     <section id="resultado" class="resultado" hidden aria-live="polite">
       <div class="resultado-cab"><strong id="resultado-titulo">Resumen</strong></div>
@@ -196,7 +189,6 @@
         ${anuncios()}
         ${opciones()}
         ${guia(ctx.guia)}
-        ${estado()}
         ${resultado()}
         ${titulo('Herramientas de lectura fácil', '<span class="titulo-extra">10 opciones</span>')}
         ${acordeon('lf-1', '📝', 'azul', 'Resumir o simplificar texto seleccionado', `
@@ -293,7 +285,6 @@
           <div class="botones">${boton('resumir-pagina', 'Resumen en 3 puntos')}${boton('esquema', 'Ver partes del texto', 'btn-sec')}</div>
         </section>
         ${resultado()}
-        ${estado()}
         ${titulo('Bloque de comprensión', '<span class="titulo-extra">4 herramientas</span>')}
         ${fila('resumir', '📝', 'azul', 'Resumir texto seleccionado')}
         ${fila('simplificar-seleccion', '✂️', 'verde', 'Simplificar texto seleccionado')}

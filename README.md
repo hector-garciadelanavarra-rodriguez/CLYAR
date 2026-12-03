@@ -46,8 +46,11 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 - **Elegir un perfil solo cambia cómo se ve la página** (letra, espaciado, colores). No simplifica, no marca palabras ni analiza el texto.
 - Empiezan **apagados** y se piden en el panel: simplificar la página, palabras difíciles, subrayar ideas principales, negritas en palabras clave, regla de lectura (Dislexia), Modo Teatro, Ocultar distracciones y Aviso para descansar (Foco TDAH), «Subrayar enlaces» (Alto Contraste), «Quitar emojis del texto» y la ventana de pictogramas.
 - **El mismo botón lo quita**: «Simplificar página» pasa a «↺ Quitar simplificación»; «Palabras difíciles», a «↺ Quitar palabras difíciles»; la ventana de pictogramas, a «✕ Cerrar ventana de pictogramas». Al quitarlo, la página queda como antes (los párrafos se devuelven sin recrear vídeos ni tuits incrustados).
-- **Datos de la página** (párrafos, palabras, tiempo de lectura): solo se cuentan al pulsar **«📊 Ver datos de la página»**, o mientras haya algo de lo anterior activo.
+- **Datos de la página** (párrafos y tiempo de lectura): solo los muestra la tarjeta «🎯 Tu lectura» de Foco TDAH, y solo mientras hay una simplificación, un resaltado o una lectura enfocada en marcha.
 - **Al actualizar desde la 0.4.5 o anterior**, CLYAR apaga una vez en tus ajustes guardados las ayudas que antes venían encendidas (negritas, regla, modo teatro, ocultar distracciones, avisos de pausa, subrayar enlaces y pictogramas). El resto de tu personalización (tamaño, colores, «Sin anuncios») se conserva.
+
+## Panel mínimo (versión 0.4.6)
+- **Sin tarjeta de estado**: Lectura Fácil y Foco TDAH ya no tienen la tarjeta «Estado del análisis ARASAAC» (nivel, párrafos adaptados, botón de pictogramas). Al simplificar, el panel avisa «Simplificando la página: los párrafos se adaptan según los lees.» y el botón pasa a «↺ Quitar simplificación». La ventana de pictogramas se abre desde la herramienta 6 («Iconos ARASAAC y pictogramas»).
 
 ## Qué hace cada parte
 | Archivo | Qué hace |

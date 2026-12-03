@@ -48,7 +48,6 @@ Después, cada frase pasa por la simplificación a Lectura Fácil:
 - **Base**: norma UNE 153101 EX de Lectura Fácil, nivel A2: frases cortas, una idea por frase, vocabulario cotidiano y apoyo de pictogramas.
 - **Diseño del panel**:
   - Las 9 herramientas numeradas en una lista, con solo una abierta a la vez.
-  - Tarjeta «Estado del análisis ARASAAC», que muestra cuánto se ha adaptado la página.
   - Botón «Escuchar» siempre visible.
 
 ### Dislexia (boceto 1)

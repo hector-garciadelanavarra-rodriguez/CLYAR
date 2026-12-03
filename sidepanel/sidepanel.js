@@ -730,7 +730,8 @@
         } else {
           const r = await enviar({ type: 'simplifyPage' });
           if (!r || !r.ok) throw new Error((r && r.error) || 'No se pudo simplificar la página.');
-          toast(`Adaptando ${r.total} párrafos a Lectura Fácil según bajas por la página…`, 'ok');
+          // (0.4.6 · F1) Sin contador en el panel: la adaptación es perezosa y un «N de M» se quedaría viejo
+          toast('Simplificando la página: los párrafos se adaptan según los lees.', 'ok');
         }
         await pintarEstadoYa();
         setTimeout(pintarEstado, 1500);
@@ -747,14 +748,6 @@
           if (!r || !r.ok) throw new Error((r && r.error) || 'No se pudo analizar el vocabulario.');
           toast(r.total ? `${r.total} palabras difíciles subrayadas. Pasa el ratón por encima.` : 'No hay palabras difíciles en esta página.', 'ok');
         }
-        await pintarEstadoYa();
-      }),
-
-    // (0.4.6) Contadores de la página (párrafos, minutos): solo cuando el usuario los pide
-    'ver-datos': (b) =>
-      conEspera(b, async () => {
-        const t = await pestana();
-        if (t) datosPedidos.add(t.id);
         await pintarEstadoYa();
       }),
 
@@ -970,12 +963,10 @@
     clearTimeout(temporizadorEstado);
     temporizadorEstado = setTimeout(pintarEstadoYa, 250);
   }
-  // (0.4.6) Estado de las acciones en esta pestaña (solo las marcas de CLYAR, sin analizar la página)
-  // y pestañas donde el usuario pidió los contadores con «Ver datos de la página»
+  // (0.4.6) Estado de las acciones en esta pestaña (solo las marcas de CLYAR, sin analizar la página).
+  // (0.4.6 · F1) Ya no hay tarjeta de estado: los contadores solo los usa «Tu lectura» de TDAH.
   let estadoAcc = {};
-  const datosPedidos = new Set();
   async function pintarEstadoYa() {
-    const caja = $('estado');
     const ep = await pintarActivo();
     let st = null;
     estadoAcc = {};
@@ -986,11 +977,9 @@
         /* la página se está recargando */
       }
       resaltando = !!estadoAcc.resaltado;
-      // Los contadores recorren la página: solo si el usuario los pidió o si ya hay en marcha una
-      // acción que la analiza (simplificar, resaltar, lectura enfocada)
-      const t = await pestana();
-      const pedidos = t && datosPedidos.has(t.id);
-      if (pedidos || estadoAcc.simplificada || estadoAcc.resaltado || estadoAcc.foco) {
+      // Los contadores recorren la página: solo en la vista TDAH y si ya hay en marcha una acción
+      // que la analiza (simplificar, resaltar, lectura enfocada)
+      if ($('tdah-lectura') && (estadoAcc.simplificada || estadoAcc.resaltado || estadoAcc.foco)) {
         try {
           st = await enviar({ type: 'stats' }, { inyectar: false });
         } catch (e) {
@@ -999,30 +988,6 @@
       }
     }
     pintarBotonesAcciones();
-    if (caja) {
-      const texto = $('estado-texto');
-      const chips = $('estado-chips');
-      if (!ep.apta) {
-        texto.textContent = 'Abre una noticia o un artículo para empezar.';
-        chips.innerHTML = '';
-      } else if (!ep.aplicada) {
-        // estado neutro: sin contadores
-        texto.textContent = 'CLYAR no está aplicado en esta pestaña.';
-        chips.innerHTML = '<button type="button" class="chip chip-btn" data-accion="aplicar-aqui">▶ Aplicar aquí</button>';
-      } else if (!st || !st.ok) {
-        // aplicado, sin contar nada: la página no se analiza hasta que se pide
-        texto.textContent = 'CLYAR está aplicado. Los datos de la página solo se cuentan si los pides.';
-        chips.innerHTML = '<button type="button" class="chip chip-btn" data-accion="ver-datos">📊 Ver datos de la página</button> <button type="button" class="chip chip-btn" data-accion="abrir-pictos">🧩 Ventana de pictogramas</button>';
-      } else {
-        texto.textContent = st.adaptados
-          ? `Texto simplificado a nivel A2.${st.pictos ? ` ${st.pictos} pictogramas disponibles en la ventana de pictogramas.` : ''}`
-          : `Página sin adaptar: ${st.parrafos} párrafos, unos ${st.minutos} min de lectura.`;
-        chips.innerHTML = `
-          <button type="button" class="chip chip-btn" data-accion="abrir-pictos">🧩 Ventana de pictogramas</button>
-          <span class="chip chip-suave">Párrafos adaptados: ${st.adaptados}/${st.parrafos}</span>
-          ${st.claves ? `<span class="chip chip-suave">Ideas clave: ${st.claves}</span>` : ''}`;
-      }
-    }
     if ($('tdah-lectura')) pintarFoco(estadoAcc.foco || (st && st.foco), st && st.ok ? st : null);
     pintarEstadoAnuncios(estadoAcc.ok ? estadoAcc : st);
     pintarControles();
