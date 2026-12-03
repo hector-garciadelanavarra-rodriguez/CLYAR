@@ -12,8 +12,8 @@ Generado por `node tests/informe-verbos.js`. Se reescribe en cada ejecución.
 | Conjunto | Frases | Sí | No (seguro) | Duda | Títulos |
 |---|---|---|---|---|---|
 | Frases originales del corpus | 162 | 143 (88.3 %) | 6 (3.7 %) | 13 (8.0 %) | 3 |
-| Frases nuevas del modo demo 0.4.1 (Lectura Fácil + resumen) | 148 | 109 (73.6 %) | 8 (5.4 %) | 31 (20.9 %) | 0 |
-| Salidas de IA simuladas | 21 | 11 (52.4 %) | 6 (28.6 %) | 4 (19.0 %) | 0 |
+| Frases nuevas del motor 0.4.1 (Lectura Fácil + resumen) | 148 | 109 (73.6 %) | 8 (5.4 %) | 31 (20.9 %) | 0 |
+| Salidas con fallos típicos (escritas a mano) | 21 | 11 (52.4 %) | 6 (28.6 %) | 4 (19.0 %) | 0 |
 
 ## Frases originales marcadas «sin verbo»
 
@@ -26,7 +26,7 @@ Son frases del texto de partida, así que sirven para comprobar si el detector s
 - «Artículo 5.» _(30_legal_lopd_art5.txt)_
 - «Deber de confidencialidad.» _(30_legal_lopd_art5.txt)_
 
-## Frases nuevas del modo demo 0.4.1 marcadas «sin verbo»
+## Frases nuevas del motor 0.4.1 marcadas «sin verbo»
 
 - «Completar sus disposiciones.» _(11_privacidad_lopd_art1.txt)_
 - «Completar sus disposiciones.» _(11_privacidad_lopd_art1.txt)_
@@ -37,14 +37,14 @@ Son frases del texto de partida, así que sirven para comprobar si el detector s
 - «2.» _(30_legal_lopd_art5.txt)_
 - «3.» _(30_legal_lopd_art5.txt)_
 
-## Salidas de IA simuladas marcadas «sin verbo»
+## Salidas escritas a mano marcadas «sin verbo»
 
-- «Por hacer historia.» _(simulada 1)_
-- «Por su trabajo.» _(simulada 1)_
-- «Por 3-2.» _(simulada 3)_
-- «En el último minuto.» _(simulada 3)_
-- «Para gestionar tu cuenta.» _(simulada 4)_
-- «Con el mismo grosor.» _(simulada 5)_
+- «Por hacer historia.» _(ejemplo 1)_
+- «Por su trabajo.» _(ejemplo 1)_
+- «Por 3-2.» _(ejemplo 3)_
+- «En el último minuto.» _(ejemplo 3)_
+- «Para gestionar tu cuenta.» _(ejemplo 4)_
+- «Con el mismo grosor.» _(ejemplo 5)_
 
 ## Frases originales en «duda» (sospechosas)
 
@@ -62,7 +62,7 @@ Son frases del texto de partida, así que sirven para comprobar si el detector s
 - «Estos procesos actúan en periodos geológicos de entre decenas de miles a varios millones de años.» _(26_wiki_cambio_climatico.txt)_
 - «2. Compete a los poderes públicos organizar y tutelar la salud pública a través de medidas preventivas y de las prestaciones y servicios necesarios.» _(28_legal_ce_art43.txt)_
 
-## Frases nuevas del modo demo 0.4.1 en «duda»
+## Frases nuevas del motor 0.4.1 en «duda»
 
 - «Así, adelanta la presión y cerrando los espacios por las bandas.» _(02_deportes_cronica_liga.txt)_
 - «Mientras que el Sierra Norte encadena cuatro jornadas sin ganar.» _(02_deportes_cronica_liga.txt)_
@@ -96,9 +96,9 @@ Son frases del texto de partida, así que sirven para comprobar si el detector s
 - «Así, regula la utilización del suelo de acuerdo con el interés general para impedir la especulación.» _(29_legal_ce_art47.txt)_
 - «Así, regula la utilización del suelo de acuerdo con el interés general para impedir la especulación.» _(29_legal_ce_art47.txt)_
 
-## Revisión completa de las salidas simuladas
+## Revisión completa de las salidas escritas a mano
 
-**Simulada 1** · no pasa la revisión
+**Ejemplo 1** · no pasa la revisión
 
 > El seleccionador sintió emoción. Sintió orgullo. Recibió el MARCA Leyenda. Es un premio importante. Por hacer historia. Lideró a España en el fútbol. Por su trabajo.
 
@@ -111,13 +111,13 @@ Son frases del texto de partida, así que sirven para comprobar si el detector s
 - **grave** `invento_frase`: Frase que no sale del original (trabajo) — «Por su trabajo.»
 - aviso `conector_perdido`: Se ha perdido una relación temporal
 
-**Simulada 2** · pasa la revisión
+**Ejemplo 2** · pasa la revisión
 
 > El seleccionador está muy emocionado y orgulloso. Ha recibido el premio MARCA Leyenda. Se lo han dado por hacer historia con la selección española.
 
 - aviso `invento_palabra`: Palabras que no están en el original: premio — «Ha recibido el premio MARCA Leyenda.»
 
-**Simulada 3** · no pasa la revisión
+**Ejemplo 3** · no pasa la revisión
 
 > El Ribera ganó el partido. Por 3-2. En el último minuto. Ante 32.000 personas.
 
@@ -127,7 +127,7 @@ Son frases del texto de partida, así que sirven para comprobar si el detector s
 - aviso `invento_palabra`: Palabras que no están en el original: gano — «El Ribera ganó el partido.»
 - **grave** `datos_perdidos`: Faltan datos del original: El Club Atlético Ribera, Deportivo Sierra Norte
 
-**Simulada 4** · no pasa la revisión
+**Ejemplo 4** · no pasa la revisión
 
 > La empresa usa tus datos. Para gestionar tu cuenta. Sin dárselos a otras empresas. Salvo si lo obliga la ley.
 
@@ -136,7 +136,7 @@ Son frases del texto de partida, así que sirven para comprobar si el detector s
 - **grave** `negacion_perdida`: El original tiene más negaciones que el texto adaptado
 - aviso `conector_perdido`: Se ha perdido una relación temporal
 
-**Simulada 5** · no pasa la revisión
+**Ejemplo 5** · no pasa la revisión
 
 > Pela las patatas. Córtalas en láminas finas. Con el mismo grosor.
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // CLYAR - informe del detector de verbo conjugado (lib/nlp.js) sobre el corpus.
-// Sirve para decidir si el detector es fiable antes de activar la regeneración con IA.
+// Sirve para comprobar que el detector es fiable antes de usarlo para revisar y reparar adaptaciones.
 //   node tests/informe-verbos.js   -> escribe tests/INFORME_VERBOS.md
 'use strict';
 const fs = require('fs');
@@ -25,17 +25,17 @@ const textos = fs
   .sort()
   .map((f) => ({ f, t: fs.readFileSync(path.join(dir, f), 'utf8').trim() }));
 
-// Salidas de IA simuladas (las del caso real y otras con fallos típicos)
-const SIMULADAS = [
+// Salidas con fallos típicos, escritas a mano (la del caso real del MARCA Leyenda y otras)
+const EJEMPLOS = [
   'El seleccionador sintió emoción. Sintió orgullo. Recibió el MARCA Leyenda. Es un premio importante. Por hacer historia. Lideró a España en el fútbol. Por su trabajo.',
   'El seleccionador está muy emocionado y orgulloso. Ha recibido el premio MARCA Leyenda. Se lo han dado por hacer historia con la selección española.',
   'El Ribera ganó el partido. Por 3-2. En el último minuto. Ante 32.000 personas.',
   'La empresa usa tus datos. Para gestionar tu cuenta. Sin dárselos a otras empresas. Salvo si lo obliga la ley.',
   'Pela las patatas. Córtalas en láminas finas. Con el mismo grosor.'
 ];
-// Texto de partida de cada salida simulada (para revisar() completo)
+// Texto de partida de cada ejemplo (para revisar() completo)
 const leerCorpus = (n) => fs.readFileSync(path.join(RAIZ, 'tests', 'corpus', n), 'utf8').trim();
-const SIMULADAS_ORIGINALES = [
+const EJEMPLOS_ORIGINALES = [
   leerCorpus('01_deportes_marca_leyenda.txt'),
   leerCorpus('01_deportes_marca_leyenda.txt'),
   leerCorpus('02_deportes_cronica_liga.txt').split('\n')[0],
@@ -61,7 +61,7 @@ const baseline = clasificar(
     return [...N.frases(lf), ...r.puntos.flatMap((p) => N.frases(p))].filter((x) => !orig.has(x)).map((x) => ({ f: x, origen: f }));
   })
 );
-const simuladas = clasificar(SIMULADAS.flatMap((s, i) => N.frases(s).map((x) => ({ f: x, origen: `simulada ${i + 1}` }))));
+const ejemplos = clasificar(EJEMPLOS.flatMap((s, i) => N.frases(s).map((x) => ({ f: x, origen: `ejemplo ${i + 1}` }))));
 
 const total = (r) => r.si.length + r.no.length + r.duda.length;
 const pct = (n, d) => (d ? ((100 * n) / d).toFixed(1) : '0.0');
@@ -83,8 +83,8 @@ const md = [
   '|---|---|---|---|---|---|',
   ...[
     ['Frases originales del corpus', originales],
-    ['Frases nuevas del modo demo 0.4.1 (Lectura Fácil + resumen)', baseline],
-    ['Salidas de IA simuladas', simuladas]
+    ['Frases nuevas del motor 0.4.1 (Lectura Fácil + resumen)', baseline],
+    ['Salidas con fallos típicos (escritas a mano)', ejemplos]
   ].map(([n, r]) => `| ${n} | ${total(r)} | ${r.si.length} (${pct(r.si.length, total(r))} %) | ${r.no.length} (${pct(r.no.length, total(r))} %) | ${r.duda.length} (${pct(r.duda.length, total(r))} %) | ${r.titulo.length} |`),
   '',
   '## Frases originales marcadas «sin verbo»',
@@ -93,28 +93,28 @@ const md = [
   '',
   lista(originales.no),
   '',
-  '## Frases nuevas del modo demo 0.4.1 marcadas «sin verbo»',
+  '## Frases nuevas del motor 0.4.1 marcadas «sin verbo»',
   '',
   lista(baseline.no),
   '',
-  '## Salidas de IA simuladas marcadas «sin verbo»',
+  '## Salidas escritas a mano marcadas «sin verbo»',
   '',
-  lista(simuladas.no),
+  lista(ejemplos.no),
   '',
   '## Frases originales en «duda» (sospechosas)',
   '',
   lista(originales.duda),
   '',
-  '## Frases nuevas del modo demo 0.4.1 en «duda»',
+  '## Frases nuevas del motor 0.4.1 en «duda»',
   '',
   lista(baseline.duda),
   '',
-  '## Revisión completa de las salidas simuladas',
+  '## Revisión completa de las salidas escritas a mano',
   '',
-  ...SIMULADAS.flatMap((s, i) => {
-    const r = Q.revisar(SIMULADAS_ORIGINALES[i], s);
+  ...EJEMPLOS.flatMap((s, i) => {
+    const r = Q.revisar(EJEMPLOS_ORIGINALES[i], s);
     return [
-      `**Simulada ${i + 1}** · ${r.ok ? 'pasa' : 'no pasa'} la revisión`,
+      `**Ejemplo ${i + 1}** · ${r.ok ? 'pasa' : 'no pasa'} la revisión`,
       '',
       `> ${s}`,
       '',
@@ -127,5 +127,5 @@ const md = [
 fs.writeFileSync(path.join(RAIZ, 'tests', 'INFORME_VERBOS.md'), md.join('\n'), 'utf8');
 console.log('Escrito tests/INFORME_VERBOS.md');
 console.log(`originales: ${total(originales)} frases, no=${originales.no.length}, duda=${originales.duda.length}`);
-console.log(`demo 0.4.1: ${total(baseline)} frases nuevas, no=${baseline.no.length}, duda=${baseline.duda.length}`);
-console.log(`simuladas: ${total(simuladas)} frases, no=${simuladas.no.length}, duda=${simuladas.duda.length}`);
+console.log(`motor 0.4.1: ${total(baseline)} frases nuevas, no=${baseline.no.length}, duda=${baseline.duda.length}`);
+console.log(`escritas a mano: ${total(ejemplos)} frases, no=${ejemplos.no.length}, duda=${ejemplos.duda.length}`);

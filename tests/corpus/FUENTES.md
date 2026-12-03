@@ -4,7 +4,7 @@
 
 - **Formato**: un archivo `.txt` en UTF-8 por texto, con un párrafo por línea.
 - **Referencias**: `tests/referencias/` tiene, para 10 textos, una adaptación a Lectura Fácil escrita a mano. Sirve para comparar, no es la única respuesta buena.
-  - La referencia del MARCA Leyenda es el «ejemplo de calidad» que dio el usuario. Añade la palabra «premio», que solo se acepta en la salida de la IA; el modo demo no puede añadir palabras que no estén en su tabla de paráfrasis.
+  - La referencia del MARCA Leyenda es el «ejemplo de calidad» que dio el usuario. Añade la palabra «premio», que el motor de CLYAR no puede añadir porque no está en su tabla de paráfrasis: es una referencia, no la salida esperada.
 - **Licencias**:
   - Los textos del BOE son de dominio público (art. 13 de la Ley de Propiedad Intelectual).
   - Los de Wikipedia tienen licencia CC BY-SA 4.0; se cita el artículo y la revisión.

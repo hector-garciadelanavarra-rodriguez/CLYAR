@@ -1,29 +1,42 @@
 #!/usr/bin/env node
-// CLYAR - pruebas unitarias del motor de texto. Sin dependencias.
+// CLYAR - pruebas unitarias del motor de texto, la voz y el repositorio. Sin dependencias.
 //   node tests/unit.js
+//   node tests/unit.js --actualizar-huella   (tras subir ClyarConfig.version: guarda la huella nueva)
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const crypto = require('crypto');
 
 const RAIZ = path.join(__dirname, '..');
 const leer = (p) => fs.readFileSync(path.join(RAIZ, p), 'utf8');
-const ctx = vm.createContext({ console, performance, structuredClone });
-for (const s of ['lib/config.js', 'lib/mock.js', 'lib/nlp.js', 'lib/calidad.js']) {
+// La síntesis de voz no existe en Node: SpeechSynthesisUtterance mínimo para lib/voz.js
+class SpeechSynthesisUtterance {
+  constructor(texto) {
+    this.text = texto;
+  }
+}
+const ctx = vm.createContext({ console, performance, structuredClone, setTimeout, clearTimeout, SpeechSynthesisUtterance });
+for (const s of ['lib/config.js', 'lib/mock.js', 'lib/motor.js', 'lib/voz.js', 'lib/nlp.js', 'lib/calidad.js']) {
   if (fs.existsSync(path.join(RAIZ, s))) vm.runInContext(leer(s), ctx, { filename: s });
 }
 const { ClyarNLP: N, ClyarCalidad: Q } = ctx;
 
 // ------------------------------------------------------------- mini arnés
+// Una prueba puede ser asíncrona (devuelve una promesa). Se ejecutan en cola, de una en una,
+// para que no se pisen (p. ej. dos pruebas que miran la caché del motor).
 let ok = 0;
 const fallos = [];
+let cola = Promise.resolve();
 function prueba(nombre, fn) {
-  try {
-    fn();
-    ok++;
-  } catch (e) {
-    fallos.push(`✗ ${nombre}\n    ${e.message}`);
-  }
+  cola = cola.then(async () => {
+    try {
+      await fn();
+      ok++;
+    } catch (e) {
+      fallos.push(`✗ ${nombre}\n    ${e.message}`);
+    }
+  });
 }
 function igual(real, esperado, msg = '') {
   const a = JSON.stringify(real);
@@ -169,9 +182,199 @@ prueba('reparar: respeta los interruptores de ClyarConfig', () => {
   ctx.ClyarConfig.aplicar({ reparar: { activo: true } });
 });
 
-// ------------------------------------------------------------------ informe
-console.log(`${ok} pruebas correctas, ${fallos.length} fallidas`);
-if (fallos.length) {
-  console.log(fallos.join('\n'));
-  process.exit(1);
+// ------------------------------------------------------------------ motor (lib/motor.js)
+const M = ctx.ClyarMotor;
+const Mock = ctx.ClyarMock;
+prueba('motor: devuelve { resultado, motor: "clyar" } con el mismo resultado que los algoritmos', async () => {
+  const largo = leer('tests/corpus/26_wiki_cambio_climatico.txt').trim();
+  const casos = [
+    ['simplificar', MARCA, Mock.simplificar(MARCA)],
+    ['resumir', largo, Mock.resumirCompleto(largo)],
+    ['ideaPrincipal', largo, Mock.ideaPrincipal(largo)],
+    ['ideasClave', largo, Mock.ideasClave(largo)],
+    ['vocabulario', largo, Mock.vocabulario(largo)],
+    ['esquema', largo.split('\n').filter(Boolean), Mock.esquema(largo.split('\n').filter(Boolean))]
+  ];
+  for (const [tarea, entrada, esperado] of casos) {
+    const r = await M[tarea](entrada, { perfil: 'lectura' });
+    igual(r.motor, 'clyar', tarea);
+    igual(r.resultado, esperado, tarea);
+  }
+});
+prueba('motor: la caché da el mismo resultado, no crece y devuelve copias', async () => {
+  const t = leer('tests/corpus/24_wiki_energia_solar.txt').trim();
+  const a = await M.resumir(t, { perfil: 'tdah' });
+  const n = M._tamCache();
+  a.resultado.puntos.push('cambiado fuera');
+  const b = await M.resumir(t, { perfil: 'tdah' });
+  igual(M._tamCache(), n, 'tamaño');
+  cierto(!b.resultado.puntos.includes('cambiado fuera'), 'la caché devolvió el mismo objeto');
+  igual(b.resultado, Mock.resumirCompleto(t));
+});
+prueba('motor: la clave cambia con la versión de la configuración, el perfil, la longitud y el texto', () => {
+  const k = (t, o) => M._clave('resumir', t, o);
+  const base = k('Un texto de prueba.', { perfil: 'lectura' });
+  igual(k('Un texto de prueba.', { perfil: 'lectura' }), base, 'misma entrada');
+  cierto(k('Un texto de prueba.', { perfil: 'dislexia' }) !== base, 'perfil');
+  cierto(k('Un texto de prueba. ', { perfil: 'lectura' }) !== base, 'longitud');
+  cierto(k('Un texto de pruebo.', { perfil: 'lectura' }) !== base, 'texto');
+  cierto(/\|19\|[0-9a-f]+$/.test(base), `la clave lleva la longitud y el hash: ${base}`);
+  const v = ctx.ClyarConfig.version;
+  ctx.ClyarConfig.version = v + 1;
+  const otra = k('Un texto de prueba.', { perfil: 'lectura' });
+  ctx.ClyarConfig.version = v;
+  cierto(otra !== base, 'versión');
+});
+prueba('motor: caché LRU de 200 como mucho', async () => {
+  for (let i = 0; i < 230; i++) await M.simplificar(`Frase número ${i} para llenar la caché del motor.`);
+  igual(M._tamCache(), 200);
+});
+
+// ------------------------------------------------------------------ huella del motor
+// Si cambia algo que afecta al resultado del motor (lib/mock.js, lib/motor.js o la configuración que
+// usan), hay que subir ClyarConfig.version para que la caché no devuelva resultados antiguos.
+// tests/huella-motor.json guarda { version, huella }. Excluidos de la huella: version, debug, estilos
+// (colores de la página) y motor.largoSegundoPlano (dónde se calcula, no qué sale).
+const ARCHIVOS_MOTOR = ['lib/mock.js', 'lib/motor.js'];
+function huellaMotor(textos, config) {
+  const c = JSON.parse(JSON.stringify(config));
+  delete c.version;
+  delete c.debug;
+  delete c.estilos;
+  if (c.motor) delete c.motor.largoSegundoPlano;
+  const h = crypto.createHash('sha256');
+  for (const t of textos) h.update(t.replace(/\r\n/g, '\n'));
+  h.update(JSON.stringify(c));
+  return h.digest('hex').slice(0, 16);
 }
+// 'ok' | 'subir-version' (cambió el motor y no la versión) | 'actualizar-huella' (versión nueva)
+function comprobarHuella(actual, guardado) {
+  if (actual.version !== guardado.version) return 'actualizar-huella';
+  return actual.huella === guardado.huella ? 'ok' : 'subir-version';
+}
+const RUTA_HUELLA = path.join(RAIZ, 'tests', 'huella-motor.json');
+const huellaActual = { version: ctx.ClyarConfig.version, huella: huellaMotor(ARCHIVOS_MOTOR.map(leer), ctx.ClyarConfig) };
+if (process.argv.includes('--actualizar-huella')) {
+  fs.writeFileSync(RUTA_HUELLA, JSON.stringify(huellaActual, null, 2) + '\n');
+  console.log(`Huella guardada: ${JSON.stringify(huellaActual)}`);
+}
+prueba('huella: un cambio del motor sin subir la versión se detecta', () => {
+  const cfg = { version: 3, debug: false, estilos: { a: 1 }, calidad: { activo: true }, motor: { largoSegundoPlano: 4000 } };
+  const g = { version: 3, huella: huellaMotor(['codigo'], cfg) };
+  igual(comprobarHuella({ version: 3, huella: huellaMotor(['codigo'], cfg) }, g), 'ok');
+  igual(comprobarHuella({ version: 3, huella: huellaMotor(['codigo cambiado'], cfg) }, g), 'subir-version', 'código');
+  igual(comprobarHuella({ version: 3, huella: huellaMotor(['codigo'], { ...cfg, calidad: { activo: false } }) }, g), 'subir-version', 'configuración');
+  igual(comprobarHuella({ version: 3, huella: huellaMotor(['codigo'], { ...cfg, estilos: { a: 2 }, debug: true, motor: { largoSegundoPlano: 9 } }) }, g), 'ok', 'lo que no afecta al resultado');
+  igual(comprobarHuella({ version: 4, huella: huellaMotor(['codigo cambiado'], cfg) }, g), 'actualizar-huella', 'versión subida');
+  igual(huellaMotor(['a\r\nb'], cfg), huellaMotor(['a\nb'], cfg), 'finales de línea');
+});
+prueba('huella: ClyarConfig.version está al día con el motor (tests/huella-motor.json)', () => {
+  cierto(fs.existsSync(RUTA_HUELLA), 'falta tests/huella-motor.json: node tests/unit.js --actualizar-huella');
+  const guardado = JSON.parse(fs.readFileSync(RUTA_HUELLA, 'utf8'));
+  const r = comprobarHuella(huellaActual, guardado);
+  if (r === 'subir-version') throw new Error(`el motor ha cambiado (huella ${huellaActual.huella}, guardada ${guardado.huella}): sube version en lib/config.js y luego ejecuta node tests/unit.js --actualizar-huella`);
+  if (r === 'actualizar-huella') throw new Error(`versión ${huellaActual.version} nueva (guardada ${guardado.version}): ejecuta node tests/unit.js --actualizar-huella`);
+});
+
+// ------------------------------------------------------------------ voz (lib/voz.js)
+const V = ctx.ClyarVoz;
+const voz = (name, lang, localService) => ({ name, lang, localService });
+prueba('voz: elige solo voces locales, primero es-ES', () => {
+  const remota = voz('Google español', 'es-ES', false);
+  igual(V.elegir([remota, voz('Microsoft Zira', 'en-US', true), voz('Microsoft Sabina', 'es-MX', true), voz('Microsoft Helena', 'es-ES', true)]).name, 'Microsoft Helena');
+  igual(V.elegir([remota, voz('Microsoft Sabina', 'es-MX', true)]).name, 'Microsoft Sabina', 'otra voz en español');
+  igual(V.elegir([voz('X', 'es_ES', true)]).name, 'X', 'lang con guion bajo');
+  igual(V.elegir([remota]), null, 'solo remota');
+  igual(V.elegir([voz('Microsoft Zira', 'en-US', true)]), null, 'solo en inglés');
+  igual(V.elegir([]), null, 'sin voces');
+});
+function sintesisFalsa(voces) {
+  const s = { habladas: [], getVoices: () => voces, cancel() {}, speak: (u) => s.habladas.push(u), addEventListener() {} };
+  return s;
+}
+prueba('voz: sin voces locales no habla y devuelve el mensaje claro', async () => {
+  const s = sintesisFalsa([voz('Google español', 'es-ES', false)]);
+  const r = await V.hablar(['Hola.', 'Adiós.'], {}, s);
+  igual(r.ok, false);
+  cierto(/No hay ninguna voz en español instalada/.test(r.error) && /voces locales/.test(r.error), r.error);
+  igual(s.habladas.length, 0);
+});
+prueba('voz: con voz local, cada frase lleva esa voz de forma explícita', async () => {
+  const helena = voz('Microsoft Helena', 'es-ES', true);
+  const s = sintesisFalsa([voz('Google español', 'es-ES', false), helena]);
+  const r = await V.hablar(['Hola.', 'Adiós.'], { rate: 1.2 }, s);
+  igual(r.ok, true);
+  igual(s.habladas.map((u) => [u.text, u.voice.name, u.lang, u.rate]), [['Hola.', 'Microsoft Helena', 'es-ES', 1.2], ['Adiós.', 'Microsoft Helena', 'es-ES', 1.2]]);
+});
+prueba('voz: espera a voiceschanged si la lista aún está vacía (máx. 1 s)', async () => {
+  let oyente = null;
+  let voces = [];
+  const s = { getVoices: () => voces, addEventListener: (ev, f) => (oyente = f) };
+  const p = V.voces(s, 1000);
+  setTimeout(() => {
+    voces = [voz('Microsoft Pablo', 'es-ES', true)];
+    oyente();
+  }, 20);
+  igual((await p).length, 1);
+  igual((await V.voces({ getVoices: () => [], addEventListener() {} }, 30)).length, 0, 'sin evento: vacía tras esperar');
+});
+
+// ---------------------------------------------------------- palabras prohibidas
+// El motor de CLYAR es un motor de algoritmos: ni la interfaz, ni el código, ni los comentarios, ni
+// la documentación hablan de otra tecnología. Se busca en la extensión, README.md, docs/ y tests/
+// (sin tests/corpus/, que son textos de prueba de terceros). CLAUDE.md guarda una sola regla que la
+// nombra, por eso no entra. Las palabras se montan por partes para que este archivo no dé positivo.
+const P = (...xs) => xs.join('');
+const PALABRAS = [P('I', 'A'), P('A', 'I'), P('Gem', 'ini'), P('Na', 'no'), P('Language', 'Model'), P('Summa', 'rizer'), P('L', 'LM'), P('G', 'PT'), P('Clau', 'de')];
+const LIMITE_ANTES = '(?<![\\p{L}\\p{N}_])';
+const LIMITE_DESPUES = '(?![\\p{L}\\p{N}_])';
+const PROHIBIDAS = [
+  new RegExp(`${LIMITE_ANTES}(${PALABRAS.join('|')})${LIMITE_DESPUES}`, 'u'), // mayúsculas exactas
+  new RegExp(P('modo', ' ', 'demo'), 'iu'),
+  new RegExp(`[\\p{L}\\p{N}_]-${P('i', 'a')}${LIMITE_DESPUES}`, 'u') // ids o clases acabados en «-ia»
+];
+const NO_MIRAR = new Set(['.git', '_metadata', 'node_modules', 'CLAUDE.md', path.join('tests', 'corpus'), path.join('tests', 'salida')]);
+const DE_TEXTO = /\.(js|mjs|html|css|json|md|txt|csv)$/i;
+function archivos(dir, rel = '') {
+  const out = [];
+  for (const e of fs.readdirSync(path.join(dir, rel), { withFileTypes: true })) {
+    const r = path.join(rel, e.name);
+    if (NO_MIRAR.has(r)) continue;
+    if (e.isDirectory()) out.push(...archivos(dir, r));
+    else if (DE_TEXTO.test(e.name)) out.push(r);
+  }
+  return out;
+}
+function buscarProhibidas(texto) {
+  const malas = [];
+  texto.split(/\r?\n/).forEach((l, i) => {
+    for (const re of PROHIBIDAS) {
+      const m = l.match(re);
+      if (m) malas.push(`${i + 1}: «${m[0]}»`);
+    }
+  });
+  return malas;
+}
+prueba('palabras prohibidas: el buscador las encuentra (límites de palabra y mayúsculas)', () => {
+  igual(buscarProhibidas(`usa ${PALABRAS[0]} local`).length, 1, 'palabra sola');
+  igual(buscarProhibidas(`(${PALABRAS[0]})`).length, 1, 'entre paréntesis');
+  igual(buscarProhibidas('Necesita la VÍA DE ALTA Y LA GUÍA, MEDIA hora y la tía'), [], 'no dentro de otras palabras ni en minúsculas');
+  igual(buscarProhibidas(`id="activar${'-'}${P('i', 'a')}"`).length, 1, 'id con -ia');
+  igual(buscarProhibidas(`Es el ${P('Modo', ' ', 'Demo')}`).length, 1, 'cualquier mayúscula');
+});
+prueba('palabras prohibidas: 0 en la extensión, README.md, docs/ y tests/', () => {
+  const lista = archivos(RAIZ);
+  cierto(lista.includes('README.md') && lista.includes(path.join('content', 'content.js')) && lista.some((f) => f.startsWith('docs')), 'faltan archivos en la búsqueda');
+  const malas = lista.flatMap((f) => buscarProhibidas(leer(f)).map((m) => `${f}:${m}`));
+  if (malas.length) throw new Error(`${malas.length} coincidencias:\n      ${malas.slice(0, 30).join('\n      ')}`);
+});
+
+// ------------------------------------------------------------------ informe
+(async () => {
+  await cola;
+  console.log(`${ok} pruebas correctas, ${fallos.length} fallidas`);
+  if (fallos.length) {
+    console.log(fallos.join('\n'));
+    process.exit(1);
+  }
+})();

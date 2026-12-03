@@ -1,5 +1,5 @@
-// CLYAR - motor simulado ("Modo demo").
-// Se usa cuando el ordenador no tiene la IA integrada de Chrome.
+// CLYAR - copia literal de lib/mock.js de la versión 0.4.1: línea base de tests/evaluar.js.
+// Solo cambia este comentario; el código no se toca, para poder comparar.
 // Funciona con cualquier texto en español usando reglas sencillas.
 (function () {
   'use strict';
