@@ -17,7 +17,7 @@
     t.textContent = texto;
     t.hidden = false;
     clearTimeout(toast.temporizador);
-    toast.temporizador = setTimeout(() => (t.hidden = true), 3000);
+    toast.temporizador = setTimeout(() => (t.hidden = true), Math.max(3000, texto.length * 60)); // tiempo para leerlo
   }
 
   function luminancia(hex) {
@@ -116,7 +116,12 @@
     return { boton: b, caja };
   }
 
-  // Rellena la imagen: ARASAAC (vía background, con caché) o icono estándar
+  // ARASAAC es la única función de CLYAR que usa internet: solo se le envía una palabra suelta
+  const SIN_CONEXION = 'Sin conexión: los pictogramas de ARASAAC necesitan internet. El resto de CLYAR funciona sin conexión.';
+  const SIN_SERVICIO = 'ARASAAC no responde ahora mismo. Prueba más tarde. El resto de CLYAR funciona igual.';
+
+  // Rellena la imagen: ARASAAC (vía service worker, con caché; llega como data:) o icono estándar.
+  // Devuelve 'si' | 'no' | 'sin-conexion' | 'servicio'
   async function ponerImagen(palabra, caja) {
     caja.classList.remove('cargando');
     if (ajustes.pictos.type === 'estandar') {
@@ -126,42 +131,42 @@
         caja.classList.add('vacio');
         caja.textContent = 'Sin icono';
       }
-      return !!emoji;
+      return emoji ? 'si' : 'no';
     }
     caja.classList.add('cargando');
     let r = null;
     try {
       r = await chrome.runtime.sendMessage({ type: 'arasaac', word: palabra });
     } catch (e) {
-      r = null;
+      r = { error: 'sin-conexion' };
     }
     caja.classList.remove('cargando');
     if (r && r.url) {
       const img = document.createElement('img');
       img.src = r.url;
       img.alt = '';
-      img.loading = 'lazy';
-      img.onerror = () => {
-        caja.classList.add('vacio');
-        caja.textContent = 'Sin conexión';
-      };
       caja.append(img);
-      return true;
+      return 'si';
     }
     caja.classList.add('vacio');
+    if (r && r.error) {
+      caja.textContent = r.error === 'servicio' ? 'Sin respuesta' : 'Sin conexión';
+      return r.error;
+    }
     caja.textContent = 'Sin pictograma';
-    return false;
+    return 'no';
   }
 
-  // Carga las imágenes de 4 en 4 para no saturar ARASAAC
+  // Carga las imágenes de 4 en 4 para no saturar ARASAAC. Cuenta cada resultado.
   async function cargarImagenes(lista) {
-    let encontradas = 0;
+    const cuenta = { si: 0, no: 0, 'sin-conexion': 0, servicio: 0 };
     for (let i = 0; i < lista.length; i += 4) {
       const res = await Promise.all(lista.slice(i, i + 4).map(([p, caja]) => ponerImagen(p, caja)));
-      encontradas += res.filter(Boolean).length;
+      res.forEach((x) => cuenta[x]++);
     }
-    return encontradas;
+    return cuenta;
   }
+  const mensajeDeFallo = (cuenta) => (cuenta['sin-conexion'] ? SIN_CONEXION : cuenta.servicio ? SIN_SERVICIO : '');
 
   // ------------------------------------------------------- palabras de la página
   async function cargar() {
@@ -224,11 +229,14 @@
       pendientes.push([p, caja]);
     });
     estado.textContent = '';
-    const encontradas = await cargarImagenes(pendientes);
+    const cuenta = await cargarImagenes(pendientes);
     if (id !== pidiendo) return;
-    if (!encontradas && ajustes.pictos.type === 'arasaac') {
+    if (mensajeDeFallo(cuenta)) {
       estado.className = 'estado error';
-      estado.textContent = navigator.onLine ? 'ARASAAC no ha devuelto pictogramas para estas palabras.' : 'Sin conexión con ARASAAC: comprueba tu conexión a internet.';
+      estado.textContent = cuenta.si ? `${mensajeDeFallo(cuenta)} Se ven los ${cuenta.si} pictogramas que ya estaban guardados.` : mensajeDeFallo(cuenta);
+    } else if (!cuenta.si && ajustes.pictos.type === 'arasaac') {
+      estado.className = 'estado error';
+      estado.textContent = 'ARASAAC no ha devuelto pictogramas para estas palabras.';
     }
   }
 
@@ -269,6 +277,8 @@
   }
 
   // ---------------------------------------------------------------- búsqueda
+  // Cada palabra por separado (como mucho 3): a ARASAAC nunca se le envía una frase
+  const palabrasDe = (q) => (String(q).normalize('NFC').match(/\p{L}+(?:-\p{L}+)*/gu) || []).map((p) => p.slice(0, 40)).slice(0, 3);
   async function buscar(q) {
     q = String(q || '').trim();
     if (!q) return;
@@ -277,10 +287,16 @@
     const rejilla = $('rejilla-busqueda');
     sec.hidden = false;
     rejilla.innerHTML = '';
-    const { boton, caja } = crearTarjeta(q);
-    rejilla.append(boton);
-    const ok = await ponerImagen(q, caja);
-    if (!ok) toast(`No hay pictograma para «${q}». Prueba con otra palabra.`);
+    const palabras = palabrasDe(q);
+    if (!palabras.length) return toast('Escribe una palabra (solo letras).');
+    const pendientes = palabras.map((p) => {
+      const { boton, caja } = crearTarjeta(p);
+      rejilla.append(boton);
+      return [p, caja];
+    });
+    const cuenta = await cargarImagenes(pendientes);
+    if (mensajeDeFallo(cuenta)) toast(mensajeDeFallo(cuenta));
+    else if (cuenta.no) toast(palabras.length === 1 ? `No hay pictograma para «${palabras[0]}». Prueba con otra palabra.` : 'Alguna palabra no tiene pictograma. Prueba con otra.');
   }
 
   // ---------------------------------------------------------------- eventos

@@ -241,6 +241,9 @@ chrome.runtime.onInstalled.addListener(async ({ reason, previousVersion }) => {
     const { settings } = await chrome.storage.local.get('settings');
     if (settings && settings.sinAnuncios) await chrome.storage.local.set({ settings: { ...settings, sinAnuncios: false } });
   }
+  // Hasta la 0.4.4 un fallo de red se guardaba como «no hay pictograma» (pictoCache): se descarta
+  // esa caché y se empieza otra («pictogramas») que solo guarda lo que ARASAAC contesta.
+  if (reason === 'update') chrome.storage.local.remove('pictoCache').catch(() => {});
   sincronizarAnuncios();
   aplicarSitiosPermitidos();
   enCola(sincronizarArranque, 'arranque');
@@ -258,7 +261,8 @@ chrome.storage.onChanged.addListener((c, zona) => {
 // Menú contextual (función aparte para poder probarla)
 function alMenu(info, tab) {
   if (info.menuItemId === 'clyar-pictograma') {
-    return abrirPictos(String(info.selectionText || '').trim().split(/s+/).slice(0, 3).join(' '));
+    // la ventana busca cada palabra por separado (como mucho 3)
+    return abrirPictos(String(info.selectionText || '').trim().split(/\s+/).slice(0, 3).join(' '));
   }
   if (!tab || !tab.id) return Promise.resolve();
   const task = info.menuItemId === 'clyar-resumir' ? 'resumir' : 'simplificar';
@@ -382,22 +386,38 @@ async function indicador(tabId, aplicada) {
 }
 
 // ---------- ARASAAC ----------
-const pictoCache = new Map();
+// La única función de CLYAR que usa la red, y es opcional (ventana de pictogramas). A ARASAAC solo se
+// envía UNA palabra suelta, nunca el texto de la página. Lo ya visto funciona sin conexión:
+//  - qué pictograma corresponde a cada palabra se guarda en chrome.storage.local («pictogramas»);
+//  - las imágenes se guardan con la Cache API (hasta MAX_IMAGENES) y se entregan como data:, así
+//    quien las muestra no pide nada a static.arasaac.org.
+// Un fallo de red NO se guarda: la palabra se vuelve a buscar cuando haya conexión.
+const pictoCache = new Map(); // palabra → { id } (hay pictograma) | null (ARASAAC dice que no hay)
+const CACHE_IMAGENES = 'clyar-pictogramas';
+const MAX_IMAGENES = 500;
+const urlImagen = (id) => `https://static.arasaac.org/pictograms/${id}/${id}_300.png`;
+
+// Una sola palabra (solo letras, con guion si lo lleva), como mucho 40 caracteres. Si llegan varias
+// (un nombre como «Real Madrid»), no se busca: con una sola de sus palabras saldría un pictograma
+// engañoso (el mapa de Ciudad Real). El buscador y el menú ya piden cada palabra por separado.
+function palabraSuelta(texto) {
+  const m = String(texto || '').normalize('NFC').match(/\p{L}+(?:-\p{L}+)*/gu);
+  return m && m.length === 1 ? m[0].slice(0, 40) : '';
+}
 
 function candidates(word) {
-  const w = word.toLowerCase().normalize('NFC');
+  const w = word.toLowerCase();
   const list = [w];
   if (w.endsWith('es') && w.length > 4) list.push(w.slice(0, -2));
   if (w.endsWith('s') && w.length > 3) list.push(w.slice(0, -1));
   return list;
 }
 
-// La caché guardada se lee una sola vez y se escribe agrupada (antes: lectura y
-// escritura completa en cada palabra)
+// La caché guardada se lee una sola vez y se escribe agrupada
 let cacheCargada = null;
 function cargarCache() {
   if (!cacheCargada) {
-    cacheCargada = chrome.storage.local.get('pictoCache').then(({ pictoCache: c }) => {
+    cacheCargada = chrome.storage.local.get('pictogramas').then(({ pictogramas: c }) => {
       for (const [k, v] of Object.entries(c || {})) if (!pictoCache.has(k)) pictoCache.set(k, v);
     });
   }
@@ -407,45 +427,90 @@ let temporizadorGuardado = null;
 function guardarCacheLuego() {
   clearTimeout(temporizadorGuardado);
   temporizadorGuardado = setTimeout(() => {
-    chrome.storage.local.set({ pictoCache: Object.fromEntries(pictoCache) }).catch(() => {});
+    chrome.storage.local.set({ pictogramas: Object.fromEntries(pictoCache) }).catch(() => {});
   }, 2000);
 }
 const buscando = new Map(); // la misma palabra pedida a la vez solo se busca una vez
 
+// → { id, url: 'data:…' } | null (no hay pictograma) | { error: 'sin-conexion' | 'servicio' }
 async function searchArasaac(word) {
-  const key = word.toLowerCase();
+  const palabra = palabraSuelta(word);
+  if (!palabra) return null;
+  const key = palabra.toLowerCase();
   await cargarCache();
-  if (pictoCache.has(key)) return pictoCache.get(key);
-  if (buscando.has(key)) return buscando.get(key);
-  const p = buscarEnArasaac(word, key).finally(() => buscando.delete(key));
-  buscando.set(key, p);
-  return p;
+  let info;
+  if (pictoCache.has(key)) info = pictoCache.get(key);
+  else {
+    if (!buscando.has(key)) buscando.set(key, buscarEnArasaac(palabra, key).finally(() => buscando.delete(key)));
+    info = await buscando.get(key);
+  }
+  if (!info || info.error) return info;
+  const url = await imagenDe(info.id);
+  return url ? { id: info.id, url } : { id: info.id, error: 'sin-conexion' };
 }
 
 async function buscarEnArasaac(word, key) {
-
   let result = null;
-  for (const c of candidates(word)) {
+  let fallo = null;
+  buscar: for (const c of candidates(word)) {
     for (const kind of ['bestsearch', 'search']) {
+      let r;
       try {
-        const r = await fetch(`https://api.arasaac.org/v1/pictograms/es/${kind}/${encodeURIComponent(c)}`);
-        if (!r.ok) continue;
-        const data = await r.json();
-        if (Array.isArray(data) && data.length) {
-          const id = data[0]._id;
-          result = { id, url: `https://static.arasaac.org/pictograms/${id}/${id}_300.png` };
-          break;
-        }
+        r = await fetch(`https://api.arasaac.org/v1/pictograms/es/${kind}/${encodeURIComponent(c)}`);
       } catch (e) {
-        // sin conexión: se devuelve null
+        fallo = 'sin-conexion'; // sin red: no se sigue probando
+        break buscar;
+      }
+      if (r.status >= 500) {
+        fallo = 'servicio';
+        continue;
+      }
+      if (!r.ok) continue; // 404: ARASAAC no tiene esa palabra
+      const data = await r.json().catch(() => null);
+      if (Array.isArray(data) && data.length) {
+        result = { id: data[0]._id };
+        break buscar;
       }
     }
-    if (result) break;
   }
-
+  // Solo se guarda lo que ARASAAC ha contestado: un pictograma, o «no hay» sin ningún fallo
+  if (!result && fallo) return { error: fallo };
   pictoCache.set(key, result);
   guardarCacheLuego();
   return result;
+}
+
+function base64(buf) {
+  const b = new Uint8Array(buf);
+  let s = '';
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+// La imagen del pictograma como data:, desde la caché o (si hay red) desde ARASAAC
+async function imagenDe(id) {
+  const cache = await caches.open(CACHE_IMAGENES);
+  const url = urlImagen(id);
+  let resp = await cache.match(url);
+  if (!resp) {
+    try {
+      const r = await fetch(url);
+      if (!r.ok) return null;
+      await cache.put(url, r.clone());
+      resp = r;
+      recortarImagenes(cache);
+    } catch (e) {
+      return null; // sin conexión y aún no vista
+    }
+  }
+  const tipo = resp.headers.get('content-type') || 'image/png';
+  return `data:${tipo};base64,${base64(await resp.arrayBuffer())}`;
+}
+
+// Como mucho MAX_IMAGENES: se borran las más antiguas
+async function recortarImagenes(cache) {
+  const claves = await cache.keys();
+  for (const k of claves.slice(0, Math.max(0, claves.length - MAX_IMAGENES))) await cache.delete(k);
 }
 
 // Respuesta común de las órdenes sobre una pestaña: { ok } o { ok: false, error }
