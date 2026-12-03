@@ -48,7 +48,7 @@ Después, cada frase pasa por la simplificación a Lectura Fácil:
 - **Base**: norma UNE 153101 EX de Lectura Fácil, nivel A2: frases cortas, una idea por frase, vocabulario cotidiano y apoyo de pictogramas.
 - **Diseño del panel**:
   - Las 9 herramientas numeradas en una lista, con solo una abierta a la vez.
-  - Botón «Escuchar» siempre visible.
+  - Herramienta 10 «Escuchar la página» (desde la 0.4.6, ya no hay un botón «Escuchar» repetido en el pie).
 
 ### Dislexia (boceto 1)
 - **Qué les afecta**:
@@ -90,7 +90,7 @@ Después, cada frase pasa por la simplificación a Lectura Fácil:
     - Ocultar anuncios y barras laterales.
     - Negrita en palabras clave para leer «en diagonal».
     - **Avisos de pausa** configurables (10, 15 o 20 minutos).
-    - Botón «Colapsar panel» para quedarse solo con el texto.
+    - Para quedarse solo con el texto, el panel se cierra con el botón de panel lateral de Chrome (desde la 0.4.6 ya no hay botón «Colapsar panel»).
 
 ### Alto Contraste (boceto 4)
 - **Para quién**: baja visión, sensibilidad a la luz y daltonismo.

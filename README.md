@@ -16,7 +16,7 @@ Para probar con el artículo de ejemplo (`demo/articulo.html`) abriéndolo como 
 ## Cómo se aplica CLYAR (versión 0.4.4: arranque a petición)
 - **CLYAR no hace nada en una página hasta que tú lo pides en esa pestaña.** Al abrir una web no se carga ningún script de CLYAR: coste cero. Única excepción, elegida por ti: con **«🚫 Sin anuncios»** encendido se carga en cada página el pequeño módulo que oculta los huecos de anuncios (`content/anuncios.js`, 14,5 KB; ver «Sin anuncios»).
 - Formas de pedirlo, siempre disponibles:
-  - **Panel lateral** (icono de CLYAR): elegir un perfil, cambiar un ajuste de lectura o visual, el botón de la cabecera («▶ Activar» / «⏸ Pausar», desde la 0.4.6) o «▶ Aplicar aquí».
+  - **Panel lateral** (icono de CLYAR): elegir un perfil, cambiar un ajuste de lectura o visual, el botón de la cabecera («▶ Activar» / «⏸ Pausar», desde la 0.4.6).
   - **Botón derecho** sobre un texto seleccionado: «Simplificar con CLYAR», «Resumir con CLYAR» (solo pone la tarjeta con el resultado, no cambia el resto de la página) y «Ver pictograma de…».
   - **Atajo de teclado Alt+Mayús+L**: si CLYAR está aplicado en la pestaña, lo quita; si no, aplica el último perfil que usaste. Si nunca has elegido perfil, abre el panel. Se puede cambiar en `chrome://extensions/shortcuts`.
 - **Cada pestaña va por su cuenta**: tus preferencias se guardan para todo el navegador, pero solo se aplican en la pestaña donde lo pides. Si cambias un ajuste, cambia en la pestaña que estás viendo; las demás pestañas con CLYAR se ponen al día cuando vuelves a ellas.
@@ -50,6 +50,8 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 - **Al actualizar desde la 0.4.5 o anterior**, CLYAR apaga una vez en tus ajustes guardados las ayudas que antes venían encendidas (negritas, regla, modo teatro, ocultar distracciones, avisos de pausa, subrayar enlaces y pictogramas). El resto de tu personalización (tamaño, colores, «Sin anuncios») se conserva.
 
 ## Panel mínimo (versión 0.4.6)
+- **Pie mínimo**: en Lectura Fácil, Dislexia y Foco TDAH, solo «↺ Restablecer vista» y «🔒 En tu equipo»; en Alto Contraste y sin perfil, solo «🔒 En tu equipo». Fuera «Compatibilidad WCAG AAA», «🔊 Escuchar» (la voz está en «Escuchar la página» de cada vista), «Colapsar panel» y «Ayuda y soporte».
+- **«Ver guía de CLYAR»**: botón derecho sobre el icono de CLYAR. Abre el panel y vuelve a mostrar la guía del perfil abierto desde el paso 1 (sin perfil, recuerda que hay que elegir uno).
 - **Tarjeta «Sin anuncios»**: solo el título y el interruptor. Los huecos se limpian siempre que está encendido (ver «Sin anuncios»); «Permitir anuncios en esta web» está en el menú del botón derecho.
 - **Sin tarjeta de estado**: Lectura Fácil y Foco TDAH ya no tienen la tarjeta «Estado del análisis ARASAAC» (nivel, párrafos adaptados, botón de pictogramas). Al simplificar, el panel avisa «Simplificando la página: los párrafos se adaptan según los lees.» y el botón pasa a «↺ Quitar simplificación». La ventana de pictogramas se abre desde la herramienta 6 («Iconos ARASAAC y pictogramas»).
 

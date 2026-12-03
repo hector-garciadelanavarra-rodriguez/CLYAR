@@ -116,20 +116,20 @@
     lectura: [
       'Elige una herramienta de la lista numerada. Solo se abre una a la vez.',
       'Selecciona un texto en la página y pulsa «Resumir selección» o «Simplificar selección» aquí, o usa el botón derecho del ratón.',
-      'Pulsa «🧩 Pictogramas» para ver los pictogramas ARASAAC en una ventana aparte.',
+      'Para ver los pictogramas ARASAAC en una ventana aparte, abre la herramienta 6.',
       '«↺ Restablecer vista» deja la página como estaba.'
     ],
     dislexia: [
-      'La regla visual acompaña cada línea sin fatiga. Mueve el ratón por el texto.',
       'Pulsa «Reproducir» para escuchar el texto mientras lo lees.',
       'En «Personalizar texto» puedes cambiar la fuente, el tamaño y el espacio.',
+      'Ahí mismo puedes encender la regla de lectura: una banda de color que acompaña cada línea.',
       '«↺ Restablecer vista» deja la página como estaba.'
     ],
     tdah: [
-      'Modo concentración: navega párrafo a párrafo con las flechas ↑ ↓.',
+      'Pulsa «▶ Empezar lectura enfocada» para leer párrafo a párrafo con las flechas ↑ ↓.',
       'Empieza por «Resumen en 3 puntos» para saber de qué va el texto.',
       'Solo se abre un menú a la vez, para no distraerte.',
-      'Te avisaremos para hacer pausas cortas. Puedes cambiarlo en «Resaltar ideas clave».'
+      'Si quieres un aviso para descansar, actívalo en «Resaltar ideas clave».'
     ],
     contraste: [
       'Ajusta colores, grosor y tamaño en vivo. Los cambios se ven al momento.',
@@ -816,7 +816,6 @@
       enviar({ type: 'focusRead' }, { inyectar: false })
         .then((r) => r && r.error && toast(r.error, 'error'))
         .catch(() => {}),
-    colapsar: () => window.close(),
 
     // --- Alto contraste
     'guardar-tema': async () => {
@@ -869,16 +868,6 @@
       }
     },
 
-    // Ayuda: vuelve a mostrar la guía paso a paso del perfil actual
-    ayuda: async () => {
-      const id = ajustes.profile;
-      if (!id) return toast('Pulsa uno de los 4 perfiles para ver sus opciones. Púlsalo otra vez para cerrarlo.');
-      delete guiasVistas[id];
-      pasoGuia[id] = 0;
-      await chrome.storage.local.set({ guiasVistas });
-      montarVista();
-    },
-
     'tuto-sig': async () => {
       const id = ajustes.profile;
       pasoGuia[id] = (pasoGuia[id] || 0) + 1;
@@ -891,6 +880,30 @@
       reemplazarGuia(ajustes.profile);
     }
   };
+
+  // (0.4.6 · F3) «Ver guía de CLYAR» (menú del icono de la extensión, background.js) sustituye a
+  // «Ayuda y soporte» del pie: vuelve a mostrar desde el paso 1 la guía del perfil abierto.
+  async function verGuia() {
+    const id = ajustes.profile;
+    if (!id || !GUIAS[id]) return toast('Pulsa uno de los 4 perfiles para ver sus opciones. Púlsalo otra vez para cerrarlo.');
+    delete guiasVistas[id];
+    pasoGuia[id] = 0;
+    await chrome.storage.local.set({ guiasVistas });
+    montarVista();
+    const g = $('guia');
+    if (g) {
+      g.scrollIntoView({ block: 'nearest' });
+      g.querySelector('[data-accion="tuto-sig"]').focus();
+    }
+  }
+  // El service worker deja el pedido en chrome.storage.session (verGuia): lo atiende el panel abierto,
+  // o este al abrirse; el primero que lo lee lo borra
+  async function atenderPedidoGuia() {
+    const { verGuia: pedido } = await chrome.storage.session.get('verGuia');
+    if (!pedido) return;
+    await chrome.storage.session.remove('verGuia');
+    await verGuia();
+  }
 
   function reemplazarGuia(id) {
     const g = $('guia');
@@ -1204,7 +1217,10 @@
   });
 
   // Estado de las pestañas (lo cambia el service worker: atajo, sitios fijados, arranque automático)
-  chrome.storage.session.onChanged.addListener(() => pintarEstado());
+  chrome.storage.session.onChanged.addListener((c) => {
+    if (c.verGuia && c.verGuia.newValue) return atenderPedidoGuia();
+    pintarEstado();
+  });
 
   chrome.storage.onChanged.addListener(async (c, zona) => {
     if (zona !== 'local') return;
@@ -1221,4 +1237,5 @@
   });
 
   montarVista();
+  atenderPedidoGuia();
 })();

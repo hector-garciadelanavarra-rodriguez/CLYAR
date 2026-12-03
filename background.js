@@ -22,6 +22,12 @@ chrome.runtime.onInstalled.addListener(() => {
       title: 'Ver pictograma de «%s»',
       contexts: ['selection']
     });
+    // (0.4.6 · F3) Sustituye a «Ayuda y soporte» del pie del panel
+    chrome.contextMenus.create({
+      id: 'clyar-guia',
+      title: 'Ver guía de CLYAR',
+      contexts: ['action']
+    });
     // (0.4.6 · F2) Sustituye al enlace del panel; solo se ve con «Sin anuncios» encendido
     chrome.contextMenus.create({
       id: 'clyar-permitir',
@@ -354,6 +360,11 @@ chrome.storage.onChanged.addListener((c, zona) => {
 
 // Menú contextual (función aparte para poder probarla)
 function alMenu(info, tab) {
+  if (info.menuItemId === 'clyar-guia') {
+    // sidePanel.open solo vale dentro del gesto del usuario y antes de esperar a nada
+    const abrir = tab && tab.id ? chrome.sidePanel.open({ tabId: tab.id }).catch(avisar('panel')) : Promise.resolve();
+    return Promise.all([abrir, chrome.storage.session.set({ verGuia: Date.now() })]);
+  }
   if (info.menuItemId === 'clyar-permitir') return cambiarPermitido((tab && tab.url) || info.pageUrl, !!info.checked);
   if (info.menuItemId === 'clyar-pictograma') {
     // la ventana busca cada palabra por separado (como mucho 3)

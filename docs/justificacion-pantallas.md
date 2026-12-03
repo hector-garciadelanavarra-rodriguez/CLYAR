@@ -21,12 +21,14 @@ Una ayuda que sirve a un perfil puede **molestar** a otro. Por eso no se activan
   - Logo.
   - Un solo botón, **«▶ Activar» / «⏸ Pausar»**, que aplica o quita CLYAR en la pestaña. La etiqueta dice lo que hará al pulsarlo.
   - **Por qué**: en un panel estrecho la cabecera ocupaba 2 o 3 líneas. Ahora la acción principal se ve sola y grande (44×44 px como mínimo).
-- **Pie del panel**: etiqueta **🔒 En tu equipo**. El texto se procesa en el ordenador con el motor de CLYAR y no sale de él; se indica por transparencia (requisito 16).
+- **Pie del panel, mínimo** (0.4.6): en Lectura Fácil, Dislexia y Foco TDAH, **«↺ Restablecer vista»** y la etiqueta **🔒 En tu equipo**; en Alto Contraste y sin perfil, solo la etiqueta.
+  - «En tu equipo»: el texto se procesa en el ordenador con el motor de CLYAR y no sale de él; se indica por transparencia (requisito 16).
+  - **Por qué se quitó lo demás**: «Compatibilidad WCAG AAA» era una etiqueta fija que no medía nada (la comprobación real está en Alto Contraste); «🔊 Escuchar» repetía la herramienta «Escuchar la página»; «Colapsar panel» repetía el botón de panel lateral de Chrome; «Ayuda y soporte» pasa a **«Ver guía de CLYAR»** en el menú del icono de la extensión (botón derecho), para que el panel quede limpio.
 - **Voz**: un apartado **«🔊 Escuchar la página»** en Lectura Fácil y Foco TDAH. Dislexia ya tenía su lector destacado.
 - **Las 4 tarjetas de perfil arriba**. Al pulsar una se abren sus opciones y al pulsarla otra vez se cierran.
   - **Por qué**: control y libertad del usuario (heurística de Nielsen). Siempre se puede cambiar o salir.
-- **Guía de 4 pasos con "Saltar tutorial"** (requisito 17). Su contenido es distinto en cada perfil.
-- **"↺ Restablecer vista"** siempre visible y **"Ver original"** en cada párrafo adaptado.
+- **Guía de 4 pasos con "Saltar tutorial"** (requisito 17). Su contenido es distinto en cada perfil. Se vuelve a ver con **«Ver guía de CLYAR»** (botón derecho sobre el icono de CLYAR), desde el paso 1 y con el foco en «Siguiente».
+- **"↺ Restablecer vista"** siempre visible (en el pie; en Alto Contraste, junto a «Deshacer») y **"Ver original"** en cada párrafo adaptado.
   - **Por qué**: la mitad de los encuestados abandonaría la herramienta si no pudiera volver al texto original con un botón.
 - **Mensajes de confirmación y de error** con el motivo y una solución: "Guardado ✓", "Texto muy corto, selecciona un párrafo"… (requisitos 11 y 12).
 - **Accesibilidad básica en todas las pantallas**:
@@ -71,7 +73,7 @@ Una ayuda que sirve a un perfil puede **molestar** a otro. Por eso no se activan
 | **Tarjeta "Idea clave de esta sección"** | Da el resumen antes del detalle, para saber de qué trata el texto |
 | **Ventana aparte de pictogramas ARASAAC** (herramienta 6, «Iconos ARASAAC y pictogramas») | Un apoyo visual que ayuda a entender, no solo a decorar (conclusión de la encuesta). Va **fuera del texto**: la página y los resúmenes quedan limpios, sin imágenes que corten las frases, y el usuario decide cuándo consultarlos (control). Al pulsar un pictograma, la página baja hasta esa palabra y la ilumina |
 | **Negrita en palabras clave** y letra Atkinson al 110 % | Permite localizar los datos rápido, el objetivo más repetido en la encuesta |
-| **Botón "Escuchar"** fijo abajo | Apoyo auditivo opcional, sin quitar espacio |
+| **Herramienta 10 «Escuchar la página»** | Apoyo auditivo opcional, dentro de la lista numerada como las demás herramientas (0.4.6: ya no se repite en el pie) |
 
 **Lo que no tiene y por qué**
 - **Sin regla de lectura.** Este usuario no pierde las líneas al leer; su problema es entender el texto. Una banda moviéndose con el ratón sería un elemento visual más sin ningún beneficio.
@@ -113,7 +115,6 @@ Una ayuda que sirve a un perfil puede **molestar** a otro. Por eso no se activan
 | **Menús exclusivos**: solo uno abierto a la vez | Menos información en pantalla y menos sensación de estar perdido |
 | **Sin animaciones** en el panel | El movimiento es una distracción más |
 | **Aviso de pausa** cada 10, 15 o 20 minutos, con un refuerzo positivo ("¡Buen trabajo!") | Las pausas cortas ayudan a mantener la atención sostenida |
-| **"Colapsar panel (dejar solo texto)"** | El propio panel también puede distraer; así queda solo el texto |
 | **Negrita en palabras clave** | Permite una lectura "en diagonal" para volver a encontrar el hilo |
 
 **Lo que no tiene y por qué**

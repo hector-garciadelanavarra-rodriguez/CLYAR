@@ -160,9 +160,11 @@
     </details>`;
 
   const restablecer = () => `<button type="button" class="btn btn-reset" data-accion="reset">↺ Restablecer vista</button>`;
-  // «En tu equipo» (0.4.5) vive en el pie desde la 0.4.6: sale en todas las vistas
+  // «En tu equipo» (0.4.5) vive en el pie desde la 0.4.6: sale en todas las vistas.
+  // (0.4.6 · F3) Sin «Ayuda y soporte»: la guía se vuelve a abrir con «Ver guía de CLYAR» en el menú
+  // del icono de la extensión (botón derecho).
   const pieInfo = () => `
-    <div class="pie-info"><span id="en-equipo" role="note" aria-label="Procesado en tu equipo" title="El texto se procesa en tu ordenador con el motor de CLYAR. No sale de tu equipo."><span aria-hidden="true">🔒</span> En tu equipo</span><button type="button" class="btn-link" data-accion="ayuda">Ayuda y soporte</button></div>`;
+    <div class="pie-info"><span id="en-equipo" role="note" aria-label="Procesado en tu equipo" title="El texto se procesa en tu ordenador con el motor de CLYAR. No sale de tu equipo."><span aria-hidden="true">🔒</span> En tu equipo</span></div>`;
 
   // ================================================================ VISTAS
 
@@ -205,7 +207,8 @@
         ${acordeon('lf-9', '⇆', 'verde', 'Comparar con el original', `
           <p class="nota">Abre el texto original y el adaptado lado a lado.</p>${boton('comparar', 'Comparar')}`, { num: 9, grupo: g })}
         ${acordeon('lf-10', '🔊', 'morado', 'Escuchar la página', escuchar(), { num: 10, grupo: g })}`,
-      pie: `<div class="pie-fila"><span class="chip chip-suave">Compatibilidad WCAG AAA</span>${boton('voz', '🔊 Escuchar', 'btn-pri btn-peq')}</div>${restablecer()}${pieInfo()}`
+      // (0.4.6 · F3) Pie mínimo: la voz está en la herramienta 10
+      pie: `${restablecer()}${pieInfo()}`
     };
   }
 
@@ -301,7 +304,8 @@
           ${interruptor('data-accion-toggle="resaltar"', 'Resaltar ideas clave', 'Marca las palabras importantes')}
           ${seg('pausas', [[0, 'No'], [10, '10 min'], [15, '15 min'], [20, '20 min']], 'Aviso para descansar', { num: true })}`, { grupo: g, open: true })}
         ${fila('comparar', '⇆', 'verde', 'Comparar con el original')}`,
-      pie: `<div class="pie-fila">${boton('colapsar', '⇥ Colapsar panel (dejar solo texto)', 'btn-sec btn-ancho')}</div>${restablecer()}${pieInfo()}`
+      // (0.4.6 · F3) Pie mínimo: el panel se cierra con el botón de panel lateral de Chrome
+      pie: `${restablecer()}${pieInfo()}`
     };
   }
 
