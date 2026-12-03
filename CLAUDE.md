@@ -1,6 +1,6 @@
 # CLYAR · Estado del proyecto (leer antes de tocar nada)
 
-Este archivo es el traspaso entre sesiones de Claude. Claude Code lo carga solo al abrir esta carpeta.
+Este archivo es el traspaso entre sesiones de trabajo: se carga solo al abrir esta carpeta.
 El `README.md` es para las personas (instalar, probar, qué hace cada archivo). Este archivo recoge el estado del trabajo, las decisiones tomadas y lo pendiente.
 
 ## ⚠️ Regla obligatoria: mantener este archivo al día
@@ -23,7 +23,7 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
 ## Restricciones y preferencias del usuario (respetarlas siempre)
 - Código: **HTML, CSS y JS plano, sin build** (sin npm, bundlers ni frameworks).
 - **Coste 0 y sin mantenimiento**:
-  - **SIN IA** (decisión del 02/12/2026, manda sobre lo anterior): ni Gemini Nano, ni Prompt API, ni Summarizer, ni modelos, ni servicios externos de texto. Todo el texto se procesa con algoritmos y reglas deterministas, 100 % local: el «motor de CLYAR». Se quita en la 0.4.5 (Etapa 2); hasta entonces `lib/ai.js` sigue como estaba.
+  - **Regla fija (02-03/12/2026): sin IA.** Ni Gemini Nano, ni Prompt API, ni Summarizer, ni modelos, ni servicios externos de texto. El texto lo procesa el **motor de CLYAR** (algoritmos y reglas, 100 % local). Esta línea es la ÚNICA mención permitida en el proyecto: ni en la interfaz, ni en nombres internos, comentarios, mensajes, README, `docs/` o tests (lo comprueba `node tests/unit.js`). Lo que pida la Práctica 3 sobre cómo se desarrolló el proyecto va solo en la memoria del equipo.
   - Sin servidores, claves, modelos ni listas actualizables. Diccionarios y tablas empaquetados y estáticos. Excepciones documentadas: ARASAAC (red, opcional) y las reglas de anuncios por dominios.
   - **Sin EasyList ni listas externas** (por licencias).
 - **Nada se ejecuta sin que el usuario lo pida** (02/12/2026): CLYAR no actúa en una página hasta que se pide en esa pestaña; cada botón ejecuta siempre el mismo algoritmo con parámetros fijos (tabla en `lib/config.js`, Etapa 3).
@@ -35,6 +35,7 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
   - Desde el 24/11/2026 la carpeta es un **repositorio git local** (rama `main`, sin remoto ni push).
   - **Desde el 03/12/2026 el proyecto está en `C:\Users\Administrador\proyectos\proyecto_1`**, fuera de OneDrive, con su `.git` dentro. Todo es local; no hay nube ni scripts de copia (ver «Copia de seguridad»).
   - El usuario autorizó **un commit por fase** del plan 0.5.0 y, el 02/12/2026, **un commit por punto** de cada etapa (0.4.4, 0.4.5, 0.5.0).
+  - **Commits sin línea de coautoría** y **nunca reescribir el historial** (03/12/2026).
   - Antes de cada etapa: **plan corto y esperar su OK**. Al terminar: qué cambió, archivos, pruebas, capturas y qué no se pudo verificar.
 - Nunca aceptar avisos de cookies o consentimiento en webs de terceros en nombre del usuario.
 - No meter datos personales del usuario en peticiones externas.
@@ -42,11 +43,7 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
 ## Orden de trabajo (03/12/2026, manda sobre lo anterior)
 Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. Commits pequeños. Al terminar cada bloque: qué cambió, archivos, resultados y qué NO se pudo verificar.
 1. Mover el proyecto fuera de OneDrive — **hecho el 03/12/2026** (ver «Copia de seguridad»).
-2. **Etapa 2 (0.4.5)**: como se aprobó el 03/12/2026, con estos añadidos:
-   - el motor de texto es un **motor de algoritmos**: ninguna relación con la otra tecnología ni en interfaz, nombres internos, comentarios, mensajes o docs. Se renombran identificadores, el tipo de mensaje del content script, el valor `motor` y los textos;
-   - el buscador de palabras prohibidas (con límites de palabra, distinguiendo mayúsculas, excluyendo `tests/corpus/`; también ids o clases acabados en «-ia») debe dar 0 en la extensión, README y `docs/`. En CLAUDE.md, una sola regla breve;
-   - lo que pide la Práctica 3 sobre cómo se desarrolló el proyecto va **solo en la memoria del equipo**, nunca en README ni `docs/`;
-   - pictogramas sin conexión comprobados de principio a fin (también dentro de una página, y con CSP estricta); etiqueta «En tu equipo» con `aria-label`.
+2. **Etapa 2 (0.4.5)** — **hecha el 03/12/2026** (ver «Versión actual»).
 3. **Bloque P3** (Práctica 3 de IPO: prototipo avanzado y evaluación de usabilidad), en `docs/p3/`, `demo/usabilidad/` y `usabilidad/`:
    - tareas críticas de P1/P2 (si no están claras, **no inventarlas**: proponer 3 candidatas y esperar confirmación);
    - flujos verificados con CDP (estados vacíos, errores claros con salida, progreso, confirmación, deshacer; teclado, foco, `aria-live`, contraste, tamaño de botones);
@@ -59,11 +56,39 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
 5. **Congelar la versión a evaluar** con un tag de git cuando el usuario lo diga.
 
 ## Plan del 02/12/2026
-- **Orden**: 0.4.4 arranque a petición → **0.4.5 quitar la IA** → **0.5.0 motor matemático** (sustituye a las Fases 2-4 del plan 0.5.0 anterior). Plan de la Etapa 1: `C:\Users\Administrador\.claude\plans\pasted-content-id-21a2-trabaj-immutable-boot-of-82dabd57-a9f8-4521-90bf-0aba8194ee17.md`. Las Etapas 2 y 3 están descritas en el mensaje del usuario de esa sesión; cada una necesita su plan y su OK.
-- **Etapa 2 (0.4.5)**: quitar de `lib/ai.js` LanguageModel, Summarizer, cola, tiempos de espera y map-reduce; misma API pública (`simplificar, resumir, ideaPrincipal, ideasClave, vocabulario, esquema`) con `{ resultado, motor: 'clyar' }` y caché LRU por perfil + versión de configuración + hash del texto. Quitar la insignia «IA local» y toda mención a IA, Gemini, Nano y «modo demo» (panel, visor, content, README, docs, CLAUDE.md, tests). Voz: solo voces `localService: true` (si no hay, mensaje claro). ARASAAC: mensaje claro sin conexión, caché, solo palabras sueltas; decir en el plan si conviene empaquetar un subconjunto.
+- **Orden**: 0.4.4 arranque a petición → **0.4.5 motor solo de algoritmos** → **0.5.0 motor matemático** (sustituye a las Fases 2-4 del plan 0.5.0 anterior). Plan de la Etapa 1: `C:\Users\Administrador\.claude\plans\pasted-content-id-21a2-trabaj-immutable-boot-of-82dabd57-a9f8-4521-90bf-0aba8194ee17.md`. Las Etapas 2 y 3 están descritas en el mensaje del usuario de esa sesión; cada una necesita su plan y su OK.
+- **Etapa 2 (0.4.5)**: hecha el 03/12/2026. Plan: `C:\Users\Administrador\.claude\plans\pasted-content-id-8455-sesi-n-curious-heron-of-e14794e6-41aa-4526-b110-4398105cc106.md` (amplía la Parte 2 del plan de la Etapa 1).
 - **Etapa 3 (0.5.0)**: `lib/simplificar.js` por reglas (segmentación con verbo, conectores, ritmo 8-18 palabras, léxico con rasgos, garantía de no invención + `calidad.js`), Snowball español, BM25 en TextRank, `detectarTipo()`, palabras clave tipo YAKE, resumen extractivo con reparación de referencias, tabla acción → algoritmo → parámetros en `lib/config.js`, evaluación con Lead-3/Luhn/TextRank y `tests/REVISION_MANUAL.md`. Documentar que es una adaptación asistida por algoritmos, no Lectura Fácil certificada.
 
-## Versión actual: **0.4.4** (02/12/2026) · arranque a petición
+## Versión actual: **0.4.5** (03/12/2026) · motor de texto solo de algoritmos
+- Commits: `8acc577` 1 motor local · `f899cc2` 2 interfaz · `6581db2` 3 voz local · `a7221ab` 4 ARASAAC · `22dfd50` 5 pruebas · «0.4.5 · 6» (docs y versión). El commit 1 se corrigió con `--amend` nada más crearlo (había salido sin archivos).
+- **Decisiones del usuario (03/12/2026)**:
+  - El motor de texto es un **motor de algoritmos**: ver la regla fija de «Restricciones». Se renombraron identificadores, el tipo de mensaje del content script, el valor `motor` y los textos.
+  - Etiqueta fija **«🔒 En tu equipo»** en la cabecera del panel (`#en-equipo`, `role="note"`, `aria-label="Procesado en tu equipo"`, emoji con `aria-hidden`). Sin etiqueta de motor en resultados, tarjeta, visor ni exportación.
+  - API igual (`simplificar, resumir, ideaPrincipal, ideasClave, vocabulario, esquema`) → `{ resultado, motor: 'clyar' }`; caché LRU con clave perfil + versión de configuración + **longitud** + hash del texto; prueba de que `ClyarConfig.version` se sube cuando cambia el resultado.
+  - Voz: solo voces locales. ARASAAC: única función con red, palabras sueltas, sin cachear fallos de red, mensaje «sin conexión», caché de imágenes, **sin empaquetar**.
+  - Rendimiento: medir «Resumir página» y «Simplificar página» antes y después; si hay una tarea de más de 50 ms, trocear o sacarla de la página.
+- **Qué hay nuevo**:
+  - **`lib/motor.js`** (`ClyarMotor`) sustituye a la capa anterior (borrada): envuelve las funciones de `lib/mock.js` (mismos resultados). Clave de caché `tarea|perfil|ClyarConfig.version|longitud|FNV-1a`, LRU de 200, devuelve copias; `_clave` y `_tamCache` solo para las pruebas.
+  - **`content.js` → `calcular(tarea, texto, seguirSi)`**: lo corto se calcula en la página; lo de más de `ClyarConfig.motor.largoSegundoPlano` (4000 caracteres) va al service worker con el mensaje `clyar-motor` (`alMotor` en `background.js`, que hace `importScripts` de config, mock y motor); si no responde, se calcula en la página. Ya no hay cola ni mensaje al panel.
+  - Panel: carga `config.js`, `motor.js` y `voz.js`; `opcionesMotor()` pasa el perfil; `abrirResultado(titulo)`, `mostrarResumen(res, original, titulo)`, `mostrarEsquema(partes)`. El historial ya no guarda el motor (las entradas antiguas se ven igual).
+  - **`lib/voz.js`** (`ClyarVoz`: `elegir`, `voces`, `vozLocal`, `hablar`, `MENSAJE_SIN_VOZ`): solo `localService: true`, es-ES primero, espera a `voiceschanged` ≤ 1 s, voz explícita. En la página, el mensaje `tts` devuelve el error al panel; la barra de foco y la tarjeta avisan en la página. El visor tiene `#aviso-voz` (`role="alert"`).
+  - **ARASAAC** (`background.js`): `palabraSuelta` (una sola palabra de letras, ≤ 40; si hay varias no se busca: «Real Madrid» daba el mapa de Ciudad Real); caché de palabras en `chrome.storage.local` → `pictogramas` (`{ id }` o `null` solo si ARASAAC contesta); un fallo de red devuelve `{ error: 'sin-conexion' }` (o `'servicio'` con 5xx) y no se guarda; imágenes en la Cache API (`clyar-pictogramas`, máx. 500) entregadas como `data:`. Al actualizar se borra la caché antigua `pictoCache`. Corregido el menú «Ver pictograma», que partía por la letra «s». La ventana (`pictos.js`) cuenta si / no / sin conexión / servicio y muestra «Sin conexión: los pictogramas de ARASAAC necesitan internet. El resto de CLYAR funciona sin conexión.».
+  - `ARCHIVOS_JS`: `lib/config.js, lib/mock.js, lib/motor.js, lib/voz.js, lib/colores.js, lib/profiles.js, reglas/cosmeticos.js, content/content.js`. **Sin permisos nuevos** (la Cache API no los necesita).
+  - Pruebas: `tests/unit.js` 32 (motor, caché, huella, voz y buscador de palabras prohibidas; en cola). **Huella del motor** `tests/huella-motor.json`: si cambian `lib/mock.js`, `lib/motor.js` o la configuración del motor (sin `version`, `debug`, `estilos` ni `motor.largoSegundoPlano`), falla hasta subir `version` y ejecutar `node tests/unit.js --actualizar-huella`. En la Etapa 3, añadir los archivos nuevos del motor a `ARCHIVOS_MOTOR` de `unit.js`.
+- **Medido** (Chrome for Testing; tareas largas de la página con `PerformanceObserver`; control sin CLYAR: 0):
+  | Caso | 0.4.4 | 0.4.5 |
+  |---|---|---|
+  | Artículo de 5.000 palabras (116 párrafos), simplificar página, panel cerrado / abierto | 0 tareas > 50 ms | 0 |
+  | Noticia de Marca (181 párrafos), simplificar página, panel cerrado | 1 tarea de 60-64 ms (la idea clave: TextRank de toda la página) | 0 |
+  | Noticia de Marca, resumir página (en el panel) | 0-1 tareas de 55 ms en el panel | 0-1 en el panel; 0 en la página |
+  | Idea clave en Marca | 92 ms | 31-71 ms |
+- **Comprobado**: textos idénticos a la 0.4.4 (párrafos adaptados, idea clave, vocabulario, palabras clave, tarjetas, resumen y esquema en `demo/articulo.html` y en el artículo largo); estilos calculados idénticos (21 casos, 0 diferencias); `test-a`…`test-g` sin regresiones (en `test-g` solo cambian tiempos y, en marca.com, el número de elementos de la web en directo); voz con voz local real (Helena) y sin voces locales simulado (vacía y solo remota) en panel, página y visor; ARASAAC con y sin conexión (interceptación de CDP en el service worker).
+- **CSP estricta** (demo servida con `default-src 'self'; img-src 'self'; style-src 'self'…`): CLYAR se aplica igual (sus estilos y fuentes se ven: el mundo aislado no está sujeto a la CSP de la página), 0 violaciones de CSP y 0 errores nuevos; la página no pide nada a ARASAAC. **Ningún código de CLYAR pone pictogramas dentro de una página** (solo en la ventana, que es de la extensión y no le afecta la CSP de la web). El único error de consola de esa demo es su propio `<style>` en línea, igual sin CLYAR.
+- **No verificado**: que se oiga la voz en el Chrome del usuario; la migración (borrado de `pictoCache`) al actualizar de verdad; la Cache API tras reiniciar Chrome; la respuesta 5xx de ARASAAC («ARASAAC no responde»).
+- El usuario aún no ha recargado la 0.4.5 en su Chrome.
+
+## Versión 0.4.4 (02/12/2026) · arranque a petición
 - Commits: `280edc6` A inyección a petición · `46fa759` B arranque automático · `6f0be65` C estado por pestaña · `6677bd0` D sitios fijados · `f058341` E anuncios independientes · `0b3fb64` F acceso · `d248292` G colores antes del tema · «Versión 0.4.4» (docs).
 - **Decisiones del usuario (02/12/2026)**:
   - CLYAR siempre disponible (icono, atajo, menú contextual, panel) pero **no ejecuta nada en una página hasta que se pide en esa pestaña**.
@@ -137,8 +162,9 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
 | `lib/ventanas.js` | `ClyarVentanas.abrirVentanaPictos(q)`: una sola ventana popup. La busca con `chrome.runtime.getContexts` y, si falla, usa `tabs.create` |
 | `lib/profiles.js` | `DEFAULTS` (con `contrast.paleta` y `estilos`), los 4 perfiles (todos con `sinAnuncios: true`), `TEMAS` (incluye daltonismo), `PALETAS` (0.4.3), `enlaceDePaleta`, `mezclar`, `ajustesDePerfil`, `tokens(contrast)` (con acento, foco de la paleta y `ajustados`), `luminancia`, `contraste` |
 | `lib/colores.js` | `ClyarColores` (0.4.3, puro, sin DOM): `leer`, `contraste`, `oklch`, `ajustar(color, fondo, mínimo, {acento, tipo, tema})` con el matiz fijo, `ajustarVarios`, `tipoSemantico` (matiz + pista en el HTML), bandas de luminosidad en daltonismo, `simular` (Machado 2009) y `distancia` para las pruebas |
-| `lib/ai.js` | IA de Chrome con cola de concurrencia 1 y caché LRU; si no hay IA, usa `mock.js` |
-| `lib/mock.js` | Modo demo, ver detalle abajo |
+| `lib/motor.js` | (0.4.5) `ClyarMotor`: API del motor de texto con caché LRU; lo usan la página, el panel y el service worker |
+| `lib/mock.js` | Algoritmos del motor de texto, ver detalle abajo |
+| `lib/voz.js` | (0.4.5) `ClyarVoz`: lectura en voz alta solo con voces locales |
 | `lib/storage.js`, `lib/export.js` | Ajustes e historial en `chrome.storage.local`; exportar el resumen a .html |
 | `content/content.js` | Todo lo que se hace sobre la página, ver la sección siguiente |
 | `content/auto.js` | (0.4.4) Solo para los scripts registrados (sitios fijados y arranque automático): manda `clyar-autoarranque` al service worker |
@@ -160,7 +186,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
 - Permisos: `sidePanel, storage, unlimitedStorage, activeTab, scripting, contextMenus, downloads, tabs, declarativeNetRequest`.
 - `host_permissions`: `<all_urls>`.
 - Ruleset estático `anuncios`, desactivado por defecto: lo enciende `background.js`.
-- **Sin `content_scripts`** desde la 0.4.4. La lista de archivos que se inyectan está SOLO en `background.js` (`ARCHIVOS_JS`): `lib/config.js`, `lib/mock.js`, `lib/colores.js`, `lib/profiles.js`, `reglas/cosmeticos.js` y `content/content.js` (más `content/content.css`). `tests/evaluar.js` la lee de ahí. `sidepanel.html` carga `lib/colores.js` antes de `profiles.js`.
+- **Sin `content_scripts`** desde la 0.4.4. La lista de archivos que se inyectan está SOLO en `background.js` (`ARCHIVOS_JS`): `lib/config.js`, `lib/mock.js`, `lib/motor.js`, `lib/voz.js`, `lib/colores.js`, `lib/profiles.js`, `reglas/cosmeticos.js` y `content/content.js` (más `content/content.css`). `tests/evaluar.js` la lee de ahí. `sidepanel.html` carga `lib/colores.js` antes de `profiles.js`.
 - `commands`: `alternar-perfil`, Alt+Shift+L (no es un permiso).
 
 **`background.js`**
@@ -176,7 +202,8 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - Indicador: icono con punto verde dibujado con `OffscreenCanvas` + título «CLYAR · aplicado en esta pestaña». No toca el texto de la insignia.
   - Migración: al actualizar desde ≤ 0.4.3 se pone `settings.sinAnuncios = false` una vez.
 - Menú contextual (`alMenu`): simplificar y resumir inyectan (sin aplicar) y piden la tarjeta; «Ver pictograma de «%s»».
-- Búsqueda en ARASAAC con caché.
+- Búsqueda en ARASAAC: palabras sueltas, caché de palabras (`pictogramas`) y de imágenes (Cache API), entregadas como `data:` (0.4.5, ver «Versión actual»).
+- Motor para textos largos: mensaje `clyar-motor` → `alMotor` (0.4.5).
 - `sincronizarAnuncios()`: enciende o apaga el ruleset según `settings.sinAnuncios` y nada más (ni perfil ni `active`).
 - `aplicarSitiosPermitidos()`: regla dinámica `allowAllRequests`, id 1000.
 - Contador en el icono.
@@ -216,7 +243,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
 - **Agrupación de cambios**:
   - Los cambios se agrupan en un `requestAnimationFrame`, y las pestañas ocultas esperan.
   - Escalar letra: primero lee todos los tamaños y luego escribe.
-- **IA desde la página**: como mucho 2 peticiones a la vez (`MAX_IA = 2`). Un párrafo solo se adapta si sigue en pantalla 350 ms.
+- **Motor desde la página** (0.4.5): `calcular()` llama a `ClyarMotor` directamente; lo largo va al service worker. Un párrafo solo se adapta si sigue en pantalla 350 ms.
 - **`parrafos()`**:
   - Usa `p, li, blockquote, dd` con más de 60 caracteres, fuera de `nav, footer, aside, form` y `.clyar-ui`. La lista se guarda en caché 1,5 s.
   - **Excluye los que contienen `iframe, video, audio, object, embed, ins`** (0.4.1).
@@ -274,7 +301,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
 - **Personalización compartida**: lo que se cambia en Alto Contraste se guarda en `personal` y se aplica a los otros 3 perfiles.
 
 ## Historial de versiones (resumen)
-- **0.1–0.2**: prototipo, 4 perfiles, panel lateral sin pantalla de inicio, logos, algoritmo de resumen (modo demo), rendimiento.
+- **0.1–0.2**: prototipo, 4 perfiles, panel lateral sin pantalla de inicio, logos, algoritmo de resumen, rendimiento.
 - **0.3.x**: ventana de pictogramas aparte, emojis fuera del texto, «Sin anuncios» (red y cosmético), relevo de versiones.
 - **0.4.0**: «Sin anuncios» rehecho tras el diagnóstico en marca.com:
   - cosméticos por sitio, etiquetas en `::before` y VETO;
@@ -284,26 +311,27 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
 - **0.4.1**: sin aviso de iframe sandbox. Los párrafos con incrustados no se adaptan y `restablecer` no reescribe HTML innecesariamente.
 - **0.4.2** (30/11/2026): temas de color sin fotos tapadas, con placa para logos, tokens WCAG y estilo limpio. Ver «Versión 0.4.2» y `content.js` → «Temas de color».
 - **0.4.3** (01/12/2026): paletas de acento, tarjetas de noticia, colores de la web adaptados conservando el matiz, capas pasantes (logo de Marca) y estilo del autor devuelto exacto. Ver «Versión 0.4.3».
-- **0.4.4** (02/12/2026): arranque a petición, estado por pestaña, sitios fijados, arranque automático opcional, anuncios independientes del perfil, atajo e indicador, sin burbuja, colores leídos antes del tema. Ver «Versión actual».
+- **0.4.4** (02/12/2026): arranque a petición, estado por pestaña, sitios fijados, arranque automático opcional, anuncios independientes del perfil, atajo e indicador, sin burbuja, colores leídos antes del tema. Ver «Versión 0.4.4».
+- **0.4.5** (03/12/2026): motor de texto solo de algoritmos (`lib/motor.js`, textos largos en el service worker), «🔒 En tu equipo», voz solo local, ARASAAC con palabras sueltas y sin conexión, huella del motor y buscador de palabras prohibidas. Ver «Versión actual».
 
 ## Plan 0.5.0 anterior «Resumen y Lectura Fácil naturales y fieles» (24/11/2026) · **sustituido el 02/12/2026**
-- **Fase 2 CANCELADA** (prompt de Nano, `LanguageModel` simulado, regeneración con IA, pasada de fluidez, embeddings) y Fases 3-4 sustituidas por la Etapa 3 del plan del 02/12/2026. Lo de abajo queda como historia; lo de las Fases 0 y 1 (`nlp.js`, `calidad.js`, corpus, métricas) se reutiliza.
+- **Fase 2 CANCELADA** (generación de texto, pasada de fluidez, embeddings: fuera por la regla fija) y Fases 3-4 sustituidas por la Etapa 3 del plan del 02/12/2026. Lo de abajo queda como historia; lo de las Fases 0 y 1 (`nlp.js`, `calidad.js`, corpus, métricas) se reutiliza.
 - **Plan completo**: `C:\Users\Administrador\.claude\plans\quiero-que-leas-todos-memoized-brook-of-a24a747f-9204-4ad9-8350-818a0b2584fe.md`.
 - **Diagnóstico**:
-  - La salida mala del caso MARCA Leyenda («Sintió orgullo. Por hacer historia. Por su trabajo.») viene de **Gemini Nano**. Su `SISTEMA` en `lib/ai.js` pide «máximo 15 palabras» y «una idea por frase», lo que lleva a trocear e inventar.
+  - La salida mala del caso MARCA Leyenda («Sintió orgullo. Por hacer historia. Por su trabajo.») venía del sistema de generación anterior, ya retirado: sus instrucciones pedían «máximo 15 palabras» y «una idea por frase», lo que lleva a trocear e inventar.
   - `Mock.simplificar` devuelve esa frase **sin cambios**: tiene 21 palabras y el corte de `partirFrase` es a partir de 22.
 - **Orden de fases acordado** (commit en cada una):
   - **0.** Preparación: git, Node portable, línea base y corpus.
   - **1.** `lib/nlp.js` mínimo (sílabas, INFLESZ y detector de verbo) + `lib/calidad.js` (`revisar` / `reparar`).
-  - **2.** Prompt nuevo de Lectura Fácil en `lib/ai.js`, probado con un `LanguageModel` simulado.
-  - **3.** `lib/simplificar.js` para el modo demo.
+  - **2.** (cancelada).
+  - **3.** `lib/simplificar.js` por reglas.
   - **4.** Stemmer Snowball, BM25, tipo de texto y palabras clave YAKE.
   - **Cierre**: versión 0.5.0.
 - **Decisiones del usuario**:
   - **INFLESZ solo informativo**, con alarma si empeora; no es criterio de aceptación.
   - **Métrica principal de naturalidad**: % de frases de menos de 6 palabras, longitud media entre 8 y 18 y repeticiones.
-  - **Detector de «sin verbo»**: solo marca con alta confianza. Antes de activar la regeneración con IA, enseñar al usuario cuántas frases del corpus salen sospechosas.
-  - **Sin palabras añadidas en el modo demo** (p. ej. «premio») salvo que estén en la tabla de paráfrasis. Tiempo verbal coherente.
+  - **Detector de «sin verbo»**: solo marca con alta confianza. Enseñar al usuario cuántas frases del corpus salen sospechosas antes de usarlo para reparar.
+  - **Sin palabras añadidas por el motor** (p. ej. «premio») salvo que estén en la tabla de paráfrasis. Tiempo verbal coherente.
   - **`tests/REVISION_MANUAL.md`**: 10 salidas para que el usuario las puntúe del 1 al 5.
   - **Node portable**: solo desde nodejs.org, con el SHA-256 verificado, en `%LOCALAPPDATA%\clyar-node`.
   - **Corpus**: BOE, Wikipedia (citada) y textos redactados. Fuentes en `tests/corpus/FUENTES.md`.
@@ -322,7 +350,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
     - «Mientras que el Sierra Norte…», una subordinada sin oración principal;
     - la «idea» del resumen repite el primer punto;
     - `entidades()` parte «MARCA Leyenda» en dos datos.
-  - **Fase 1 terminada** (24/11/2026, commit «Fase 1»). **La extensión aún no carga `nlp.js` ni `calidad.js`**: se añadirán al manifest y a los HTML en la Fase 2, cuando `ai.js` los use. `lib/config.js` sí se carga desde la 0.4.2, como primer content script (tiene la sección `estilos`). En la Fase 2, poner `nlp.js` y `calidad.js` detrás de él y añadir `config.js` a los HTML del panel. `tests/evaluar.js` y `tests/unit.js` siguen dando lo mismo con este cambio (comprobado).
+  - **Fase 1 terminada** (24/11/2026, commit «Fase 1»). **La extensión aún no carga `nlp.js` ni `calidad.js`**: se añadirán cuando el motor los use (Etapa 3). `lib/config.js` sí se carga desde la 0.4.2, como primer content script (tiene la sección `estilos`). En la Fase 2, poner `nlp.js` y `calidad.js` detrás de él y añadir `config.js` a los HTML del panel. `tests/evaluar.js` y `tests/unit.js` siguen dando lo mismo con este cambio (comprobado).
     - **`lib/config.js`** (`ClyarConfig`):
       - todos los interruptores comentados;
       - `aplicar(ajustes)` hace una mezcla profunda;
@@ -341,8 +369,8 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
       - `tests/evaluar.html`: evaluación en el navegador con `tests/corpus/corpus.js`, que genera `evaluar.js --md`.
     - **Resultado del detector**: 0 falsos «sin verbo» en las 162 frases originales; los 6 que marca son rótulos reales. Sospechosas: 13 de 162.
     - **MARCA MALA tras `reparar()`**: «El seleccionador sintió emoción y orgullo. Recibió el MARCA Leyenda por hacer historia.». Pasa la revisión; queda el aviso de la relación temporal perdida.
-  - Activar la regeneración con IA: **descartado** (sin IA). `ia.regenerar` se quitará en la Etapa 2.
-  - **Siguiente**: Etapa 2 (0.4.5), con plan y OK del usuario.
+  - Regenerar frases con un modelo: **descartado** (regla fija).
+  - **Siguiente**: bloque P3 y luego Etapa 3 (0.5.0), cada uno con plan y OK del usuario.
 
 ## Copia de seguridad
 - **Qué copiar**: la carpeta `C:\Users\Administrador\proyectos\proyecto_1` **completa**. Incluye `.git`, es decir, todo el historial. La copia la hace el usuario a mano, a un disco externo, cuando quiere. No hay scripts ni copias en la nube.
@@ -358,7 +386,8 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - **atajo**: `chrome://extensions/shortcuts` debe mostrar Alt+Mayús+L (si sale vacío, hubo choque: elegir otro); pulsarlo en una noticia aplica el último perfil y otra vez lo quita; comprobar que no cambia el idioma del teclado de Windows (si lo hace: Ctrl+Mayús+Y); sin perfil nunca elegido, abre el panel;
   - «Sin anuncios» apagado tras actualizar (migración) y que elegir perfil no lo enciende;
   - «Mantener en este sitio» en marca.com y www.marca.com.
-- **Etapa 2 (0.4.5) y Etapa 3 (0.5.0)**: pendientes de plan y OK del usuario.
+- **Comprobación del usuario en su Chrome de la 0.4.5** (↻ en `chrome://extensions`): ver la lista en «Versión actual» → «No verificado» y el resumen de la sesión del 03/12/2026 (etiqueta «🔒 En tu equipo», «Escuchar» con una voz Microsoft, pictogramas sin conexión).
+- **Bloque P3** (lo pega el usuario) y **Etapa 3 (0.5.0)**: pendientes de plan y OK del usuario.
 - **Comprobación del usuario en su Chrome de la 0.4.3** (recargar la extensión): tarjeta de Marca enmarcada, logo de Marca visible, rojo de Marca y colores de error/correcto, selector de paleta y los dos interruptores del panel.
 - **Tarjetas y colores de la web en otras webs**: solo probados en marca.com, elmundo.es (portada: nada enmarcado) y Wikipedia. Los umbrales de la detección genérica de tarjetas no se han probado en otra maquetación.
 - **Comprobación del usuario en su Chrome** de la 0.4.2 (recargar la extensión):
@@ -401,7 +430,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
 - Si hacen falta, se recrean así (**lecciones de Chrome 158**):
   - Lanzar Chrome for Testing con `--remote-debugging-port`, `--load-extension=<proyecto>`, `--disable-extensions-except=<proyecto>` y un perfil temporal.
   - Esperar unos 3 s tras arrancar: si no, el content script no se inyecta en la primera página.
-  - **Manejar CLYAR desde su service worker** (0.4.4: ya no hay content script al cargar). **Chrome 158 trae otros service workers de extensión** («Gemini in Chrome», «Contextual Tasks»): hay que elegir el de CLYAR por `chrome.runtime.getManifest().name`. El de CLYAR **sí** expone `chrome.scripting`, `chrome.storage` y las funciones de `background.js` (`aplicarEn`, `desactivarEn`, `estadoDe`, `alMenu`, `alternarEnPestana`…). La nota antigua («el service worker no expone `chrome.*`») era por haber mirado el de Gemini.
+  - **Manejar CLYAR desde su service worker** (0.4.4: ya no hay content script al cargar). **Chrome 158 trae otros service workers de extensión propios de Chrome**: hay que elegir el de CLYAR por `chrome.runtime.getManifest().name`. El de CLYAR **sí** expone `chrome.scripting`, `chrome.storage` y las funciones de `background.js` (`aplicarEn`, `desactivarEn`, `estadoDe`, `alMenu`, `alternarEnPestana`…). La nota antigua («el service worker no expone `chrome.*`») era por haber mirado otro.
     - Las páginas de la extensión abiertas por CDP no exponen `chrome.*` a `Runtime.evaluate`, pero su propio código sí funciona: el panel se prueba abriéndolo como pestaña con `?pestana=<id>` y pulsando sus botones.
     - `Extensions.setStorageItems` no reconoce las extensiones cargadas con `--load-extension`.
     - DevTools puede volver a crear un mundo aislado **vacío** de CLYAR en un proceso donde ya lo hubo: para «sin CLYAR» hay que mirar que no tenga `__clyar` ni `Clyar*`, no que no exista.
@@ -409,7 +438,9 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
     - Si una prueba se cuelga, su Chrome for Testing puede quedar abierto en su puerto: usar otro puerto. **No matar `chrome.exe` en bloque** (cerraría también el Chrome del usuario).
   - Servir las demos por HTTP local (en `file://` el content script necesita el permiso de archivos).
   - El `clip` de `Page.captureScreenshot` va en coordenadas del documento: hay que sumar `scrollY`.
+  - Scripts de la sesión del 03/12/2026 (0.4.5), en `%LOCALAPPDATA%\Temp\claude\s\965507291412\scratchpad\` (copias de los de la 0.4.4 más): `perf.mjs <etiqueta> largo,marca` (tareas largas antes/después; `perf-antes.json`, `perf-despues.json`), `hacer-largo.mjs` (artículo de 5.000 palabras con el corpus, en `web/`; no va al proyecto por las licencias), `bench-node.mjs`, `diag-tarea.mjs` (Profiler de CDP: qué hay dentro de una tarea larga), `test-ui.mjs`, `test-voz.mjs`, `test-voz2.mjs` (voces simuladas), `test-arasaac.mjs` (sin conexión con `Fetch.failRequest` en el service worker, y CSP estricta), `csp-sonda.mjs`, `texto-igual.mjs` (texto de dos versiones), `rep.js` (sustitución única que respeta CRLF). Ojo: al escribir código desde plantillas de JS se pierden las barras de `\p{L}` o `\s`: comprobar con `node --check`.
 - **Criterios que deben seguir cumpliéndose**:
+  - (0.4.5) `node tests/unit.js` 32 de 32 (incluye 0 palabras prohibidas y la huella del motor); 0 tareas de más de 50 ms en la página al simplificar una noticia larga; textos idénticos a la versión anterior si el motor no cambia; sin conexión, los pictogramas ya vistos se ven y un fallo de red no se guarda.
   - (0.4.4) Página sin tocar: 0 scripts de CLYAR y sin marcas `clyar`; `getRegisteredContentScripts()` vacío en `'demanda'`; elegir perfil no cambia `getEnabledRulesets()`; desactivar deja `body.outerHTML`, `<html>` y `<head>` idénticos y sin globales; dos pestañas independientes; estilos calculados idénticos a la 0.4.3 (`test-igual.mjs`).
   - En `demo/anuncios-test.html`:
     - se ocultan `#ad-texto, #ad-data, #ad-before, #ad-grande, #ad-en-video`;

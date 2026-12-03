@@ -20,7 +20,7 @@ Una ayuda que sirve a un perfil puede **molestar** a otro. Por eso no se activan
 - **Cabecera fija**:
   - Logo.
   - Botón **Voz TTS**: lectura en voz alta, siempre a mano.
-  - Indicador del motor (IA local o modo demo), por transparencia (requisito 16).
+  - Etiqueta **🔒 En tu equipo**: el texto se procesa en el ordenador con el motor de CLYAR y no sale de él, por transparencia (requisito 16).
   - Interruptor **Activo/Pausado**.
 - **Las 4 tarjetas de perfil arriba**. Al pulsar una se abren sus opciones y al pulsarla otra vez se cierran.
   - **Por qué**: control y libertad del usuario (heurística de Nielsen). Siempre se puede cambiar o salir.

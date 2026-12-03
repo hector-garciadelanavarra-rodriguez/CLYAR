@@ -2,7 +2,7 @@
 
 Extensión de Chrome de la práctica de IPO (equipo C-02). Ayuda a leer textos densos: resume, simplifica a Lectura Fácil, añade pictogramas ARASAAC, adapta la tipografía y el contraste, y todo se puede deshacer con un botón.
 
-> **Estado del proyecto y traspaso entre sesiones:** ver [`CLAUDE.md`](CLAUDE.md) (versión actual, decisiones, pendientes y cómo probar). Se actualiza con cada cambio.
+> **Estado del proyecto:** ver [`CLAUDE.md`](CLAUDE.md) (versión actual, decisiones, pendientes y cómo probar). Se actualiza con cada cambio.
 
 ## Instalar (2 minutos)
 1. Abre `chrome://extensions`.
@@ -29,15 +29,17 @@ Para probar con el artículo de ejemplo (`demo/articulo.html`) abriéndolo como 
 
 Después de cambiar código: botón ↻ de la extensión en `chrome://extensions` y recarga la página que estés probando.
 
-## Motor de texto: IA de Chrome o modo demo
-- Si el Chrome del ordenador tiene la **IA integrada** (Gemini Nano, Chrome 138+ con requisitos de hardware), el panel muestra **✦ IA local**. Si sale el aviso *"Activar IA"*, púlsalo una vez para descargar el modelo. Estado del modelo: `chrome://on-device-internals`.
-- Si no la tiene, el panel muestra **Modo demo**: se simplifica con reglas (diccionario de palabras difíciles, frases cortas, palabras clave por frecuencia). La demo funciona siempre.
+## Motor de texto: todo en tu equipo (versión 0.4.5)
+- **El texto se procesa en el ordenador con el motor de CLYAR**: algoritmos y reglas fijas (resumen extractivo con TextRank y MMR, Lectura Fácil por reglas con un diccionario de palabras difíciles, palabras clave, vocabulario y esquema). No usa la red ni servicios externos: el texto no sale del equipo. El panel lo indica con la etiqueta **🔒 En tu equipo**.
+- El mismo texto con el mismo perfil da siempre el mismo resultado. Es una **adaptación asistida por algoritmos**, no un texto de Lectura Fácil certificado.
+- **Voz**: CLYAR solo lee con **voces locales** del ordenador (en Windows, por ejemplo Microsoft Helena, Laura o Pablo). No usa las voces «Google…», que envían el texto a un servidor. Si no hay ninguna voz en español instalada, no lee y lo dice: se instala en *Configuración de Windows → Hora e idioma → Voz*.
+- **Pictogramas ARASAAC**: es la **única función que usa internet**, y es opcional (ventana de pictogramas). A ARASAAC solo se le envía **una palabra suelta**, nunca el texto. Los nombres de varias palabras («Real Madrid») no se buscan. Los pictogramas ya vistos se guardan (hasta 500 imágenes) y se ven sin conexión; si falta la conexión, la ventana dice «Sin conexión: los pictogramas de ARASAAC necesitan internet. El resto de CLYAR funciona sin conexión.»
 
 ## Qué hace cada parte
 | Archivo | Qué hace |
 |---|---|
 | `manifest.json` | Configuración de la extensión (Manifest V3) |
-| `background.js` | Inyecta CLYAR en la pestaña donde se pide (única lista de archivos) y lleva el estado de cada pestaña; sitios fijados y arranque automático; atajo de teclado; menú del botón derecho; reglas de anuncios; busca pictogramas en ARASAAC |
+| `background.js` | Inyecta CLYAR en la pestaña donde se pide (única lista de archivos) y lleva el estado de cada pestaña; sitios fijados y arranque automático; atajo de teclado; menú del botón derecho; reglas de anuncios; calcula los textos largos con el motor; busca pictogramas en ARASAAC y guarda sus imágenes |
 | `reglas/` | Lista propia de bloqueo de anuncios (97 dominios de 66 redes publicitarias) para el bloqueo de red de Chrome (`declarativeNetRequest`). Ver `reglas/LEEME.md` |
 | `lib/ventanas.js` | Abre la ventana de pictogramas (una sola) desde el panel o el menú del botón derecho |
 | `pictos/` | Ventana aparte con los pictogramas ARASAAC de la página que se está leyendo (no se insertan en el texto) |
@@ -47,8 +49,10 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 | `img/` | Logos de CLYAR (versión clara y oscura, fondo transparente) |
 | `docs/analisis.md` | Análisis de algoritmos de resumen y de las necesidades de cada perfil |
 | `content/` | Lo que se hace sobre la página: párrafos adaptados, tarjeta de la selección, resaltado, modo foco, regla, voz, *Restablecer* y *desactivar*. `content/auto.js` solo lo usan los sitios fijados y el arranque automático |
-| `lib/ai.js` | Capa de IA: IA de Chrome → si no hay, `lib/mock.js` |
-| `lib/mock.js` | Motor del modo demo |
+| `lib/motor.js` | Motor de texto: la API común (simplificar, resumir, idea principal, palabras clave, vocabulario, esquema) con caché; lo usan la página, el panel y el service worker |
+| `lib/mock.js` | Algoritmos del motor de texto (TextRank, MMR, cobertura de datos, reglas de Lectura Fácil) |
+| `lib/config.js` | Configuración fija del motor y de los temas de color (interruptores y `version`, que hay que subir si cambia el resultado del motor) |
+| `lib/voz.js` | Lectura en voz alta solo con voces locales |
 | `lib/profiles.js` | Ajustes de los 4 perfiles (Lectura Fácil, Dislexia, Foco TDAH, Alto Contraste), temas de color y paletas de acento |
 | `lib/colores.js` | Ajuste de colores por contraste conservando el matiz (OKLCH), colores con significado y simulación de daltonismo para las pruebas |
 | `lib/storage.js` | Ajustes e historial en `chrome.storage.local` |
@@ -78,19 +82,17 @@ Siempre: **↺ Restablecer vista** deja la página exactamente como estaba, y ca
   - Los cambios seguidos se agrupan en un solo fotograma (`requestAnimationFrame`).
   - Las pestañas que no se ven esperan a que el usuario vuelva a ellas.
 - **Tamaño de letra**: primero se leen todos los tamaños y luego se escriben. Mezclar lecturas y escrituras de estilos bloquea la página.
-- **IA**:
-  - Como mucho 2 peticiones a la vez desde la página.
-  - La IA de Chrome atiende las peticiones en cola, de una en una.
-  - Los resultados se guardan en caché: el mismo texto no se procesa dos veces.
-- **Modo demo**:
-  - Las expresiones regulares del diccionario se compilan una sola vez.
-  - En textos largos, TextRank se calcula por bloques de 150 frases.
-- **Simplificar la página con la IA**:
-  - Un párrafo solo se envía a la IA si se queda en pantalla un momento. Si el usuario pasa de largo haciendo scroll, se descarta su turno y se adaptará cuando vuelva a él.
-  - En pestañas ocultas no se gasta IA.
+- **Motor de texto** (0.4.5):
+  - La página calcula ella misma lo corto (un párrafo o una selección: menos de 1 ms por párrafo), sin esperar al panel.
+  - Lo largo (más de 4.000 caracteres: la idea clave, las palabras clave o el vocabulario de toda la página) se calcula en el service worker de CLYAR, para no parar la página. En una noticia de Marca de 181 párrafos, la idea clave era una tarea de 60-64 ms en la página; ahora hay 0 tareas de más de 50 ms. En un artículo de 5.000 palabras, 0 antes y después.
+  - Caché de 200 resultados (por tarea, perfil, versión de la configuración y texto): el mismo texto no se procesa dos veces.
+  - Las expresiones regulares del diccionario se compilan una sola vez, y en textos largos TextRank se calcula por bloques de 150 frases.
+- **Simplificar la página**:
+  - Un párrafo solo se adapta si se queda en pantalla un momento. Si el usuario pasa de largo haciendo scroll, no se calcula y se adaptará cuando vuelva a él.
+  - En pestañas ocultas no se calcula nada.
 - **Relevo de versiones** (`window.__clyar`): al recargar la extensión, el script antiguo que sigue en las pestañas abiertas se retira y limpia lo que había insertado. Antes bloqueaba al nuevo.
 - **Panel**: el lector de PDF solo se carga cuando se abre un PDF.
-- **Pictogramas**: caché en memoria y guardado agrupado cada 2 s.
+- **Pictogramas**: caché de palabras (guardado agrupado cada 2 s; un fallo de red no se guarda) y de imágenes (Cache API, hasta 500), que llegan a la ventana ya guardadas.
 
 ## Sin anuncios
 - **Desde la 0.4.4 no depende del perfil.** Elegir un perfil ya no enciende nada de anuncios. Al actualizar desde la 0.4.3, el bloqueo se apaga una vez: vuelve a encenderlo en el panel si lo quieres.
@@ -160,7 +162,8 @@ Lo que se cambia en **Alto Contraste** (colores, letra, bordes, puntero, brillo)
   - mide frases, palabras por frase, frases cortas, repeticiones y cobertura de datos (cifras, fechas y nombres);
   - escribe la tabla en `tests/RESULTADOS.md`.
 - `node tests/evaluar.js --detalle 01,02` muestra el original y las salidas de esos textos.
-- `node tests/unit.js`: pruebas unitarias (sílabas, INFLESZ, detector de verbos, revisor y reparación, caso MARCA Leyenda).
+- `node tests/unit.js`: pruebas unitarias (sílabas, INFLESZ, detector de verbos, revisor y reparación, caso MARCA Leyenda, motor y su caché, voz local y búsqueda de palabras que no deben aparecer en el proyecto).
+  - **Huella del motor** (`tests/huella-motor.json`): si cambias `lib/mock.js`, `lib/motor.js` o la configuración del motor, la prueba falla hasta que subas `version` en `lib/config.js` (así la caché no devuelve resultados antiguos). Después: `node tests/unit.js --actualizar-huella`.
 - `node tests/informe-verbos.js` → `tests/INFORME_VERBOS.md`: qué frases marca el detector como «sin verbo» o «dudosas».
 - `tests/evaluar.html`: la misma evaluación abriéndola en Chrome, sin instalar nada (solo el código actual).
 - Los interruptores de cada mejora están en `lib/config.js`.
@@ -177,4 +180,4 @@ Lo que se cambia en **Alto Contraste** (colores, letra, bordes, puntero, brillo)
 - Versión móvil (fuera del alcance según el documento).
 - Sugerencias de otros usuarios (Req. 13): necesitaría un servidor.
 - Hacer preguntas al texto: función posterior.
-- Pictogramas: se ven en su propia ventana (botón «🧩 Pictogramas» o botón derecho → «Ver pictograma de…»), nunca dentro del texto. Son de [ARASAAC](https://arasaac.org) (Gobierno de Aragón), licencia CC BY-NC-SA; hace falta conexión a internet.
+- Pictogramas: se ven en su propia ventana (botón «🧩 Pictogramas» o botón derecho → «Ver pictograma de…»), nunca dentro del texto. Son de [ARASAAC](https://arasaac.org) (Gobierno de Aragón), licencia CC BY-NC-SA. Hace falta conexión la primera vez que se ve cada uno; no se empaquetan con la extensión.

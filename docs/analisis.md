@@ -10,16 +10,17 @@ Documento de apoyo para la memoria de la práctica: qué hacen otros sistemas y 
 | Grafos | **TextRank** (Mihalcea y Tarau, 2004), **LexRank** (Erkan y Radev, 2004) | Cada frase es un nodo; se unen las frases que se parecen y se aplica PageRank: las frases más «centrales» resumen el texto | Sin entrenamiento, funciona en cualquier idioma | Las frases elegidas pueden quedar sueltas o repetirse |
 | Reducción de redundancia | **MMR**, Maximal Marginal Relevance (Carbonell y Goldstein, 1998) | Elige la frase más importante que menos se parezca a las ya elegidas | Evita repetir la misma idea | Necesita una puntuación previa (TextRank, etc.) |
 | Segmentación por temas | **TextTiling** (Hearst, 1997) | Corta el texto donde cambia el vocabulario entre bloques seguidos | Divide un texto largo en partes con sentido | Solo divide; no resume |
-| Abstractivos (redes neuronales y LLM) | BART, PEGASUS, GPT, Gemini, Claude | Escriben un texto nuevo con sus propias palabras | Resúmenes naturales y fáciles de leer | Pueden **inventar datos** («alucinaciones») u omitir cifras |
-| Textos largos con LLM | Map-reduce, refinado iterativo | Se resume cada trozo por separado y después se combinan los resúmenes parciales | Supera el límite de contexto del modelo | Cada paso puede perder detalles |
-| Densidad controlada | *Chain of Density* (Adams et al., 2023) | Se reescribe el resumen varias veces añadiendo en cada pasada las entidades que faltan | Resúmenes con más datos en el mismo espacio | Más lento: varias llamadas al modelo |
+| Abstractivos (modelos neuronales que generan texto nuevo) | BART, PEGASUS | Escriben un texto nuevo con sus propias palabras | Resúmenes naturales y fáciles de leer | **Descartados**: pueden **inventar datos** u omitir cifras, y necesitan modelos |
+| Textos largos con modelos generativos | Map-reduce, refinado iterativo | Se resume cada trozo por separado y después se combinan los resúmenes parciales | Supera el límite de entrada del modelo | Cada paso puede perder detalles |
 | Verificación de fidelidad | QAGS, SummaC (2020-2022) | Se comprueba que lo que dice el resumen está en el original | Detecta errores e inventos | Necesita modelos extra |
 
-**Conclusión:** ningún método resume a la vez de forma coherente y sin perder nada. Los extractivos no inventan, pero pueden quedar inconexos. Los abstractivos se leen bien, pero pueden perder o inventar datos. La solución habitual es combinar varias técnicas y añadir una verificación al final.
+**Conclusión:** ningún método resume a la vez de forma coherente y sin perder nada. Los extractivos no inventan, pero pueden quedar inconexos. Los abstractivos se leen bien, pero pueden perder o inventar datos. CLYAR usa solo métodos extractivos y reglas fijas, combinados, con una verificación al final: no inventa nada y no necesita modelos ni red.
 
-## 2. Qué hace CLYAR (lib/mock.js y lib/ai.js)
+## 2. Qué hace CLYAR (lib/mock.js y lib/motor.js)
 
-**Sin IA (modo demo): resumen extractivo en 4 pasos**
+Todo se calcula en el ordenador del usuario con el **motor de CLYAR**: algoritmos y reglas fijas, sin red. El mismo texto da siempre el mismo resultado. Es una **adaptación asistida por algoritmos**, no un texto de Lectura Fácil certificado (la norma UNE 153101 EX pide además la validación con personas lectoras).
+
+**Resumen extractivo en 4 pasos**
 1. **Puntuar las frases**: 60 % centralidad TextRank, 20 % posición (la primera frase suele ser la clave en noticias) y 20 % densidad de datos (cifras y nombres). Se penalizan las frases muy cortas.
 2. **Elegir sin repetir**: con MMR (λ = 0,7) se eligen alrededor del 30 % de las frases (entre 2 y 7).
 3. **Coherencia**:
@@ -35,12 +36,6 @@ Después, cada frase pasa por la simplificación a Lectura Fácil:
 - Se cambian las palabras difíciles por un diccionario de equivalencias sencillas.
 - Se parten las frases de más de 22 palabras.
 - Los gerundios sueltos pasan a frase completa: «conservando una ventaja» → «Así, conserva una ventaja».
-
-**Con la IA de Chrome (Gemini Nano)**
-- **Dividir y combinar**: si el texto supera unos 3.000 caracteres, se resume cada trozo y luego se combinan los resúmenes.
-- **Instrucciones con reglas fijas**: no inventar; no quitar cifras, fechas, nombres ni negaciones; mantener el orden de los hechos.
-- **Salida estructurada** (`responseConstraint` con JSON): `{ idea, puntos[], datos[] }`.
-- **Verificación final contra el original**: si falta alguna cifra o nombre, se añade a «Datos importantes». Es la misma garantía que en el modo demo.
 
 **Dividir en partes** (botón «Dividir en partes» / «Ver partes del texto»):
 - Se usa la idea de TextTiling: se corta donde dos párrafos seguidos se parecen menos.
@@ -119,7 +114,6 @@ Después, cada frase pasa por la simplificación a Lectura Fácil:
 - Hearst, M. (1997). *TextTiling: Segmenting text into multi-paragraph subtopic passages*. Computational Linguistics.
 - Mihalcea, R. y Tarau, P. (2004). *TextRank: Bringing order into texts*. EMNLP.
 - Erkan, G. y Radev, D. (2004). *LexRank: Graph-based lexical centrality as salience in text summarization*. JAIR.
-- Adams, G. et al. (2023). *From Sparse to Dense: GPT-4 Summarization with Chain of Density Prompting*.
 - Laban, P. et al. (2022). *SummaC: Re-visiting NLI-based models for inconsistency detection in summarization*. TACL.
 - British Dyslexia Association. *Dyslexia Style Guide*.
 - W3C (2021). *Making Content Usable for People with Cognitive and Learning Disabilities* (COGA).
