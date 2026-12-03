@@ -614,13 +614,11 @@
 
   // ============================================================== resultados
   const opcionesMotor = () => ({ perfil: ajustes.profile });
-  function abrirResultado(titulo, motor) {
+  function abrirResultado(titulo) {
     const r = $('resultado');
     if (!r) return null;
     r.hidden = false;
     $('resultado-titulo').textContent = titulo;
-    $('resultado-motor').textContent = motor === 'ia' ? 'IA de Chrome' : motor === 'demo' ? 'Modo demo' : '';
-    $('resultado-motor').hidden = !motor;
     const c = $('resultado-cuerpo');
     c.innerHTML = '';
     r.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -639,8 +637,8 @@
     else toast(texto, 'error');
   }
 
-  function mostrarResumen(res, motor, original, titulo) {
-    const c = abrirResultado(titulo, motor);
+  function mostrarResumen(res, original, titulo) {
+    const c = abrirResultado(titulo);
     if (!c) return;
     if (res.idea) {
       const idea = nodo('div', 'res-idea');
@@ -661,8 +659,8 @@
     if (cob.total) c.append(nodo('p', 'nota ok', `✓ Se conservan ${cob.presentes} de ${cob.total} cifras y nombres del texto original.`));
   }
 
-  function mostrarEsquema(partes, motor) {
-    const c = abrirResultado('El texto, dividido en partes', motor);
+  function mostrarEsquema(partes) {
+    const c = abrirResultado('El texto, dividido en partes');
     if (!c) return;
     const ol = nodo('ol', 'esquema');
     partes.forEach((p) => {
@@ -689,7 +687,7 @@
         if (!texto) return mostrarError('Resumen', 'Primero selecciona con el ratón el texto que quieres resumir en la página.');
         if (texto.split(/\s+/).length < 12) return mostrarError('Resumen', `El texto es muy corto para resumirlo («${texto}»). Selecciona al menos un párrafo.`);
         const res = await Motor.resumir(texto, opcionesMotor());
-        mostrarResumen(res.resultado, res.motor, texto, 'Resumen del texto seleccionado');
+        mostrarResumen(res.resultado, texto, 'Resumen del texto seleccionado');
       }),
 
     // Simplificar solo el texto seleccionado (sustituye al botón flotante de la página)
@@ -699,7 +697,7 @@
         const texto = (r && r.text) || '';
         if (!texto) return mostrarError('Lectura Fácil', 'Primero selecciona con el ratón el texto que quieres simplificar en la página.');
         const res = await Motor.simplificar(texto, opcionesMotor());
-        const c = abrirResultado('Texto seleccionado en Lectura Fácil', res.motor);
+        const c = abrirResultado('Texto seleccionado en Lectura Fácil');
         if (c) c.append(nodo('p', '', res.resultado));
         else toast(res.resultado, 'ok');
       }),
@@ -710,7 +708,7 @@
         if (!d || !d.parrafos || !d.parrafos.length) throw new Error('Esta página no tiene texto suficiente para resumirla.');
         const texto = d.parrafos.map((p) => p.original).join('\n');
         const res = await Motor.resumir(texto, opcionesMotor());
-        mostrarResumen(res.resultado, res.motor, texto, 'Resumen de la página');
+        mostrarResumen(res.resultado, texto, 'Resumen de la página');
       }),
 
     esquema: (b) =>
@@ -718,7 +716,7 @@
         const d = await enviar({ type: 'getPageData' });
         if (!d || !d.parrafos || d.parrafos.length < 2) throw new Error('El texto es demasiado corto para dividirlo en partes.');
         const r = await Motor.esquema(d.parrafos.map((p) => p.original), opcionesMotor());
-        mostrarEsquema(r.resultado, r.motor);
+        mostrarEsquema(r.resultado);
       }),
 
     'ir-parte': (b) => enviar({ type: 'irAParrafo', i: Number(b.dataset.i) }, { inyectar: false }).catch((e) => toast(e.message, 'error')),
@@ -1130,7 +1128,7 @@
       parrafos.push({ original: textos[i], adaptado });
     }
     const r = res.resultado;
-    return S.guardarEnHistorial({ title, url, source, idea: r.idea, resumen: r.puntos, datos: r.datos, parrafos, motor: res.motor });
+    return S.guardarEnHistorial({ title, url, source, idea: r.idea, resumen: r.puntos, datos: r.datos, parrafos });
   }
 
   async function entradaDePagina() {

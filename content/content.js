@@ -197,13 +197,13 @@
       destino.before(tarjeta);
       calcular('ideaPrincipal', ps.map(textoLimpio).join('\n')).then((r) => {
         tarjeta.querySelector('.clyar-idea-texto').textContent = r.resultado;
-        tarjeta.title = r.motor === 'ia' ? 'Generado con la IA de Chrome' : 'Generado en modo demo';
+        tarjeta.title = 'Calculado en tu equipo con el motor de CLYAR';
       });
     }
 
     if (observador) observador.disconnect();
     // Un párrafo se adapta solo si se queda en pantalla un momento (no al pasar de largo
-    // haciendo scroll), así la IA no acumula trabajo que nadie va a leer.
+    // haciendo scroll), así no se calcula lo que nadie va a leer.
     observador = new IntersectionObserver(
       (entradas) => {
         for (const e of entradas) {
@@ -231,7 +231,7 @@
     guardarOriginal(p);
     p.classList.add('clyar-cargando');
     const original = textoLimpio(p);
-    await esperarVisible(); // en pestañas ocultas no se gasta IA
+    await esperarVisible(); // en pestañas ocultas no se calcula nada
     const r = await calcular('simplificar', original, () => enPantalla.has(p) && !retirado);
     p.classList.remove('clyar-cargando');
     if (!r) {
@@ -280,7 +280,6 @@
     t.innerHTML = `
       <div class="clyar-tarjeta-cab">
         <span>${tarea === 'resumir' ? '📝 Resumen' : '✨ Texto simplificado'}</span>
-        <span class="clyar-motor"></span>
       </div>
       <div class="clyar-tarjeta-cuerpo">Procesando…</div>
       <div class="clyar-tarjeta-pie">
@@ -321,7 +320,6 @@
         cuerpo.append(el('p', '', resultado));
         t.dataset.texto = resultado;
       }
-      t.querySelector('.clyar-motor').textContent = r.motor === 'ia' ? 'IA de Chrome' : 'Modo demo';
       const orig = el('blockquote', 'clyar-original', texto);
       orig.hidden = true;
       cuerpo.append(orig);

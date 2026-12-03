@@ -96,7 +96,7 @@
 
   const resultado = () => `
     <section id="resultado" class="resultado" hidden aria-live="polite">
-      <div class="resultado-cab"><strong id="resultado-titulo">Resumen</strong><span id="resultado-motor" class="chip chip-suave"></span></div>
+      <div class="resultado-cab"><strong id="resultado-titulo">Resumen</strong></div>
       <div id="resultado-cuerpo"></div>
       <div class="resultado-pie">
         <button type="button" class="btn-link" data-accion="res-copiar">Copiar</button>

@@ -47,8 +47,7 @@
   const cabecera = () => `
     <h1>${esc(e.title)}</h1>
     <p class="meta">${e.source === 'archivo' ? '📄 Archivo subido' : `🌐 <a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.url)}</a>`}
-      · ${esc(new Date(e.fecha).toLocaleString('es-ES'))}
-      · <span class="etiqueta">${e.motor === 'ia' ? 'IA de Chrome' : 'Modo demo'}</span></p>`;
+      · ${esc(new Date(e.fecha).toLocaleString('es-ES'))}</p>`;
 
   function pintar() {
     document.getElementById('ver-resumen').setAttribute('aria-pressed', String(modo === 'resumen'));

@@ -12,18 +12,13 @@
     <div class="cab-der">
       <button type="button" class="chip-btn" data-accion="voz" id="btn-voz-cab" title="Leer la página en voz alta">🔊 Voz TTS</button>
       <button type="button" class="chip-btn" data-accion="abrir-pictos" title="Abrir la ventana de pictogramas ARASAAC">🧩 Pictogramas</button>
-      <span id="motor" class="chip" title="Qué motor procesa el texto">…</span>
+      <span id="en-equipo" class="chip chip-suave" role="note" aria-label="Procesado en tu equipo" title="El texto se procesa en tu ordenador con el motor de CLYAR. No sale de tu equipo."><span aria-hidden="true">🔒</span> En tu equipo</span>
       <label class="switch-activo" title="Aplicar o quitar CLYAR en esta pestaña">
         <input type="checkbox" id="activo">
         <span class="chip chip-off" id="activo-txt">○ Listo</span>
       </label>
     </div>
   </header>
-
-  <div id="activar-ia" class="banner banner-ia" hidden>
-    <span>Tu Chrome puede usar IA local, gratis y privada.</span>
-    <button type="button" class="btn btn-sec" data-accion="activar-ia" id="btn-activar-ia">Activar IA</button>
-  </div>
 
   <!-- La vista cambia según el perfil: inicio, lectura, dislexia, tdah o contraste -->
   <main id="vista"></main>
