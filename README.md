@@ -186,6 +186,10 @@ Solo actúan con un tema de color puesto («Aplicar colores a la página»).
 - **Interruptores en el panel** (Alto Contraste, sección 1): «Tarjetas de noticia» y «Adaptar colores de la web». Se aplican y se quitan al momento.
 - **Cabeceras con capas transparentes**: el logo de marca.com quedaba tapado por la franja de etiquetas, una capa transparente por encima; ahora se ve.
 - **Pruebas**: `node tests/colores.js` (ajuste de colores) y `node tests/contrastes.js` (cada tema × paleta, con daltonismo simulado).
+- **Letras capitulares** (0.4.6): la primera letra grande de un párrafo (`::first-letter`) y la primera línea con color propio (`::first-line`) se pintan con el color del tema. Antes, en marca.com, la capitular negra desaparecía sobre un tema oscuro y dejaba un hueco de 3 líneas («n el minuto 90…»).
+  - Si la capitular tiene color, como una roja, se conserva su tono con contraste de al menos 3:1.
+  - El tamaño y la posición son los de la web.
+  - Casos de prueba en `demo/estilos-test.html` (sección «Letras capitulares»).
 
 ## Personalización compartida
 Lo que se cambia en **Alto Contraste** (colores, letra, bordes, puntero, brillo) se guarda solo, en `personal` dentro de `chrome.storage.local`. Se aplica también a Lectura Fácil, Dislexia y Foco TDAH, en la página y en el propio panel. "Restablecer" desde Alto Contraste borra esa personalización.

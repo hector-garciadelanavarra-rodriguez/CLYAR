@@ -110,7 +110,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - E: actualizar la P3 y proponer el tag `p3-evaluacion-2`, sin mover los anteriores.
 
   Plan de B y C: `C:\Users\Administrador\.claude\plans\quiero-que-desarrolles-el-lively-toucan-of-75b59292-72cd-4e85-9ceb-f7e166577cee.md`.
-- **Orden acordado**: C → B → **diagnóstico de A con evidencias** → D → E. Cada uno con su plan y el OK del usuario; se para tras B y C.
+- **Orden acordado**: C → B → A (diagnóstico con evidencias y luego arreglo) → D → E. Cada uno con su plan y el OK del usuario.
 - **C · cabecera mínima** (commit «0.4.6 · C»):
   - Contenido: solo el logo y `<button id="activo" data-accion="activo">`.
   - Etiqueta cambiante, **sin `aria-pressed`** (decisión del usuario: se anunciaría «Pausar, pulsado»). El `aria-label` coincide con lo visible:
@@ -123,6 +123,35 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - Fuera: `#btn-voz-cab`, el botón de Pictogramas de la cabecera, `#activo-txt`, `.cab-der` y `.switch-activo`.
   - Comprobado con CDP (`test-c.mjs`, 67 OK), en las 5 vistas a 320 y 420 px: cabecera = logo + botón (61-63 px de alto), contraste del botón 10,4-17,9:1, alternar aplicar/quitar con el punto del icono, el foco se queda en el botón, «En tu equipo» una vez y en el pie, sin desborde, la voz arranca desde el apartado nuevo, botón desactivado en una página no apta y 0 errores. Unit 34/34.
   - **Pendiente para E**: `docs/p3/flujos.md` y `autoevaluacion-heuristicas.md` siguen describiendo la cabecera de la 0.4.5 («○ Listo», «● Aplicado en esta pestaña», interruptor).
+- **A · letra capitular** (commit «0.4.6 · A»; OK del usuario a los puntos 1 y 2 el 03/12/2026). Diagnóstico debajo.
+  - **Arreglo** (`content.js`):
+    1. **Regla base del tema**: `html.clyar-contraste body :not(.clyar-sin-tema):not(#clyar-nunca)::first-letter, …::first-line { color: inherit !important; -webkit-text-fill-color: currentcolor !important; }`. No toca el tamaño ni el `float`.
+    2. **Matiz**:
+       - `fotoColores()` → `leerCapitulares()` lee `getComputedStyle(e, '::first-letter').color` de los bloques `CW_CAPITULAR` (`p, li, blockquote, dd, dt, figcaption, h1-h6`) antes de escribir la hoja del tema, y lo guarda en `capitularOriginal` (WeakMap; `null` si coincide con el del elemento).
+       - `iniciarColoresWeb` los vigila. `procesarColores` ajusta los cromáticos con `ClyarColores.ajustar` a 3:1 (texto grande) → `--clyar-cw-fl` + `.clyar-cw-fl` (regla después de la base, con la misma especificidad).
+       - Negros y grises toman el texto del tema. Con «Adaptar colores» apagado, solo se aplica la regla base.
+  - **Casos en `demo/estilos-test.html`** (sección `#capitulares`): `#capitular-negra` (patrón de Marca, con `span`), `#capitular-roja` (`#c00`), `#capitular-degradado` (`background-clip:text`) y `#primera-linea` (`::first-line`).
+  - **Comprobado** (`a-check.mjs`, 19 OK):
+    - los 8 temas, 4 paletas más, «Adaptar colores» apagado y Lectura Fácil con y sin personalización;
+    - capitulares ≥ 3:1 (la negra, 13,6-21:1) y `::first-line` ≥ 4,5:1;
+    - la roja con Δmatiz 0°;
+    - `float` y proporción del tamaño como en la web;
+    - DOM idéntico al desactivar;
+    - marca.com: oscuro 16,3:1 y negro y amarillo 17,2:1, sin restos al desactivar.
+
+    `test-igual.mjs` (21 casos, misma demo, frente a `09694b6`): 0 diferencias. Coste en marca.com: la foto de colores pasa de 9-13 a 13,5-14 ms, una sola vez al poner el tema.
+  - **Límites conocidos**:
+    - una capitular que aparece **después** de poner el tema (carga diferida) toma el color del texto del tema, sin conservar su matiz;
+    - una capitular hecha con **imagen** solo se cubre si entra en la placa de logos (12×8 a 320×120);
+    - `::before`/`::after` con color propio siguen sin ajustarse.
+- **A · diagnóstico (03/12/2026)**
+  - Caso: artículo de marca.com «Aunque el Black Friday…» (`/regalos-promociones/2026/11/30/6b0d604822601d1e218b4592.html`): `<p class="ue-c-article--first-letter-highlighted"><span class="capital-letter">A</span>unque…`.
+  - **Causa**: la regla de Marca `.ue-l-article--basic.marca-theme-v3 .ue-c-article--first-letter-highlighted::first-letter { float:left; color:#000; font-size:6.25rem/5.25rem… }`.
+    - El tema de CLYAR pinta el color en los elementos, pero **no en los pseudoelementos**, y `adaptarColoresWeb` no los lee.
+    - Por eso la capitular sigue negra (`rgb(0,0,0)`, también `-webkit-text-fill-color`) sobre el fondo del tema, y sigue flotando y ocupando las 3 líneas de hueco.
+  - Contraste de la letra frente al fondo: oscuro 1,18:1, negro y amarillo 1:1 (invisible), claro 21:1. Lo mismo con Lectura Fácil + la personalización compartida de Alto Contraste.
+  - **Descartado**: letra como imagen o SVG (es texto en un `span`); degradado recortado al texto (`background-image: none`, `background-clip: border-box`); `opacity` o `visibility`.
+  - Sin tema de color (Lectura Fácil, Dislexia y TDAH sin personalización) se ve bien.
 - **B · pantallas pequeñas** (commit «0.4.6 · B»; **`manifest.json` 0.4.6**). Decisión del usuario: ajuste automático, con 8 palabras por línea y 3,6 em por palabra (OK del 03/12/2026 tras ver la tabla).
   - **Medido antes**, con CDP (`b-medir.mjs`): en Alto Contraste, palabras por línea a 360 / 480 / 900 / 1000 px:
     - demo `articulo.html`: 4,0 / 5,6 / 7,0 / 7,8 (sin CLYAR: 5,2 / 7 / 8,5 / 10,3);
@@ -150,7 +179,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
     `unit.js` 34/34, contrastes y colores 13/13, `test-c.mjs` 67/67.
   - **Límite**: a 360-480 px quedan 5-7 palabras por línea aun al 100 %, por la maquetación de la propia web. CLYAR nunca baja del tamaño original.
   - **No verificado**: marca.com, el panel lateral real de Chrome y el escalado real de Windows (se simuló con el ancho de la ventana).
-  - Scripts de esta sesión en `%LOCALAPPDATA%\Temp\claude\s\220293969738\scratchpad\`: `test-c.mjs`, `b-medir.mjs` (`b-antes.json`, `b-despues.json`, `b-panel045.json`), `b-check.mjs`, `b-igual.mjs` y `b-pie.mjs`. Importan `e1.mjs` y `cdp.mjs`, copiados de la carpeta de la 0.4.5.
+  - Scripts de esta sesión en `%LOCALAPPDATA%\Temp\claude\s\220293969738\scratchpad\`: `a-buscar.mjs`, `a-diag.mjs`, `a-elem.mjs` (diagnóstico de A), `test-c.mjs`, `b-medir.mjs` (`b-antes.json`, `b-despues.json`, `b-panel045.json`), `b-check.mjs`, `b-igual.mjs` y `b-pie.mjs`. Importan `e1.mjs` y `cdp.mjs`, copiados de la carpeta de la 0.4.5.
 
 ## Versión actual: **0.4.5** (03/12/2026) · motor de texto solo de algoritmos
 - Commits: `8acc577` 1 motor local · `f899cc2` 2 interfaz · `6581db2` 3 voz local · `a7221ab` 4 ARASAAC · `22dfd50` 5 pruebas · «0.4.5 · 6» (docs y versión). El commit 1 se corrigió con `--amend` nada más crearlo (había salido sin archivos).
@@ -481,7 +510,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - «Mantener en este sitio» en marca.com y www.marca.com.
 - **Comprobación del usuario en su Chrome de la 0.4.5** (↻ en `chrome://extensions`): ver la lista en «Versión actual» → «No verificado» y el resumen de la sesión del 03/12/2026 (etiqueta «🔒 En tu equipo», «Escuchar» con una voz Microsoft, pictogramas sin conexión).
 - **Bloque P3**: hecho (tag `p3-evaluacion`). La prueba con participantes, los 3 evaluadores expertos y el informe los hace el equipo.
-- **0.4.6 en curso** (ver «Versión 0.4.6»; `manifest.json` ya en 0.4.6): C y B hechos; faltan A (primero el diagnóstico con evidencias), D y E, cada uno con plan y OK.
+- **0.4.6 en curso** (ver «Versión 0.4.6»; `manifest.json` ya en 0.4.6): C, B y A hechos; faltan D y E, cada uno con plan y OK.
 - **0.4.6** (después de la evaluación): corregir H1-T2, el contador «Párrafos adaptados» del panel (ver `docs/p3/autoevaluacion-heuristicas.md`). Necesita plan y OK.
 - **Etapa 3 (0.5.0)**: **esperar a que el usuario lo diga**. Se hará en la rama `etapa-3` (no en `main`), con plan y OK.
 - **Comprobación del usuario en su Chrome de la 0.4.3** (recargar la extensión): tarjeta de Marca enmarcada, logo de Marca visible, rojo de Marca y colores de error/correcto, selector de paleta y los dos interruptores del panel.

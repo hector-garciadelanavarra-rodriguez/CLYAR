@@ -58,6 +58,12 @@
   #modal { background: #fff; color: #222; padding: 20px 24px; max-width: 420px; border-radius: 8px; }
   footer { border-top: 1px solid var(--gris); padding: 16px 24px; font-size: 14px; }
   footer a { color: #444; }
+  /* 0.4.6 · letras capitulares con color propio en el ::first-letter (patrón de marca.com) */
+  .capitular::first-letter { float: left; font-weight: 700; font-size: 4.2em; line-height: 0.9; padding-right: 8px; }
+  #capitular-negra::first-letter { color: #000; }
+  #capitular-roja::first-letter { color: #c00; }
+  #capitular-degradado::first-letter { background: linear-gradient(90deg, #e00, #00e); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+  #primera-linea::first-line { color: #111; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -114,6 +120,16 @@
       <div id="degradado"><span id="texto-degradado" style="color:#ffd400">Texto sobre un degradado: no se ajusta.</span></div>
       <div id="fondo-texto-img" style="background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='80'%3E%3Crect width='300' height='80' fill='%23263238'/%3E%3Ccircle cx='240' cy='40' r='30' fill='%23ff7043'/%3E%3C/svg%3E&quot;)"><span id="texto-sobre-imagen" style="color:#ff8a65">Texto sobre una imagen de fondo: no se ajusta.</span></div>
       <p><button type="button" id="abrir-modal">Abrir el aviso</button></p>
+    </section>
+
+    <!-- 0.4.6 · Letras capitulares: el tema no pintaba el ::first-letter y la letra negra desaparecía
+         sobre un tema oscuro (dejando su hueco de 3 líneas), como en marca.com -->
+    <section id="capitulares">
+      <h2>Letras capitulares</h2>
+      <p id="capitular-negra" class="capitular"><span class="capital-letter">E</span>n el minuto 90 el equipo local empató el partido con un gol de cabeza tras un saque de esquina. La afición, que ya se marchaba del estadio, volvió a sus asientos para celebrarlo. El entrenador dijo después que el equipo nunca se rinde.</p>
+      <p id="capitular-roja" class="capitular">La biblioteca municipal amplía su horario durante los exámenes: abrirá de ocho de la mañana a diez de la noche, también los fines de semana, y habrá más puestos con enchufe para los ordenadores portátiles.</p>
+      <p id="capitular-degradado" class="capitular">Durante la próxima semana se cortará el tráfico en la calle Mayor por las obras de la red de agua. Los autobuses de las líneas 3 y 7 cambiarán su recorrido y las paradas provisionales estarán señalizadas.</p>
+      <p id="primera-linea">La primera línea de este párrafo tiene un color propio en la hoja de estilos de la web, con el selector ::first-line, y debe leerse igual de bien que el resto del texto con cualquier tema de color de CLYAR.</p>
     </section>
   </article>
 

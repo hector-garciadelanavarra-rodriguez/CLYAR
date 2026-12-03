@@ -932,8 +932,13 @@
   // solo se ajusta el borde
   const CW_BORDES = 'hr, header, footer, section, nav, aside, article, li, td, th, fieldset, blockquote';
   const CW_EXTRA = `${CW_BORDES}, button, input, select, textarea, svg ${CW_FORMAS.split(', ').join(', svg ')}`;
-  const CW_CLASES = ['clyar-cw', 'clyar-cw-borde', 'clyar-cw-fill', 'clyar-cw-stroke'];
-  const CW_VARS = ['--clyar-cw', '--clyar-cw-borde', '--clyar-cw-fill', '--clyar-cw-stroke'];
+  const CW_CLASES = ['clyar-cw', 'clyar-cw-borde', 'clyar-cw-fill', 'clyar-cw-stroke', 'clyar-cw-fl'];
+  const CW_VARS = ['--clyar-cw', '--clyar-cw-borde', '--clyar-cw-fill', '--clyar-cw-stroke', '--clyar-cw-fl'];
+  // Letras capitulares (0.4.6): el color propio del ::first-letter de la web (p. ej. el #000 de
+  // Marca). El tema no pinta los pseudoelementos: una capitular negra se quedaba invisible sobre un
+  // tema oscuro, ocupando su hueco. Solo los bloques de texto que pueden llevar capitular.
+  const CW_CAPITULAR = 'p, li, blockquote, dd, dt, figcaption, h1, h2, h3, h4, h5, h6';
+  const capitularOriginal = new WeakMap(); // elemento -> color de su ::first-letter (si es distinto del suyo)
   function confColores() {
     const c = (globalThis.ClyarConfig && ClyarConfig.estilos && ClyarConfig.estilos.coloresWeb) || {};
     return { maxElementos: c.maxElementos || 1500, loteMs: c.loteMs || 8, margen: c.margenViewport || '600px', topeMs: c.topeMsTotal || 250, maxObservados: c.maxObservados || 6000 };
@@ -994,7 +999,28 @@
       colorOriginal.set(e, leerColor(e, texto));
       n++;
     }
+    leerCapitulares(document.body);
     fotoPrevia = { ms: performance.now() - t0, n };
+  }
+  // Color propio del ::first-letter, leído sin el tema (antes de escribir su hoja). Devuelve los
+  // elementos que lo tienen.
+  function leerCapitulares(raizBusqueda) {
+    const res = [];
+    const lista = raizBusqueda.querySelectorAll(CW_CAPITULAR);
+    const max = confColores().maxObservados;
+    for (let i = 0; i < lista.length && i < max; i++) {
+      const e = lista[i];
+      if (capitularOriginal.has(e)) {
+        if (capitularOriginal.get(e)) res.push(e);
+        continue;
+      }
+      if (e.closest(CW_NO)) continue;
+      const fl = getComputedStyle(e, '::first-letter').color;
+      const propio = fl !== getComputedStyle(e).color ? fl : null;
+      capitularOriginal.set(e, propio);
+      if (propio) res.push(e);
+    }
+    return res;
   }
   // Se llama desde aplicarContraste después de fotoColores y ANTES de escribir la hoja del tema
   function iniciarColoresWeb(k) {
@@ -1040,6 +1066,13 @@
       programarColores();
     }, { rootMargin: conf.margen });
     for (const e of candidatos.keys()) {
+      cw.vistos.add(e);
+      cw.observados++;
+      cw.io.observe(e);
+    }
+    // capitulares con color propio (leídas en fotoColores, antes del tema)
+    for (const e of document.body.querySelectorAll(CW_CAPITULAR)) {
+      if (!capitularOriginal.get(e) || cw.vistos.has(e)) continue;
       cw.vistos.add(e);
       cw.observados++;
       cw.io.observe(e);
@@ -1153,7 +1186,7 @@
     const lote = [];
     const tardios = [];
     for (const e of cw.cola) {
-      const tardio = !colorOriginal.has(e);
+      const tardio = !colorOriginal.has(e) && !capitularOriginal.get(e);
       if (tardio && tardios.length >= cw.tamTardios) continue;
       cw.cola.delete(e);
       if (!e.isConnected || e.closest(CW_NO)) continue;
@@ -1174,29 +1207,31 @@
     const tema = ajustes.contrast.theme;
     const cambios = [];
     for (const e of lote) {
-      const o = colorOriginal.get(e);
-      if (!o || !(o.color || o.borde || o.fill || o.stroke)) continue;
+      const o = colorOriginal.get(e) || {};
+      const inicial = capitularOriginal.get(e);
+      if (!(o.color || o.borde || o.fill || o.stroke || inicial)) continue;
       // nada que hacer si ningún color es cromático (lo más habitual: texto gris o negro)
       const crom = (v) => {
         const c = v && ClyarColores.leer(v);
         return c && c.a >= 0.5 && ClyarColores.esCromatico(c.rgb) ? c : null;
       };
-      const cc = { color: crom(o.color), borde: crom(o.borde), fill: crom(o.fill), stroke: crom(o.stroke) };
-      if (!(cc.color || cc.borde || cc.fill || cc.stroke)) continue;
+      const cc = { color: crom(o.color), borde: crom(o.borde), fill: crom(o.fill), stroke: crom(o.stroke), inicial: crom(inicial) };
+      if (!(cc.color || cc.borde || cc.fill || cc.stroke || cc.inicial)) continue;
       const svg = e.namespaceURI === SVG_NS ? e.closest('svg') : null;
       if (svg && /clara|oscura/.test(svg.dataset.clyarPlaca || '')) continue; // el logo ya lleva placa
       const fondo = fondoEfectivo(svg || e, memo);
       if (!fondo) continue; // degradado o imagen de fondo: no se ajusta
       const pistas = pistasDe(e);
       const decidir = (c, minimo) => (c ? ClyarColores.ajustar(c.rgb, fondo, minimo, { acento: k.acento, tipo: ClyarColores.tipoSemantico(pistas, c.rgb), tema }).color : null);
-      const cambio = { e, color: decidir(cc.color, o.grande ? 3 : 4.5), borde: decidir(cc.borde, 3), fill: decidir(cc.fill, 3), stroke: decidir(cc.stroke, 3) };
-      if (cw.registro.length < 300) cw.registro.push({ el: e.tagName + (e.id ? '#' + e.id : ''), orig: o.color || o.fill || o.borde, fondo, color: cambio.color, fill: cambio.fill, borde: cambio.borde });
+      // la capitular es texto grande: 3:1 (una capitular negra o gris no llega aquí y toma el texto del tema)
+      const cambio = { e, color: decidir(cc.color, o.grande ? 3 : 4.5), borde: decidir(cc.borde, 3), fill: decidir(cc.fill, 3), stroke: decidir(cc.stroke, 3), inicial: decidir(cc.inicial, 3) };
+      if (cw.registro.length < 300) cw.registro.push({ el: e.tagName + (e.id ? '#' + e.id : ''), orig: o.color || o.fill || o.borde || inicial, fondo, color: cambio.color, fill: cambio.fill, borde: cambio.borde, inicial: cambio.inicial });
       cambios.push(cambio);
     }
     // escribir (todo junto, después de leer)
     for (const c of cambios) {
       tomarEstilo(c.e, 'colores');
-      [['color', 0], ['borde', 1], ['fill', 2], ['stroke', 3]].forEach(([p, j]) => {
+      [['color', 0], ['borde', 1], ['fill', 2], ['stroke', 3], ['inicial', 4]].forEach(([p, j]) => {
         if (!c[p]) return;
         c.e.style.setProperty(CW_VARS[j], c[p]);
         c.e.classList.add(CW_CLASES[j]);
@@ -1407,7 +1442,8 @@
       ? `${W} .clyar-cw:not(#clyar-nunca) { color: var(--clyar-cw) !important; }
          ${W} .clyar-cw-borde:not(#clyar-nunca) { border-color: var(--clyar-cw-borde) !important; }
          ${W} .clyar-cw-fill:not(#clyar-nunca) { fill: var(--clyar-cw-fill) !important; }
-         ${W} .clyar-cw-stroke:not(#clyar-nunca) { stroke: var(--clyar-cw-stroke) !important; }`
+         ${W} .clyar-cw-stroke:not(#clyar-nunca) { stroke: var(--clyar-cw-stroke) !important; }
+         ${W} .clyar-cw-fl:not(#clyar-nunca)::first-letter { color: var(--clyar-cw-fl) !important; -webkit-text-fill-color: var(--clyar-cw-fl) !important; }`
       : '';
     const noPintar = `img, video, svg, picture, canvas, iframe, .clyar-regla, .clyar-velo, .clyar-medio, .clyar-sin-tema${opcion('respetarCapas') ? ', .clyar-capa, .clyar-capa *, .clyar-velo-web' : ''}`;
     const A = 'html.clyar-contraste body a:not(.clyar-capa):not(.clyar-sin-tema)';
@@ -1446,6 +1482,8 @@
        html.clyar-contraste .clyar-placa-clara { background-color: var(--clyar-placa-clara) !important; box-shadow: 0 0 0 4px var(--clyar-placa-clara) !important; border-radius: 2px !important; }
        html.clyar-contraste .clyar-placa-oscura { background-color: var(--clyar-placa-oscura) !important; box-shadow: 0 0 0 4px var(--clyar-placa-oscura) !important; border-radius: 2px !important; }
        html.clyar-contraste .clyar-adaptado { border-left-color: var(--clyar-enlace) !important; }
+       html.clyar-contraste body :not(.clyar-sin-tema):not(#clyar-nunca)::first-letter,
+       html.clyar-contraste body :not(.clyar-sin-tema):not(#clyar-nunca)::first-line { color: inherit !important; -webkit-text-fill-color: currentcolor !important; }
        ${tarjetasCss}
        ${coloresCss}`
     );
