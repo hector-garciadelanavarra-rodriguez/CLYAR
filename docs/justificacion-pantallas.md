@@ -17,11 +17,12 @@ Lo que cambia entre perfiles es **cómo se presentan** y **qué ayudas extra se 
 Una ayuda que sirve a un perfil puede **molestar** a otro. Por eso no se activan todas en todos.
 
 ## Elementos comunes a todas las pantallas (coherencia)
-- **Cabecera fija**:
+- **Cabecera fija y mínima** (0.4.6):
   - Logo.
-  - Botón **Voz TTS**: lectura en voz alta, siempre a mano.
-  - Etiqueta **🔒 En tu equipo**: el texto se procesa en el ordenador con el motor de CLYAR y no sale de él, por transparencia (requisito 16).
-  - Interruptor **Activo/Pausado**.
+  - Un solo botón, **«▶ Activar» / «⏸ Pausar»**, que aplica o quita CLYAR en la pestaña. La etiqueta dice lo que hará al pulsarlo.
+  - **Por qué**: en un panel estrecho la cabecera ocupaba 2 o 3 líneas. Ahora la acción principal se ve sola y grande (44×44 px como mínimo).
+- **Pie del panel**: etiqueta **🔒 En tu equipo**. El texto se procesa en el ordenador con el motor de CLYAR y no sale de él; se indica por transparencia (requisito 16).
+- **Voz**: un apartado **«🔊 Escuchar la página»** en Lectura Fácil y Foco TDAH. Dislexia ya tenía su lector destacado.
 - **Las 4 tarjetas de perfil arriba**. Al pulsar una se abren sus opciones y al pulsarla otra vez se cierran.
   - **Por qué**: control y libertad del usuario (heurística de Nielsen). Siempre se puede cambiar o salir.
 - **Guía de 4 pasos con "Saltar tutorial"** (requisito 17). Su contenido es distinto en cada perfil.
@@ -67,7 +68,7 @@ Una ayuda que sirve a un perfil puede **molestar** a otro. Por eso no se activan
 | **Las 9 herramientas numeradas** (del 1 al 9), con solo una abierta a la vez | Siguen el orden del análisis de tareas. Los números dan un recorrido claro a usuarios no técnicos y facilitan explicarlo ("pulsa la 3"). Abrir una cierra la anterior para no saturar |
 | **Simplificar la página**: párrafos reescritos en Lectura Fácil, con "Ver original" | Es la necesidad principal del perfil: frases cortas y vocabulario sencillo (norma UNE 153101, nivel A2) |
 | **Tarjeta "Idea clave de esta sección"** | Da el resumen antes del detalle, para saber de qué trata el texto |
-| **Ventana aparte de pictogramas ARASAAC** (botón «🧩 Pictogramas», siempre visible) | Un apoyo visual que ayuda a entender, no solo a decorar (conclusión de la encuesta). Va **fuera del texto**: la página y los resúmenes quedan limpios, sin imágenes que corten las frases, y el usuario decide cuándo consultarlos (control). Al pulsar un pictograma, la página baja hasta esa palabra y la ilumina |
+| **Ventana aparte de pictogramas ARASAAC** (apartado «Iconos ARASAAC y pictogramas» y botón de la tarjeta de estado) | Un apoyo visual que ayuda a entender, no solo a decorar (conclusión de la encuesta). Va **fuera del texto**: la página y los resúmenes quedan limpios, sin imágenes que corten las frases, y el usuario decide cuándo consultarlos (control). Al pulsar un pictograma, la página baja hasta esa palabra y la ilumina |
 | **Negrita en palabras clave** y letra Atkinson al 110 % | Permite localizar los datos rápido, el objetivo más repetido en la encuesta |
 | **Tarjeta "Estado del análisis ARASAAC"** | Muestra lo que CLYAR ha cambiado en la página. Da sensación de control |
 | **Botón "Escuchar"** fijo abajo | Apoyo auditivo opcional, sin quitar espacio |
@@ -149,13 +150,13 @@ Una ayuda que sirve a un perfil puede **molestar** a otro. Por eso no se activan
 | Ayuda | Lectura Fácil | Dislexia | TDAH | Alto Contraste | Motivo |
 |---|:---:|:---:|:---:|:---:|---|
 | Simplificar el texto | ✓ automático | ✓ | ✓ | — | Problema de comprensión |
-| Pictogramas ARASAAC (en ventana aparte, nunca dentro del texto) | ✓ botón | ✓ botón | ✓ botón | ✓ botón | Apoyo visual para entender, sin romper el texto |
+| Pictogramas ARASAAC (en ventana aparte, nunca dentro del texto) | ✓ botón | ✓ botón | ✓ botón | menú contextual | Apoyo visual para entender, sin romper el texto |
 | Regla de lectura | — | ✓ | — | — | Solo la dislexia pierde la línea; en TDAH distrae |
 | Modo teatro (un párrafo) | — | — | ✓ | — | Atención por bloques |
 | Ocultar distracciones | — | — | ✓ | — | Estímulos involuntarios |
 | Progreso y tiempo restante | — | — | ✓ | — | Percepción del tiempo y motivación |
 | Avisos de pausa | — | — | ✓ | — | Atención sostenida |
-| Voz destacada | botón abajo | ✓ arriba | botón por párrafo | cabecera | Lectura bimodal, clave en la dislexia |
+| Voz destacada | apartado y botón abajo | ✓ arriba | apartado y botón por párrafo | — | Lectura bimodal, clave en la dislexia |
 | Panel con tipografía adaptada | — | ✓ | — | ✓ | El panel también tiene que poder leerse |
 | Colores y bordes personalizables | — | — | — | ✓ y se comparte | Percepción visual |
 | Puntero grande y foco grueso | — | — | — | ✓ | Baja visión y teclado |

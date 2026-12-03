@@ -134,6 +134,12 @@
     ${boton('abrir-pictos', '🧩 Abrir ventana de pictogramas')}
     <p class="nota">También desde el botón «🧩 Pictogramas» de arriba, en cualquier momento. Pictogramas de <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a> (Gobierno de Aragón), CC BY-NC-SA.</p>`;
 
+  // Escuchar la página (0.4.6): sustituye al botón «Voz TTS» que había en la cabecera
+  const escuchar = () => `
+    <p class="nota">Lee en voz alta el texto principal de la página con una voz de tu ordenador.</p>
+    ${rango('voice.rate', 0.6, 1.4, 0.1, 'Velocidad', 'x')}
+    <div class="botones">${boton('voz', 'Reproducir', 'btn-pri', 'data-voz')}</div>`;
+
   // Anuncios (0.4.4), igual en todas las vistas y sin depender del perfil:
   //  · «Sin anuncios»: bloqueo por red para todo el navegador (apagado por defecto);
   //  · «Limpiar huecos»: solo en esta pestaña y solo con CLYAR aplicado en ella.
@@ -162,8 +168,9 @@
     </details>`;
 
   const restablecer = () => `<button type="button" class="btn btn-reset" data-accion="reset">↺ Restablecer vista</button>`;
-  const pieInfo = (izq = '🔒 100% privado y seguro') => `
-    <div class="pie-info"><span>${izq}</span><button type="button" class="btn-link" data-accion="ayuda">Ayuda y soporte</button></div>`;
+  // «En tu equipo» (0.4.5) vive en el pie desde la 0.4.6: sale en todas las vistas
+  const pieInfo = () => `
+    <div class="pie-info"><span id="en-equipo" role="note" aria-label="Procesado en tu equipo" title="El texto se procesa en tu ordenador con el motor de CLYAR. No sale de tu equipo."><span aria-hidden="true">🔒</span> En tu equipo</span><button type="button" class="btn-link" data-accion="ayuda">Ayuda y soporte</button></div>`;
 
   // ================================================================ VISTAS
 
@@ -171,7 +178,7 @@
   function inicio() {
     return {
       main: perfiles(null, 'Elige tu perfil de accesibilidad') + anuncios() + opciones(),
-      pie: pieInfo('🔒 100% privado y seguro')
+      pie: pieInfo()
     };
   }
 
@@ -186,7 +193,7 @@
         ${guia(ctx.guia)}
         ${estado()}
         ${resultado()}
-        ${titulo('Herramientas de lectura fácil', '<span class="titulo-extra">9 opciones</span>')}
+        ${titulo('Herramientas de lectura fácil', '<span class="titulo-extra">10 opciones</span>')}
         ${acordeon('lf-1', '📝', 'azul', 'Resumir o simplificar texto seleccionado', `
           <p class="nota">Selecciona un texto en la página con el ratón y pulsa un botón (o usa el botón derecho del ratón). También puedes resumir la página entera.</p>
           <div class="botones">${boton('resumir', 'Resumir selección')}${boton('simplificar-seleccion', 'Simplificar selección')}</div>
@@ -205,7 +212,8 @@
           ${interruptor('data-accion-toggle="resaltar"', 'Resaltar ideas clave')}
           <button type="button" class="btn-link" data-accion="reanalizar">Volver a analizar</button>`, { num: 8, grupo: g })}
         ${acordeon('lf-9', '⇆', 'verde', 'Comparar con el original', `
-          <p class="nota">Abre el texto original y el adaptado lado a lado.</p>${boton('comparar', 'Comparar')}`, { num: 9, grupo: g })}`,
+          <p class="nota">Abre el texto original y el adaptado lado a lado.</p>${boton('comparar', 'Comparar')}`, { num: 9, grupo: g })}
+        ${acordeon('lf-10', '🔊', 'morado', 'Escuchar la página', escuchar(), { num: 10, grupo: g })}`,
       pie: `<div class="pie-fila"><span class="chip chip-suave">Compatibilidad WCAG AAA</span>${boton('voz', '🔊 Escuchar', 'btn-pri btn-peq')}</div>${restablecer()}${pieInfo()}`
     };
   }
@@ -285,6 +293,7 @@
         ${fila('simplificar-seleccion', '✂️', 'verde', 'Simplificar texto seleccionado')}
         ${acordeon('td-arch', '📄', 'morado', 'Leer y resumir archivos', zona(), { grupo: g })}
         ${fila('simplificar', '✨', 'verde', 'Simplificar página web completa')}
+        ${acordeon('td-voz', '🔊', 'morado', 'Escuchar la página', escuchar(), { grupo: g })}
         ${acordeon('td-guardar', '💾', 'rosa', 'Guardar y recuperar resúmenes', historial(), { grupo: g })}
         ${titulo('Bloque de visualización', '<span class="titulo-extra titulo-ok">Adaptación activa</span>')}
         ${acordeon('td-texto', 'Tт', 'verde', 'Personalizar texto y tipografía', `
@@ -300,7 +309,7 @@
           ${interruptor('data-accion-toggle="resaltar"', 'Resaltar ideas clave', 'Marca las palabras importantes')}
           ${seg('pausas', [[0, 'No'], [10, '10 min'], [15, '15 min'], [20, '20 min']], 'Aviso para descansar', { num: true })}`, { grupo: g, open: true })}
         ${fila('comparar', '⇆', 'verde', 'Comparar con el original')}`,
-      pie: `<div class="pie-fila">${boton('colapsar', '⇥ Colapsar panel (dejar solo texto)', 'btn-sec btn-ancho')}</div>${restablecer()}`
+      pie: `<div class="pie-fila">${boton('colapsar', '⇥ Colapsar panel (dejar solo texto)', 'btn-sec btn-ancho')}</div>${restablecer()}${pieInfo()}`
     };
   }
 
@@ -376,7 +385,7 @@
         </section>
         ${boton('guardar-tema', '💾 Guardar configuración en el navegador', 'btn-pri btn-ancho')}
         <div class="botones dos">${boton('deshacer', '↶ Deshacer', 'btn-sec')}${boton('reset', '↺ Restablecer', 'btn-sec')}</div>`,
-      pie: pieInfo('🔒 100% procesamiento local')
+      pie: pieInfo()
     };
   }
 

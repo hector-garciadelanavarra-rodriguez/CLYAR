@@ -9,15 +9,8 @@
 <body class="tema-inicio">
   <header class="cab">
     <img id="logo" class="logo-img" src="../img/logo-claro.png" alt="CLYAR · Accesibilidad y lectura fácil">
-    <div class="cab-der">
-      <button type="button" class="chip-btn" data-accion="voz" id="btn-voz-cab" title="Leer la página en voz alta">🔊 Voz TTS</button>
-      <button type="button" class="chip-btn" data-accion="abrir-pictos" title="Abrir la ventana de pictogramas ARASAAC">🧩 Pictogramas</button>
-      <span id="en-equipo" class="chip chip-suave" role="note" aria-label="Procesado en tu equipo" title="El texto se procesa en tu ordenador con el motor de CLYAR. No sale de tu equipo."><span aria-hidden="true">🔒</span> En tu equipo</span>
-      <label class="switch-activo" title="Aplicar o quitar CLYAR en esta pestaña">
-        <input type="checkbox" id="activo">
-        <span class="chip chip-off" id="activo-txt">○ Listo</span>
-      </label>
-    </div>
+    <!-- 0.4.6: un solo botón. La etiqueta cambia con el estado de la pestaña (sin aria-pressed) -->
+    <button type="button" class="btn-activo" id="activo" data-accion="activo" aria-label="Activar CLYAR en esta pestaña"><span aria-hidden="true">▶</span> Activar</button>
   </header>
 
   <!-- La vista cambia según el perfil: inicio, lectura, dislexia, tdah o contraste -->

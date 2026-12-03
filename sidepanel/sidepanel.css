@@ -45,16 +45,24 @@ a { color: var(--azul-2); }
   padding: 8px 12px; background: var(--tarjeta); border-bottom: var(--grosor) solid var(--borde);
 }
 .logo-img { height: 40px; width: auto; display: block; }
-.cab-der { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .chip { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #e2e8f0; color: var(--texto); white-space: nowrap; }
 .chip-ok { background: var(--ok-claro); color: var(--ok); }
 .chip-off { background: var(--error-claro); color: var(--error); }
 .chip-suave { background: var(--azul-claro); color: var(--azul); }
 .chip-btn { padding: 4px 10px; border-radius: 999px; border: var(--grosor) solid var(--azul); background: var(--tarjeta); color: var(--azul); font-size: 12px; font-weight: 700; cursor: pointer; }
 .chip-btn:hover { background: var(--azul-claro); }
-.switch-activo { cursor: pointer; }
-.switch-activo input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.switch-activo input:focus-visible + .chip { outline: 3px solid var(--azul-2); }
+/* Botón único de la cabecera (0.4.6): «▶ Activar» (relleno, como el botón principal) o
+   «⏸ Pausar» (contorno). Zona de pulsación mínima de 44×44 px. */
+.btn-activo {
+  flex: none; min-width: 44px; min-height: 44px; padding: 8px 16px;
+  border-radius: 999px; border: 2px solid var(--acento); cursor: pointer;
+  font-size: 15px; font-weight: 700; white-space: nowrap;
+  background: var(--acento); color: var(--sobre-acento, #fff);
+}
+.btn-activo:hover { filter: brightness(1.12); }
+.btn-activo[data-estado="aplicada"] { background: var(--tarjeta); color: var(--texto); }
+.btn-activo[data-estado="aplicada"]:hover { filter: none; background: var(--azul-claro); }
+.btn-activo:disabled { background: var(--tarjeta); color: var(--texto-2); border-color: var(--borde); cursor: not-allowed; filter: none; }
 
 main { padding: 4px 12px 14px; }
 .titulo-bloque {
@@ -365,6 +373,7 @@ button.fila:hover { border-color: #93c5fd; }
 }
 .tema-contraste :focus-visible { outline-color: #fde047; }
 .tema-contraste .btn-pri { color: #0b0f19; }
+.tema-contraste .btn-activo:not([data-estado="aplicada"]):not(:disabled) { color: #0b0f19; }
 .tema-contraste .perfil[aria-checked="true"] { color: #0b0f19; }
 .tema-contraste .perfil[aria-checked="true"] small { color: #1f2937; }
 .tema-contraste .chip { background: #1f2937; color: #f9fafb; border: 1px solid #4b5563; }

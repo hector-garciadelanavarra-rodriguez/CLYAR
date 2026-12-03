@@ -101,6 +101,29 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - **Etapa 3: no empezar hasta que el usuario lo diga.** Entonces, en una **rama `etapa-3`**: `main` y el tag `p3-evaluacion` quedan intactos, y las pruebas con usuarios se hacen con la versión del tag. Los commits de `main` posteriores al tag solo tocan documentación y herramientas (los archivos de la extensión son idénticos); el tag no se mueve.
 - **No verificado**: el perfil de Chrome aparte; los clics de «Quitar» y «Cargar descomprimida»; nada en el Chrome del usuario.
 
+## Versión 0.4.6 (en curso, 03/12/2026) · cambios de interfaz A-E
+- **Pedido del usuario** (03/12/2026):
+  - A: letra capitular que no se ve en Marca;
+  - B: pantallas pequeñas;
+  - C: cabecera mínima;
+  - D: nada se marca ni se analiza solo;
+  - E: actualizar la P3 y proponer el tag `p3-evaluacion-2`, sin mover los anteriores.
+
+  Plan de B y C: `C:\Users\Administrador\.claude\plans\quiero-que-desarrolles-el-lively-toucan-of-75b59292-72cd-4e85-9ceb-f7e166577cee.md`.
+- **Orden acordado**: C → B → **diagnóstico de A con evidencias** → D → E. Cada uno con su plan y el OK del usuario; se para tras B y C.
+- **C · cabecera mínima** (commit «0.4.6 · C»):
+  - Contenido: solo el logo y `<button id="activo" data-accion="activo">`.
+  - Etiqueta cambiante, **sin `aria-pressed`** (decisión del usuario: se anunciaría «Pausar, pulsado»). El `aria-label` coincide con lo visible:
+    - «▶ Activar» → «Activar CLYAR en esta pestaña»;
+    - «⏸ Pausar» → «Pausar CLYAR en esta pestaña»;
+    - «— No disponible» (desactivado) → «No disponible: CLYAR no se puede usar en esta página».
+  - `data-estado` = `lista | aplicada | no-apta`; 44×44 px como mínimo. El manejador es `ACCIONES.activo` → `cambiarActivo(!estado.aplicada)` (lee el estado del service worker en ese momento).
+  - **«🔒 En tu equipo»** pasa al pie (`pieInfo()` de `vistas.js`, mismo `id`, `role` y `aria-label`) en las 5 vistas. TDAH no tenía `pieInfo` y ahora lo lleva.
+  - **Voz**: apartado «🔊 Escuchar la página» (velocidad + Reproducir con `data-voz`) en Lectura Fácil (`lf-10`, ahora «10 opciones») y en TDAH (`td-voz`). Dislexia ya tenía el lector destacado. **Alto Contraste sin voz ni pictogramas** en el panel (vista solo visual; los pictogramas siguen en el menú contextual).
+  - Fuera: `#btn-voz-cab`, el botón de Pictogramas de la cabecera, `#activo-txt`, `.cab-der` y `.switch-activo`.
+  - Comprobado con CDP (`test-c.mjs`, 67 OK), en las 5 vistas a 320 y 420 px: cabecera = logo + botón (61-63 px de alto), contraste del botón 10,4-17,9:1, alternar aplicar/quitar con el punto del icono, el foco se queda en el botón, «En tu equipo» una vez y en el pie, sin desborde, la voz arranca desde el apartado nuevo, botón desactivado en una página no apta y 0 errores. Unit 34/34.
+  - **Pendiente para E**: `docs/p3/flujos.md` y `autoevaluacion-heuristicas.md` siguen describiendo la cabecera de la 0.4.5 («○ Listo», «● Aplicado en esta pestaña», interruptor).
+
 ## Versión actual: **0.4.5** (03/12/2026) · motor de texto solo de algoritmos
 - Commits: `8acc577` 1 motor local · `f899cc2` 2 interfaz · `6581db2` 3 voz local · `a7221ab` 4 ARASAAC · `22dfd50` 5 pruebas · «0.4.5 · 6» (docs y versión). El commit 1 se corrigió con `--amend` nada más crearlo (había salido sin archivos).
 - **Decisiones del usuario (03/12/2026)**:
@@ -430,6 +453,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - «Mantener en este sitio» en marca.com y www.marca.com.
 - **Comprobación del usuario en su Chrome de la 0.4.5** (↻ en `chrome://extensions`): ver la lista en «Versión actual» → «No verificado» y el resumen de la sesión del 03/12/2026 (etiqueta «🔒 En tu equipo», «Escuchar» con una voz Microsoft, pictogramas sin conexión).
 - **Bloque P3**: hecho (tag `p3-evaluacion`). La prueba con participantes, los 3 evaluadores expertos y el informe los hace el equipo.
+- **0.4.6 en curso** (ver «Versión 0.4.6»): C hecho; faltan B, A (primero el diagnóstico), D y E.
 - **0.4.6** (después de la evaluación): corregir H1-T2, el contador «Párrafos adaptados» del panel (ver `docs/p3/autoevaluacion-heuristicas.md`). Necesita plan y OK.
 - **Etapa 3 (0.5.0)**: **esperar a que el usuario lo diga**. Se hará en la rama `etapa-3` (no en `main`), con plan y OK.
 - **Comprobación del usuario en su Chrome de la 0.4.3** (recargar la extensión): tarjeta de Marca enmarcada, logo de Marca visible, rojo de Marca y colores de error/correcto, selector de paleta y los dos interruptores del panel.

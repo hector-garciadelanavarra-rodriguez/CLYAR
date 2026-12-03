@@ -268,7 +268,7 @@
       if (m) m.style.background = PALETAS[b.dataset.paleta][oscuroPanel ? 'oscuro' : 'claro'].acento;
     });
     document.querySelectorAll('[data-accion-toggle="resaltar"]').forEach((c) => (c.checked = resaltando));
-    document.querySelectorAll('[data-voz], #btn-voz-cab').forEach((b) => (b.textContent = hablando ? '■ Parar' : b.id === 'btn-voz-cab' ? '🔊 Voz TTS' : 'Reproducir'));
+    document.querySelectorAll('[data-voz]').forEach((b) => (b.textContent = hablando ? '■ Parar' : 'Reproducir'));
     pintarContraste();
     pintarChipsDislexia();
     document.body.classList.toggle('panel-od', ajustes.profile === 'dislexia' && ajustes.typo.font === 'opendyslexic');
@@ -349,7 +349,6 @@
       el.value = '';
       return;
     }
-    if (el.id === 'activo') return cambiarActivo(el.checked);
     if (el.id === 'arranque-auto') return cambiarArranque(el.checked);
     if (el.id === 'fijar-sitio') return cambiarSitioFijado(el.dataset.sitio, el.checked);
     if (el.dataset.accionToggle === 'resaltar') return accionResaltar(el.checked);
@@ -504,7 +503,7 @@
     toast(`Color de acento: ${PALETAS[id].nombre}`, 'ok');
   }
 
-  // Interruptor de la cabecera: CLYAR aplicado o no en ESTA pestaña (antes era una pausa global)
+  // Botón de la cabecera (0.4.6; antes, interruptor): CLYAR aplicado o no en ESTA pestaña (antes era una pausa global)
   async function cambiarActivo(on) {
     try {
       if (on) await aplicarAqui();
@@ -604,11 +603,19 @@
   }
   async function pintarActivo() {
     const e = await leerEstadoPestana();
-    const caja = $('activo');
-    caja.checked = !!e.aplicada;
-    caja.disabled = !e.apta;
-    $('activo-txt').textContent = !e.apta ? '— Página no apta' : e.aplicada ? '● Aplicado en esta pestaña' : '○ Listo';
-    $('activo-txt').className = `chip ${e.aplicada ? 'chip-ok' : 'chip-off'}`;
+    // Un solo botón: la etiqueta visible dice lo que hará al pulsarlo y el aria-label lo repite
+    // (sin aria-pressed, que se anunciaría como «Pausar, pulsado»)
+    const b = $('activo');
+    const [ico, txt, etiqueta] = !e.apta
+      ? ['—', 'No disponible', 'No disponible: CLYAR no se puede usar en esta página']
+      : e.aplicada
+        ? ['⏸', 'Pausar', 'Pausar CLYAR en esta pestaña']
+        : ['▶', 'Activar', 'Activar CLYAR en esta pestaña'];
+    b.disabled = !e.apta;
+    b.dataset.estado = !e.apta ? 'no-apta' : e.aplicada ? 'aplicada' : 'lista';
+    b.innerHTML = `<span aria-hidden="true">${ico}</span> ${txt}`;
+    b.setAttribute('aria-label', etiqueta);
+    b.title = etiqueta;
     return e;
   }
 
@@ -774,6 +781,8 @@
 
     // Estado neutro: aplicar los ajustes guardados en esta pestaña
     'aplicar-aqui': () => cambiarActivo(true),
+    // Botón de la cabecera: pausa o activa CLYAR en esta pestaña
+    activo: async () => cambiarActivo(!(await leerEstadoPestana()).aplicada),
     'quitar-sitio': (b) => cambiarSitioFijado(b.dataset.sitio, false),
 
     // Ocultado de huecos de anuncios: solo en esta pestaña y con CLYAR ya aplicado en ella
@@ -781,7 +790,7 @@
       conEspera(b, async () => {
         const e = await leerEstadoPestana();
         if (!e.apta) throw new Error(NO_APTA);
-        if (!e.aplicada) throw new Error('Primero aplica CLYAR en esta pestaña (interruptor de arriba o «Aplicar aquí»).');
+        if (!e.aplicada) throw new Error('Primero aplica CLYAR en esta pestaña (botón «▶ Activar» de arriba o «Aplicar aquí»).');
         await aplicarAqui({ limpiarAnuncios: !e.limpiarAnuncios });
         toast(e.limpiarAnuncios ? 'Huecos de anuncios visibles otra vez en esta página.' : 'Limpiando los huecos de anuncios de esta página…', 'ok');
         setTimeout(pintarEstado, 1200);

@@ -16,12 +16,12 @@ Para probar con el artículo de ejemplo (`demo/articulo.html`) abriéndolo como 
 ## Cómo se aplica CLYAR (versión 0.4.4: arranque a petición)
 - **CLYAR no hace nada en una página hasta que tú lo pides en esa pestaña.** Al abrir una web no se carga ningún script de CLYAR: coste cero.
 - Formas de pedirlo, siempre disponibles:
-  - **Panel lateral** (icono de CLYAR): elegir un perfil, cambiar un ajuste de lectura o visual, el interruptor de la cabecera («○ Listo» / «● Aplicado en esta pestaña») o «▶ Aplicar aquí».
+  - **Panel lateral** (icono de CLYAR): elegir un perfil, cambiar un ajuste de lectura o visual, el botón de la cabecera («▶ Activar» / «⏸ Pausar», desde la 0.4.6) o «▶ Aplicar aquí».
   - **Botón derecho** sobre un texto seleccionado: «Simplificar con CLYAR», «Resumir con CLYAR» (solo pone la tarjeta con el resultado, no cambia el resto de la página) y «Ver pictograma de…».
   - **Atajo de teclado Alt+Mayús+L**: si CLYAR está aplicado en la pestaña, lo quita; si no, aplica el último perfil que usaste. Si nunca has elegido perfil, abre el panel. Se puede cambiar en `chrome://extensions/shortcuts`.
 - **Cada pestaña va por su cuenta**: tus preferencias se guardan para todo el navegador, pero solo se aplican en la pestaña donde lo pides. Si cambias un ajuste, cambia en la pestaña que estás viendo; las demás pestañas con CLYAR se ponen al día cuando vuelves a ellas.
 - Si navegas dentro de una pestaña con CLYAR (otro enlace, otra web), CLYAR se vuelve a aplicar al cargar la página nueva, hasta que lo quites o cierres la pestaña. La página nueva se ve un momento sin adaptar.
-- **Quitar CLYAR** (interruptor de la cabecera, cerrar el perfil o el atajo) deja la página exactamente como estaba: textos, clases, estilos y observadores.
+- **Quitar CLYAR** («⏸ Pausar» en la cabecera, cerrar el perfil o el atajo) deja la página exactamente como estaba: textos, clases, estilos y observadores.
 - El icono de CLYAR lleva un **punto verde** en las pestañas donde está aplicado.
 - **«Cuándo se aplica CLYAR»** (en el panel):
   - **📌 Mantener en este sitio** (opcional): CLYAR se aplica solo cada vez que abras una página de ese sitio. Vale con y sin «www.» (`marca.com` y `www.marca.com`), pero no para otros subdominios (`deportes.marca.com`), ni para otro protocolo o puerto. Debajo está la lista de sitios fijados, con «Quitar». Fijar o quitar no cambia las pestañas abiertas: vale desde la próxima carga.
@@ -30,9 +30,9 @@ Para probar con el artículo de ejemplo (`demo/articulo.html`) abriéndolo como 
 Después de cambiar código: botón ↻ de la extensión en `chrome://extensions` y recarga la página que estés probando.
 
 ## Motor de texto: todo en tu equipo (versión 0.4.5)
-- **El texto se procesa en el ordenador con el motor de CLYAR**: algoritmos y reglas fijas (resumen extractivo con TextRank y MMR, Lectura Fácil por reglas con un diccionario de palabras difíciles, palabras clave, vocabulario y esquema). No usa la red ni servicios externos: el texto no sale del equipo. El panel lo indica con la etiqueta **🔒 En tu equipo**.
+- **El texto se procesa en el ordenador con el motor de CLYAR**: algoritmos y reglas fijas (resumen extractivo con TextRank y MMR, Lectura Fácil por reglas con un diccionario de palabras difíciles, palabras clave, vocabulario y esquema). No usa la red ni servicios externos: el texto no sale del equipo. El panel lo indica con la etiqueta **🔒 En tu equipo**, en el pie (desde la 0.4.6).
 - El mismo texto con el mismo perfil da siempre el mismo resultado. Es una **adaptación asistida por algoritmos**, no un texto de Lectura Fácil certificado.
-- **Voz**: CLYAR solo lee con **voces locales** del ordenador (en Windows, por ejemplo Microsoft Helena, Laura o Pablo). No usa las voces «Google…», que envían el texto a un servidor. Si no hay ninguna voz en español instalada, no lee y lo dice: se instala en *Configuración de Windows → Hora e idioma → Voz*.
+- **Voz**: CLYAR solo lee con **voces locales** del ordenador (en Windows, por ejemplo Microsoft Helena, Laura o Pablo). No usa las voces «Google…», que envían el texto a un servidor. Si no hay ninguna voz en español instalada, no lee y lo dice: se instala en *Configuración de Windows → Hora e idioma → Voz*. En el panel (0.4.6), la voz está en el apartado **«🔊 Escuchar la página»** de Lectura Fácil y Foco TDAH, y en el lector destacado de Dislexia. Alto Contraste no la tiene porque su vista es solo visual.
 - **Pictogramas ARASAAC**: es la **única función que usa internet**, y es opcional (ventana de pictogramas). A ARASAAC solo se le envía **una palabra suelta**, nunca el texto. Los nombres de varias palabras («Real Madrid») no se buscan. Los pictogramas ya vistos se guardan (hasta 500 imágenes) y se ven sin conexión; si falta la conexión, la ventana dice «Sin conexión: los pictogramas de ARASAAC necesitan internet. El resto de CLYAR funciona sin conexión.»
 
 ## Qué hace cada parte
@@ -209,4 +209,4 @@ Lo que se cambia en **Alto Contraste** (colores, letra, bordes, puntero, brillo)
 - Versión móvil (fuera del alcance según el documento).
 - Sugerencias de otros usuarios (Req. 13): necesitaría un servidor.
 - Hacer preguntas al texto: función posterior.
-- Pictogramas: se ven en su propia ventana (botón «🧩 Pictogramas» o botón derecho → «Ver pictograma de…»), nunca dentro del texto. Son de [ARASAAC](https://arasaac.org) (Gobierno de Aragón), licencia CC BY-NC-SA. Hace falta conexión la primera vez que se ve cada uno; no se empaquetan con la extensión.
+- Pictogramas: se ven en su propia ventana (apartado «Iconos ARASAAC y pictogramas» de Lectura Fácil, Dislexia y Foco TDAH, o botón derecho → «Ver pictograma de…»), nunca dentro del texto. Son de [ARASAAC](https://arasaac.org) (Gobierno de Aragón), licencia CC BY-NC-SA. Hace falta conexión la primera vez que se ve cada uno; no se empaquetan con la extensión.
