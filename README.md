@@ -86,19 +86,22 @@ Siempre: **↺ Restablecer vista** deja la página exactamente como estaba, y ca
   - T3 Personalizar los colores y el contraste (tarea 5).
 
   Pasos, pantallas, validación y mensajes en `docs/p3/flujos.md`. Autoevaluación previa con las heurísticas de Nielsen en `docs/p3/autoevaluacion-heuristicas.md` (no sustituye a los 3 evaluadores expertos).
-- **Escenarios locales** (sin internet): abre `demo/usabilidad/index.html`. Es la hoja de tareas del participante y no nombra botones. Si la abres como archivo, activa «Permitir acceso a URLs de archivo» en la tarjeta de CLYAR.
-  - Los escenarios provocan de forma natural los mensajes de validación: selección muy corta (un pie de foto o un titular), código de color sin «#» y colores con poco contraste.
-- **Entre participante y participante**: sigue `usabilidad/reiniciar.md`:
-  1. «↺ Restablecer» en Alto Contraste;
-  2. cerrar el perfil;
-  3. F5, o «↺ Restablecer todo» en la demo.
+- **Escenarios locales** (sin internet), **siempre por HTTP local y nunca como `file://`**:
+  - arranca el servidor desde la carpeta del proyecto con `& "$env:LOCALAPPDATA\clyar-node\node-v26.13.1-win-x64\node.exe" usabilidad\servir.js`;
+  - abre `http://localhost:8080/demo/usabilidad/`. Es la hoja de tareas del participante y no nombra botones;
+  - los escenarios provocan de forma natural los mensajes de validación: selección muy corta (un pie de foto o un titular), código de color sin «#» y colores con poco contraste.
 
-  La demo no puede tocar los ajustes de CLYAR, a propósito: una web no debe poder borrarlos.
+  Detalles en `usabilidad/guia-moderador.md`.
+- **Entre participante y participante**: en un perfil de Chrome aparte, solo para las pruebas, se **quita CLYAR y se vuelve a cargar**, para que cada participante empiece como recién instalada. Pasos exactos en `usabilidad/reiniciar.md`.
+  - La demo no puede tocar los ajustes de CLYAR, a propósito: una web no debe poder borrarlos.
 - **Herramientas** (`usabilidad/`, fuera de la extensión; no se cargan en Chrome):
   - `plantilla-observacion.csv` (separado por «;», para Excel en español);
   - `encuesta.md` (ítems 1-30; el 18 con «No aplica»);
   - `calculadora-sus.html` (un solo archivo, sin red; no guarda nada);
-  - `plantilla-informe.md`.
+  - `plantilla-informe.md`;
+  - `guia-moderador.md` (servidor local, desarrollo de la sesión y nota sobre la red);
+  - `reiniciar.md`;
+  - `servir.js` (servidor HTTP mínimo, solo en este ordenador y solo de lectura).
 - **Privacidad**: participantes solo como U1, U2…, sin nombres ni datos personales. `node tests/unit.js` lo comprueba en `usabilidad/`, `docs/p3/` y `demo/usabilidad/` (correos, teléfonos, DNI/NIE y nombres). Sin telemetría.
 
 ## Rendimiento (para no romperlo al cambiar código)

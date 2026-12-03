@@ -1,42 +1,45 @@
 # Reiniciar CLYAR y la demo entre participantes (guion del moderador)
 
-Úsalo **al terminar con cada participante (U1, U2…)** y antes de que entre el siguiente. Se tarda menos de un minuto.
+**Regla:** entre un participante y el siguiente (U1 → U2…), CLYAR se **quita y se vuelve a cargar**. Así cada participante empieza con CLYAR como recién instalada: sin «Mi tema», con las guías de cada perfil y sin el último perfil usado.
+
+Todo se hace en un **perfil de Chrome aparte, solo para las pruebas**. Nunca en el perfil de uso diario: así no se mezclan las pestañas, las extensiones ni los datos personales del equipo con la prueba.
 
 La demo y CLYAR se reinician por separado. La página de la demo **no puede** tocar los ajustes de CLYAR, y es a propósito: si una web pudiera ordenar a la extensión que borrase sus ajustes, cualquier web podría hacerlo.
 
-## Antes de la primera sesión (una vez)
-1. Carga CLYAR descomprimida en Chrome (`chrome://extensions` → Modo de desarrollador → Cargar descomprimida → la carpeta del proyecto).
-2. Si vas a abrir la demo como archivo (`file://`): en `chrome://extensions` → CLYAR → Detalles → activa **Permitir acceso a URLs de archivo**.
-3. Abre `demo/usabilidad/index.html`. Es la hoja de tareas del participante.
+Los escenarios se abren **siempre por HTTP local** (`http://localhost:8080/…`), **nunca como archivo (`file://`)**. Cómo arrancar el servidor: [`guia-moderador.md`](guia-moderador.md).
 
-## Entre participantes: 3 pasos
-1. **Restablecer en el panel, desde Alto Contraste.** Abre el panel de CLYAR, pulsa la tarjeta **Alto Contraste** y, al final, **↺ Restablecer**.
-   - Debe salir «Vista restablecida: la página está como al principio ✓».
-   - Hazlo en Alto Contraste aunque el participante terminara en otro perfil: solo desde ahí se borran también los colores que la T3 comparte con los demás perfiles.
-2. **Cerrar el perfil.** Pulsa otra vez la tarjeta **Alto Contraste**.
-   - Debe salir «Perfil «Alto Contraste» cerrado». La cabecera del panel vuelve a «○ Listo».
-3. **F5 en la demo**, o el botón **↺ Restablecer todo** del pie de la demo, que además limpia su propio estado y vuelve a la hoja de tareas con el aviso «Demo restablecida ✓».
+## Una vez: preparar el perfil de pruebas
+1. En Chrome, pulsa tu foto o el icono de perfil (arriba a la derecha) → **Añadir perfil** (o «Añadir» → «Continuar sin cuenta»).
+   - Ponle de nombre «Pruebas CLYAR» y **no inicies sesión** con ninguna cuenta.
+   - Se abre una ventana nueva con ese perfil. Todo lo que sigue se hace en esa ventana.
+2. En esa ventana, abre `chrome://extensions` y activa **Modo de desarrollador** (arriba a la derecha).
+3. Si hay otras extensiones en ese perfil, desactívalas.
 
-Comprobación rápida: la página de la demo se ve como al principio, sin «Ver original» ni tarjetas de CLYAR, y el icono de CLYAR no tiene el punto verde.
+## Antes de cada participante (U1, U2…)
+1. **Quitar CLYAR**: en `chrome://extensions` (perfil «Pruebas CLYAR»), en la tarjeta de CLYAR, pulsa **Quitar** y confírmalo.
+   - Al quitarla, Chrome borra todo lo que CLYAR tenía guardado: ajustes, «Mi tema», guías vistas, último perfil, historial y sitios fijados.
+   - Con el primer participante de la sesión, si CLYAR aún no está cargada, empieza en el paso 2.
+2. **Volver a cargarla**: pulsa **Cargar descomprimida** y elige la carpeta del proyecto, la que tiene `manifest.json`. Debe ser la versión del tag `p3-evaluacion`.
+   - Como la carpeta es la misma, el identificador de la extensión no cambia.
+3. **Fijar el icono**: menú de extensiones (pieza de puzle) → chincheta 📌 junto a CLYAR.
+4. **Comprobar el atajo** (solo si se usa en la prueba): `chrome://extensions/shortcuts` debe mostrar Alt+Mayús+L para CLYAR.
+5. **Demo**: cierra todas las pestañas menos una y abre `http://localhost:8080/demo/usabilidad/`. Pulsa **↺ Restablecer todo** al pie: borra lo que la demo guarda en ese perfil y vuelve a la hoja de tareas con el aviso «Demo restablecida ✓».
+6. Comprobación rápida:
+   - el icono de CLYAR, sin punto verde;
+   - al abrir el panel, las 4 tarjetas de perfil sin ninguna marcada;
+   - la página de la demo, sin «Ver original» ni tarjetas de CLYAR.
 
-## Qué comprobamos (CDP, Chrome for Testing, 03/12/2026, versión 0.4.5)
-Después de hacer T1, T2 y T3 en los escenarios y de los 3 pasos:
-- La página del escenario 2 queda **idéntica** a como era antes de usar CLYAR (mismo `body`, `<html>` y `<head>`).
-- La pestaña deja de estar aplicada y los colores compartidos (`personal`) quedan vacíos.
-- «↺ Restablecer todo» de la demo vuelve al índice, deja vacío su almacenamiento y muestra el aviso.
+## Entre tareas del mismo participante (opcional)
+Si una tarea deja la página muy cambiada y quieres que la siguiente empiece limpia, sin quitar la extensión:
+1. «↺ Restablecer» en la vista de **Alto Contraste**. Solo desde ahí se borran también los colores compartidos con los demás perfiles.
+2. Pulsa otra vez la tarjeta **Alto Contraste** para cerrar el perfil.
+3. F5 en la demo.
 
-## Lo que los 3 pasos NO borran
-CLYAR lo guarda en el navegador y no tiene un botón para borrarlo. Puede influir en el participante siguiente:
+Esto **no** borra «Mi tema», las guías vistas ni el último perfil: por eso, entre participantes, se quita la extensión.
 
-| Qué queda | Efecto en el participante siguiente |
-|---|---|
-| **«Mi tema»** (lo crea «Guardar configuración» en la T3) | Aparece en las plantillas de Alto Contraste. El siguiente participante puede elegirlo en vez de hacer la T3 desde cero. |
-| **Guías vistas** | La guía de 4 pasos de cada perfil ya no sale sola: el siguiente participante no la ve, salvo que pulse «Ayuda y soporte». |
-| **Último perfil** (para el atajo Alt+Mayús+L) | Si el participante usa el atajo, se aplica el último perfil usado. |
-| Historial de resúmenes | Solo si alguien guardó un resumen (no forma parte de las tareas). |
-
-**Para dejarlo todo como recién instalado** (recomendado al empezar cada sesión de pruebas, o si un participante ha guardado «Mi tema»): en `chrome://extensions`, **Quitar** CLYAR y volver a **Cargar descomprimida** la misma carpeta. Al quitar la extensión, Chrome borra todo lo que tenía guardado. Como la carpeta es la misma, el identificador de la extensión no cambia. Si se había cambiado el atajo, hay que volver a asignarlo. *Este paso no se ha comprobado con CDP.*
-
-## Nota para el moderador (no leer al participante)
-- Las tareas no necesitan internet: los escenarios son páginas locales y CLYAR procesa el texto en el equipo.
-- La única función de CLYAR que usa la red es la **búsqueda de pictogramas ARASAAC**, que envía solo la palabra buscada. Ninguna tarea la usa. Si el participante la abre por su cuenta, anótalo en la observación.
+## Qué se comprobó (CDP, Chrome for Testing, 03/12/2026, versión 0.4.5)
+- **Quitar y volver a cargar**: con «Mi tema», las guías vistas y el último perfil guardados, después de quitar la extensión y volver a cargarla el almacenamiento de CLYAR quedó vacío y el identificador era el mismo.
+  - La prueba quitó la extensión desde la propia extensión y la volvió a cargar al arrancar Chrome. Los clics de «Quitar» y «Cargar descomprimida» en `chrome://extensions` no se automatizaron.
+- **Los 3 pasos «entre tareas»**: dejan la página del escenario 2 idéntica a como era antes de usar CLYAR y la pestaña sin aplicar.
+- **«↺ Restablecer todo» de la demo**: vuelve al índice, deja vacío su almacenamiento y muestra el aviso.
+- **Sin comprobar**: el perfil de Chrome aparte, que se crea a mano.

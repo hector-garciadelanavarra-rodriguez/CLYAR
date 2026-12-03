@@ -1,7 +1,9 @@
 # CLYAR · Alcance de la versión que se evalúa (Práctica 3)
 
 - **Versión**: 0.4.5 (`manifest.json`), sin cambios de código respecto al commit `ffbafd0`.
-- **Congelada con el tag de git `p3-evaluacion`**. Para volver a ella: `git checkout p3-evaluacion`. Lo que se cambie después (Etapa 3, versión 0.5.0) no afecta a los resultados de la evaluación.
+- **Congelada con el tag de git `p3-evaluacion`**. Para volver a ella: `git checkout p3-evaluacion`. Las pruebas con usuarios se hacen con la extensión de ese tag.
+  - Después del tag, `main` solo ha cambiado en las guías del moderador (`usabilidad/`, `docs/p3/`, README y CLAUDE.md): los archivos de la extensión son idénticos.
+  - La Etapa 3 (0.5.0) se hará en una rama aparte, `etapa-3`, y no toca ni `main` ni el tag.
 - **Qué se evalúa**: las 3 tareas críticas de [`flujos.md`](flujos.md):
   - T1 Resumir un texto seleccionado (README, tarea 1);
   - T2 Simplificar una página web completa (README, tarea 3);
@@ -37,7 +39,7 @@
 - **No actúa** en las páginas internas de Chrome (`chrome://`), en la Chrome Web Store ni, sin el permiso de archivos, en `file://`.
 - **No ajusta** los textos sobre imágenes o degradados, el contenido de otras webs incrustado (iframes) ni los canvas.
 - **No tiene** sugerencias de otros usuarios (necesitaría un servidor) ni preguntas al texto.
-- **No hay un borrado total desde el panel**: «Mi tema», las guías vistas y el último perfil se quedan guardados (ver `usabilidad/reiniciar.md`).
+- **No hay un borrado total desde el panel**: «Mi tema», las guías vistas y el último perfil se quedan guardados. Por eso, entre participantes, se quita CLYAR y se vuelve a cargar en un perfil de Chrome solo para las pruebas (ver `usabilidad/reiniciar.md`).
 - **Problemas conocidos que se dejan sin corregir** para no cambiar el prototipo antes de las pruebas. Vienen de [`autoevaluacion-heuristicas.md`](autoevaluacion-heuristicas.md):
   - el contador «Párrafos adaptados» del panel no se actualiza al bajar por la página;
   - la tarjeta de estado se llama «Estado del análisis ARASAAC»;
@@ -56,5 +58,7 @@
   - la calculadora SUS da 50 con todo a 3, 100 en el mejor caso y 0 en el peor, y funciona con teclado y `aria-live`.
 - **No comprobado**:
   - la prueba en el Chrome del equipo de evaluación;
-  - abrir los escenarios como `file://` (se probaron servidos por HTTP local);
-  - el reinicio completo quitando y volviendo a cargar la extensión.
+  - los clics de «Quitar» y «Cargar descomprimida» en `chrome://extensions`. Con CDP se comprobó el efecto: quitar la extensión desde ella misma y volver a cargarla deja vacío su almacenamiento y mantiene el mismo identificador;
+  - el perfil de Chrome aparte para las pruebas.
+
+  Los escenarios se usan solo por HTTP local (`usabilidad/servir.js`), nunca como `file://`.

@@ -52,7 +52,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
    - herramientas sin red ni dependencias: `plantilla-observacion.csv`, `encuesta.md` (los 20 ítems y 5 abiertas que pegará el usuario, más 5 personalizadas que hay que proponer y esperar OK), `calculadora-sus.html` y `plantilla-informe.md`;
    - **no inventar resultados ni participantes**; participantes como U1..Un; sin telemetría;
    - `docs/p3/alcance-version.md`.
-4. **Etapa 3 (0.5.0)**, motor de algoritmos.
+4. **Etapa 3 (0.5.0)**, motor de algoritmos. **Solo cuando el usuario lo diga, y en la rama `etapa-3`.**
 5. **Congelar la versión a evaluar** con un tag de git cuando el usuario lo diga.
 
 ## Plan del 02/12/2026
@@ -92,8 +92,14 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - «Mi tema» se sustituye sin aviso.
   - El error de HEX es un aviso temporal.
   - La sección 1 de Alto Contraste está muy cargada.
-- **Lo que el reinicio de 3 pasos no borra** (comprobado con CDP): `temasPropios` («Mi tema»), `guiasVistas` (la guía no vuelve a salir) y `ultimoPerfil`. Reinicio completo propuesto: quitar y volver a cargar la extensión (no comprobado). **Decisión del usuario pendiente.**
-- **No verificado**: escenarios abiertos como `file://` (se probaron servidos por HTTP); el reinicio completo; nada en el Chrome del usuario.
+- **Lo que el reinicio de 3 pasos no borra** (comprobado con CDP): `temasPropios` («Mi tema»), `guiasVistas` (la guía no vuelve a salir) y `ultimoPerfil`.
+- **Decisiones del usuario tras el bloque (03/12/2026)**:
+  - **Entre participantes se quita y se vuelve a cargar CLYAR**, en un **perfil de Chrome aparte solo para las pruebas** (nunca el de uso del usuario). Pasos en `usabilidad/reiniciar.md`. Los 3 pasos quedan como opción entre tareas del mismo participante.
+    - Comprobado con CDP (`p3-quitar.mjs`): `chrome.management.uninstallSelf()` + volver a cargar → almacenamiento vacío y mismo id. Los clics en `chrome://extensions` no se automatizaron.
+  - Escenarios **solo por HTTP local, nunca `file://`**: `usabilidad/servir.js` (Node, 127.0.0.1, solo GET, `.git` prohibido, sin registros, puerto 8080 o el que se pase). Comando en `usabilidad/guia-moderador.md`, que también recoge la nota sobre ARASAAC.
+  - **H1-T2 no se corrige antes de la evaluación**: va en una **0.4.6** posterior.
+  - **Etapa 3: no empezar hasta que el usuario lo diga.** Entonces, en una **rama `etapa-3`**: `main` y el tag `p3-evaluacion` quedan intactos, y las pruebas con usuarios se hacen con la versión del tag. Los commits de `main` posteriores al tag solo tocan documentación y herramientas (los archivos de la extensión son idénticos); el tag no se mueve.
+- **No verificado**: el perfil de Chrome aparte; los clics de «Quitar» y «Cargar descomprimida»; nada en el Chrome del usuario.
 
 ## Versión actual: **0.4.5** (03/12/2026) · motor de texto solo de algoritmos
 - Commits: `8acc577` 1 motor local · `f899cc2` 2 interfaz · `6581db2` 3 voz local · `a7221ab` 4 ARASAAC · `22dfd50` 5 pruebas · «0.4.5 · 6» (docs y versión). El commit 1 se corrigió con `--amend` nada más crearlo (había salido sin archivos).
@@ -423,8 +429,9 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - «Sin anuncios» apagado tras actualizar (migración) y que elegir perfil no lo enciende;
   - «Mantener en este sitio» en marca.com y www.marca.com.
 - **Comprobación del usuario en su Chrome de la 0.4.5** (↻ en `chrome://extensions`): ver la lista en «Versión actual» → «No verificado» y el resumen de la sesión del 03/12/2026 (etiqueta «🔒 En tu equipo», «Escuchar» con una voz Microsoft, pictogramas sin conexión).
-- **Bloque P3**: hecho (tag `p3-evaluacion`). Queda decidir el reinicio completo entre sesiones (ver «Bloque P3»). La prueba con participantes, los 3 evaluadores expertos y el informe los hace el equipo.
-- **Etapa 3 (0.5.0)**: pendiente de plan y del OK del usuario. Al empezarla, la versión evaluada sigue en el tag `p3-evaluacion`.
+- **Bloque P3**: hecho (tag `p3-evaluacion`). La prueba con participantes, los 3 evaluadores expertos y el informe los hace el equipo.
+- **0.4.6** (después de la evaluación): corregir H1-T2, el contador «Párrafos adaptados» del panel (ver `docs/p3/autoevaluacion-heuristicas.md`). Necesita plan y OK.
+- **Etapa 3 (0.5.0)**: **esperar a que el usuario lo diga**. Se hará en la rama `etapa-3` (no en `main`), con plan y OK.
 - **Comprobación del usuario en su Chrome de la 0.4.3** (recargar la extensión): tarjeta de Marca enmarcada, logo de Marca visible, rojo de Marca y colores de error/correcto, selector de paleta y los dos interruptores del panel.
 - **Tarjetas y colores de la web en otras webs**: solo probados en marca.com, elmundo.es (portada: nada enmarcado) y Wikipedia. Los umbrales de la detección genérica de tarjetas no se han probado en otra maquetación.
 - **Comprobación del usuario en su Chrome** de la 0.4.2 (recargar la extensión):
@@ -480,6 +487,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - `p3-escenarios.mjs`: las 3 tareas, los mensajes, 0 peticiones externas, el reinicio de 3 pasos y lo que queda guardado.
   - `p3-contador.mjs`: el hallazgo H1-T2.
   - `p3-sus.mjs`: la calculadora.
+  - `p3-quitar.mjs`: quitar y volver a cargar la extensión borra su almacenamiento.
 - **Criterios que deben seguir cumpliéndose**:
   - (P3) `node tests/unit.js` 34 de 34 (con la privacidad); los escenarios de `demo/usabilidad/` sin peticiones fuera del servidor local; el reinicio de 3 pasos deja el escenario 2 idéntico a como era sin CLYAR.
   - (0.4.5) `node tests/unit.js` 32 de 32 (incluye 0 palabras prohibidas y la huella del motor); 0 tareas de más de 50 ms en la página al simplificar una noticia larga; textos idénticos a la versión anterior si el motor no cambia; sin conexión, los pictogramas ya vistos se ven y un fallo de red no se guarda.
