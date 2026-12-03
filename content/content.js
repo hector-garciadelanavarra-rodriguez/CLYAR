@@ -1641,29 +1641,35 @@
   }
 
   // ------------------------------------------------------- Voz (lectura)
+  // Solo con una voz local (lib/voz.js). Devuelve { ok } o { ok: false, error }.
+  // avisar: si no hay voz local, lo dice en la página (cuando no hay un panel que lo muestre)
   let leyendo = null;
-  function leer(textos, elementos = []) {
+  async function leer(textos, elementos = [], avisar = true) {
     pararVoz();
-    const voces = speechSynthesis.getVoices();
-    const voz = voces.find((v) => v.lang === 'es-ES') || voces.find((v) => v.lang.startsWith('es'));
+    // frases cortas: Chrome corta las locuciones muy largas
+    const frases = [];
+    const empiezaEn = new Map(); // nº de frase → elemento que se resalta al empezar a leerla
     textos.forEach((t, i) => {
-      // frases cortas: Chrome corta las locuciones muy largas
-      Mock.frases(t).forEach((f, j) => {
-        const u = new SpeechSynthesisUtterance(f);
-        u.lang = 'es-ES';
-        if (voz) u.voice = voz;
-        u.rate = (ajustes && ajustes.voice.rate) || 0.9;
-        if (elementos[i] && j === 0) {
-          u.onstart = () => {
-            document.querySelectorAll('.clyar-leyendo').forEach((x) => x.classList.remove('clyar-leyendo'));
-            elementos[i].classList.add('clyar-leyendo');
-            elementos[i].scrollIntoView({ behavior: 'smooth', block: 'center' });
-          };
-        }
-        speechSynthesis.speak(u);
-      });
+      Mock.frases(t)
+        .filter((f) => f.trim())
+        .forEach((f, j) => {
+          if (elementos[i] && j === 0) empiezaEn.set(frases.length, elementos[i]);
+          frases.push(f);
+        });
     });
-    leyendo = true;
+    const r = await ClyarVoz.hablar(frases, {
+      rate: (ajustes && ajustes.voice.rate) || 0.9,
+      alEmpezar: (k) => {
+        const e = empiezaEn.get(k);
+        if (!e) return;
+        document.querySelectorAll('.clyar-leyendo').forEach((x) => x.classList.remove('clyar-leyendo'));
+        e.classList.add('clyar-leyendo');
+        e.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+    leyendo = r.ok ? true : null;
+    if (!r.ok && avisar) aviso(r.error, 'error', 9000);
+    return r;
   }
   function pararVoz() {
     speechSynthesis.cancel();
@@ -2057,7 +2063,7 @@
     chrome.runtime.onMessage.removeListener(alMensaje);
     if (window.__clyar === yo) delete window.__clyar;
     delete window.__clyarCargado;
-    ['ClyarConfig', 'ClyarMock', 'ClyarMotor', 'ClyarColores', 'ClyarPerfiles', 'ClyarCosmeticos'].forEach((k) => delete globalThis[k]);
+    ['ClyarConfig', 'ClyarMock', 'ClyarMotor', 'ClyarVoz', 'ClyarColores', 'ClyarPerfiles', 'ClyarCosmeticos'].forEach((k) => delete globalThis[k]);
   }
 
   // ------------------------------------------------------ Aplicar ajustes
@@ -2151,18 +2157,15 @@
         return false;
       }
       case 'tts': {
+        // el panel muestra el error si no hay voz local
         const sel = String(window.getSelection() || '').trim();
-        if (sel) leer([sel]);
-        else {
-          const ps = foco ? foco.ps.slice(foco.i) : parrafos();
-          if (!ps.length) {
-            responder({ ok: false, error: 'No hay texto para leer en esta página.' });
-            return false;
-          }
-          leer(ps.map(textoLimpio), ps);
+        if (sel) return async(leer([sel], [], false));
+        const ps = foco ? foco.ps.slice(foco.i) : parrafos();
+        if (!ps.length) {
+          responder({ ok: false, error: 'No hay texto para leer en esta página.' });
+          return false;
         }
-        responder({ ok: true });
-        return false;
+        return async(leer(ps.map(textoLimpio), ps, false));
       }
       case 'ttsStop':
         pararVoz();
@@ -2181,9 +2184,11 @@
         responder({ ok: !!foco, foco: estadoFoco() });
         return false;
       case 'focusRead':
-        if (foco) leer([textoLimpio(foco.ps[foco.i])]);
-        responder({ ok: !!foco });
-        return false;
+        if (!foco) {
+          responder({ ok: false });
+          return false;
+        }
+        return async(leer([textoLimpio(foco.ps[foco.i])]));
       case 'pictoPalabras':
         return async(palabrasParaPictos(msg.density));
       case 'resaltarIcono': {

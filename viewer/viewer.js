@@ -87,20 +87,22 @@
     a.click();
   };
   let hablando = false;
-  document.getElementById('escuchar').onclick = (ev) => {
+  document.getElementById('escuchar').onclick = async (ev) => {
+    const boton = ev.target;
+    const aviso = document.getElementById('aviso-voz');
+    aviso.hidden = true;
     speechSynthesis.cancel();
     hablando = !hablando;
-    ev.target.textContent = hablando ? '■ Parar' : '🔊 Escuchar';
+    boton.textContent = hablando ? '■ Parar' : '🔊 Escuchar';
     if (!hablando) return;
     const texto = [e.idea, ...(e.resumen || []), ...e.parrafos.map((p) => p.adaptado || p.original)].filter(Boolean).join(' ');
-    const frases = ClyarMock.frases(texto);
-    frases.forEach((f, i) => {
-      const u = new SpeechSynthesisUtterance(f);
-      u.lang = 'es-ES';
-      u.rate = aj.voice.rate;
-      if (i === frases.length - 1) u.onend = () => ((hablando = false), (ev.target.textContent = '🔊 Escuchar'));
-      speechSynthesis.speak(u);
-    });
+    const fin = () => ((hablando = false), (boton.textContent = '🔊 Escuchar'));
+    const r = await ClyarVoz.hablar(ClyarMock.frases(texto), { rate: aj.voice.rate, alTerminar: fin });
+    if (!r.ok) {
+      fin();
+      aviso.textContent = r.error;
+      aviso.hidden = false;
+    }
   };
 
   pintar();

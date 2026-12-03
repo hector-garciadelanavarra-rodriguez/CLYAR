@@ -34,7 +34,7 @@ const abrirPictos = (q) => ClyarVentanas.abrirVentanaPictos(q);
 // CLYAR no carga nada en una página hasta que el usuario lo pide en esa pestaña (panel, menú
 // contextual o atajo). Esta es la ÚNICA lista de archivos que se inyectan: el panel y la ventana
 // de pictogramas piden la inyección aquí.
-const ARCHIVOS_JS = ['lib/config.js', 'lib/mock.js', 'lib/motor.js', 'lib/colores.js', 'lib/profiles.js', 'reglas/cosmeticos.js', 'content/content.js'];
+const ARCHIVOS_JS = ['lib/config.js', 'lib/mock.js', 'lib/motor.js', 'lib/voz.js', 'lib/colores.js', 'lib/profiles.js', 'reglas/cosmeticos.js', 'content/content.js'];
 const ARCHIVOS_CSS = ['content/content.css'];
 const VERSION = chrome.runtime.getManifest().version;
 // file:// solo funciona si el usuario activa «Permitir acceso a URLs de archivo» en chrome://extensions

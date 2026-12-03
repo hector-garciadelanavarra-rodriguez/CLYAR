@@ -765,14 +765,9 @@
       await navigator.clipboard.writeText($('resultado-cuerpo').innerText);
       toast('Copiado al portapapeles ✓', 'ok');
     },
-    'res-voz': () => {
-      speechSynthesis.cancel();
-      for (const f of ClyarMock.frases($('resultado-cuerpo').innerText.replace(/\n+/g, '. '))) {
-        const u = new SpeechSynthesisUtterance(f);
-        u.lang = 'es-ES';
-        u.rate = ajustes.voice.rate;
-        speechSynthesis.speak(u);
-      }
+    'res-voz': async () => {
+      const r = await ClyarVoz.hablar(ClyarMock.frases($('resultado-cuerpo').innerText.replace(/\n+/g, '. ')), { rate: ajustes.voice.rate });
+      if (!r.ok) toast(r.error, 'error');
     },
 
     'elegir-archivo': () => $('archivo').click(),
@@ -826,7 +821,10 @@
     'foco-off': () => cambiarAjuste('focus', false).then(() => pintarFoco(null)),
     'foco-ant': () => enviar({ type: 'focusMove', d: -1 }, { inyectar: false }).then((r) => pintarFoco(r.foco)).catch(() => {}),
     'foco-sig': () => enviar({ type: 'focusMove', d: 1 }, { inyectar: false }).then((r) => pintarFoco(r.foco)).catch(() => {}),
-    'foco-leer': () => enviar({ type: 'focusRead' }, { inyectar: false }).catch(() => {}),
+    'foco-leer': () =>
+      enviar({ type: 'focusRead' }, { inyectar: false })
+        .then((r) => r && r.error && toast(r.error, 'error'))
+        .catch(() => {}),
     colapsar: () => window.close(),
 
     // --- Alto contraste
