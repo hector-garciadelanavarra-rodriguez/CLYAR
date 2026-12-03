@@ -561,6 +561,28 @@
     claveTypo = claveContraste = claveVisual = claveCalma = claveAnuncios = claveIconos = '';
   }
 
+  // Ajuste al ancho (0.4.6): párrafos de lectura cuyo aumento se recorta en ventanas estrechas
+  const PARRAFO_AJUSTABLE = /^(P|LI|BLOCKQUOTE|DD)$/;
+  // Al cambiar el ancho de la ventana se vuelve a calcular el tamaño (solo si hay aumento)
+  let anchoVentana = window.innerWidth;
+  let esperaAncho = 0;
+  window.addEventListener('resize', () => {
+    if (retirado || !ajustes || !ajustes.active || !ajustes.typo || !ajustes.typo.enabled || ajustes.typo.size === 100) return;
+    if (window.innerWidth === anchoVentana) return; // solo cambia la altura (barra del navegador…)
+    clearTimeout(esperaAncho);
+    const aa = (globalThis.ClyarConfig && ClyarConfig.estilos && ClyarConfig.estilos.ajusteAncho) || {};
+    esperaAncho = setTimeout(() => {
+      if (retirado || !ajustes || !ajustes.active) return;
+      anchoVentana = window.innerWidth;
+      claveTypo = '';
+      try {
+        aplicarTipografia();
+      } catch (e) {
+        console.warn('CLYAR: no se pudo ajustar la letra al ancho', e);
+      }
+    }, aa.esperaMs || 250);
+  }, conSenal);
+
   function aplicarTipografia() {
     const t = ajustes.typo;
     const clave = JSON.stringify(t);
@@ -591,15 +613,22 @@
     );
     if (t.size !== 100) {
       const cajas = [...raiz().querySelectorAll(SELECTOR_TEXTO)].filter((e) => !e.closest('.clyar-ui') && !e.parentElement.closest(SELECTOR_TEXTO));
-      // fase 1: leer todos los tamaños (un solo cálculo de estilos)
+      // Ajuste al ancho (0.4.6): solo en los párrafos, nunca por debajo del tamaño original
+      const aa = (globalThis.ClyarConfig && ClyarConfig.estilos && ClyarConfig.estilos.ajusteAncho) || {};
+      const ajustar = t.size > 100 && aa.activo !== false && t.ajusteAncho !== false;
+      const porLinea = (aa.palabrasLinea || 8) * (aa.anchoPalabraEm || 3.6);
+      // fase 1: leer todos los tamaños y anchos (un solo cálculo de estilos)
       const tamanos = cajas.map((e) => parseFloat(getComputedStyle(e).fontSize));
+      const anchos = cajas.map((e) => (ajustar && PARRAFO_AJUSTABLE.test(e.tagName) ? e.clientWidth : 0));
       // fase 2: escribir todos los tamaños nuevos
       cajas.forEach((e, k) => {
         const actual = tamanos[k];
+        let nuevo = (actual * t.size) / 100;
+        if (anchos[k] > 0) nuevo = Math.max(actual, Math.min(nuevo, anchos[k] / porLinea));
         e.dataset.clyarFs = actual;
         e.dataset.clyarFsInline = e.style.fontSize || '';
         tomarEstilo(e, 'font-size');
-        e.style.setProperty('font-size', `${(actual * t.size) / 100}px`, 'important');
+        e.style.setProperty('font-size', `${nuevo}px`, 'important');
       });
     }
     html.classList.toggle('clyar-kw-negrita', !!t.boldKeywords);

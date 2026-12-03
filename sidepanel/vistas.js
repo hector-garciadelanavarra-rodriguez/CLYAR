@@ -120,9 +120,13 @@
     <p class="nota">Se guarda en el historial y se descarga como archivo.</p>
     <ul id="historial" class="historial"></ul>`;
 
+  // Ajuste al ancho (0.4.6): el aumento de letra se recorta en ventanas estrechas
+  const ajusteAncho = () => toggle('typo.ajusteAncho', 'Ajustar el tamaño al ancho de la ventana', 'En ventanas estrechas aumenta menos, para que quepan más palabras por línea');
+
   const tipografia = (fuentes) => `
     ${toggle('typo.enabled', 'Aplicar a la página')}
     ${seg('typo.size', [[100, '100%'], [115, '115%'], [130, '130%'], [160, '160%'], [200, '200%']], 'Tamaño de letra', { num: true })}
+    ${ajusteAncho()}
     ${seg('typo.font', fuentes, 'Tipo de letra')}
     ${rango('typo.lineHeight', 1.2, 2.4, 0.1, 'Interlineado', 'x')}
     ${toggle('typo.spacing', 'Espaciado de letras amplio', 'Letras y palabras más separadas')}
@@ -250,6 +254,7 @@
         ${acordeon('dx-texto', 'Tт', 'verde', 'Personalizar texto y tipografía', `
           ${seg('typo.font', [['atkinson', 'Atkinson Hyperlegible'], ['opendyslexic', 'OpenDyslexic'], ['verdana', 'Verdana']], 'Fuente', { sub: 'Diferenciación clara de cada letra' })}
           ${seg('typo.size', [[100, '100%'], [115, '115%'], [130, '130%'], [160, '160%']], 'Tamaño', { num: true })}
+          ${ajusteAncho()}
           ${rango('typo.lineHeight', 1.4, 2.4, 0.1, 'Interlineado amplio', 'x')}
           ${toggle('typo.spacing', 'Espaciado de letras (+15%)', 'Evita apiñamiento y solapamiento')}
           ${toggle('ruler', 'Regla de región activa', 'Una banda de color acompaña la línea')}
@@ -298,6 +303,7 @@
         ${titulo('Bloque de visualización', '<span class="titulo-extra titulo-ok">Adaptación activa</span>')}
         ${acordeon('td-texto', 'Tт', 'verde', 'Personalizar texto y tipografía', `
           ${seg('typo.size', [[100, '100%'], [115, '115%'], [130, '130%'], [160, '160%']], 'Tamaño', { num: true })}
+          ${ajusteAncho()}
           ${seg('typo.font', [['original', 'Original'], ['atkinson', 'Atkinson'], ['verdana', 'Verdana']], 'Tipo de letra')}
           ${toggle('typo.boldKeywords', 'Negrita en palabras clave', 'Ayuda a leer «en diagonal»')}`, { grupo: g })}
         ${acordeon('td-pictos', '🧩', 'azul', 'Iconos ARASAAC y pictogramas', pictogramas(), { grupo: g })}
@@ -361,6 +367,7 @@
         <section class="tarjeta seccion-num">
           <h2 class="sec-tit">2. Tamaño y tipo de letra</h2>
           ${seg('typo.size', [[100, '100%'], [130, '130%'], [160, '160%'], [200, '200%']], 'Tamaño', { num: true })}
+          ${ajusteAncho()}
           ${seg('typo.font', [['original', 'Original'], ['atkinson', 'Atkinson'], ['arial', 'Sans legible'], ['opendyslexic', 'Dyslexic']], 'Tipo de letra')}
           ${seg('typo.weight', [['normal', 'Normal'], ['semi', 'Seminegrita'], ['negrita', 'Negrita']], 'Grosor de la letra')}
           ${rango('typo.lineHeight', 1.2, 2.4, 0.1, 'Interlineado', 'x')}

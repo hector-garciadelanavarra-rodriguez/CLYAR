@@ -393,3 +393,16 @@ button.fila:hover { border-color: #93c5fd; }
 .tema-contraste .toast.ok { background: #4ade80; color: #0b0f19; }
 .tema-contraste .acordeon[open] { border-color: #facc15; }
 .tema-contraste .nota-caja { color: #fde047 !important; }
+
+/* =====================================================================
+   PANTALLAS PEQUEÑAS (0.4.6). Medido con CDP: el panel no desborda a 320-768 px,
+   pero había enlaces de 17-22 px de alto y, en un panel bajo, el pie fijo ocupaba
+   hasta el 22 % de la altura (TDAH).
+   ===================================================================== */
+/* Zona de pulsación de al menos 24 px de alto (WCAG 2.5.8) en enlaces y deslizadores */
+.btn-link { min-height: 24px; }
+input[type="range"] { min-height: 24px; }
+/* Con poca altura, el pie deja de ser fijo y se queda al final del panel */
+@media (max-height: 640px) {
+  .pie { position: static; }
+}

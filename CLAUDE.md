@@ -123,6 +123,34 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - Fuera: `#btn-voz-cab`, el botón de Pictogramas de la cabecera, `#activo-txt`, `.cab-der` y `.switch-activo`.
   - Comprobado con CDP (`test-c.mjs`, 67 OK), en las 5 vistas a 320 y 420 px: cabecera = logo + botón (61-63 px de alto), contraste del botón 10,4-17,9:1, alternar aplicar/quitar con el punto del icono, el foco se queda en el botón, «En tu equipo» una vez y en el pie, sin desborde, la voz arranca desde el apartado nuevo, botón desactivado en una página no apta y 0 errores. Unit 34/34.
   - **Pendiente para E**: `docs/p3/flujos.md` y `autoevaluacion-heuristicas.md` siguen describiendo la cabecera de la 0.4.5 («○ Listo», «● Aplicado en esta pestaña», interruptor).
+- **B · pantallas pequeñas** (commit «0.4.6 · B»; **`manifest.json` 0.4.6**). Decisión del usuario: ajuste automático, con 8 palabras por línea y 3,6 em por palabra (OK del 03/12/2026 tras ver la tabla).
+  - **Medido antes**, con CDP (`b-medir.mjs`): en Alto Contraste, palabras por línea a 360 / 480 / 900 / 1000 px:
+    - demo `articulo.html`: 4,0 / 5,6 / 7,0 / 7,8 (sin CLYAR: 5,2 / 7 / 8,5 / 10,3);
+    - artículo largo: 4,9 a 360 px y 6,7 a 480 px.
+
+    El ancho medido de una palabra es de 3,3-3,8 em. Ningún desborde lo causa CLYAR: la demo desborda a 360 px también sin CLYAR.
+  - **Página** (`content.js` → `aplicarTipografia`):
+    - en `p, li, blockquote, dd` (`PARRAFO_AJUSTABLE`), letra = `max(original, min(original × tamaño, ancho del bloque / (8 × 3,6)))`; títulos, celdas y etiquetas no cambian;
+    - el ancho se lee en la misma fase que los tamaños;
+    - el `resize` de `window` (con `conSenal`, 250 ms, solo si cambia el ancho y hay aumento) vacía `claveTypo` y vuelve a aplicar.
+
+    Configuración en `lib/config.js` → `estilos.ajusteAncho` (fuera de la huella del motor). El usuario lo controla con `typo.ajusteAncho` (`true` por defecto en `DEFAULTS`), con el interruptor «Ajustar el tamaño al ancho de la ventana» en las 4 secciones de tamaño de letra; es personal y se comparte.
+  - **Medido después**: el artículo queda a 5,2 / 7 / 8,4 / 8,4 palabras (letra al 100 / 100 / 109 / 129 %). A 768 px y a partir de 1100 px no cambia (130 %).
+  - **Panel**: no desbordaba a ningún ancho (320-768 px), así que no se reduce la letra.
+    - `.btn-link` e `input[type=range]` miden ahora 24 px de alto como mínimo: de 5-7 controles por debajo de 24 px se pasa a 0.
+    - `@media (max-height: 640px)` → `.pie { position: static }`. En TDAH, el pie fijo ocupaba el 23 % de un panel de 700 px.
+  - **Comprobado** (`b-check.mjs`, 14 OK):
+    - recálculo al pasar de 1000 a 1280 y a 480 px;
+    - con el interruptor apagado, el aumento es siempre completo;
+    - desactivar tras cambiar de ancho deja el DOM idéntico, y cambiar de ancho ya desactivado no toca nada;
+    - Lectura Fácil, Dislexia y TDAH: tamaño original a 360 px y el del perfil a 1280 px.
+
+    `b-igual.mjs` a 1280 px frente a la versión anterior (5 demos × 4 perfiles, 1412 elementos): **2 diferencias**. Es el párrafo de entrada de `demo/usabilidad/escenario-1` y `-2` con Alto Contraste: 26 → 24,7 px, por ser un bloque estrecho. Esperado. Las pruebas de la P3 usan el tag `p3-evaluacion`, que no cambia.
+
+    `unit.js` 34/34, contrastes y colores 13/13, `test-c.mjs` 67/67.
+  - **Límite**: a 360-480 px quedan 5-7 palabras por línea aun al 100 %, por la maquetación de la propia web. CLYAR nunca baja del tamaño original.
+  - **No verificado**: marca.com, el panel lateral real de Chrome y el escalado real de Windows (se simuló con el ancho de la ventana).
+  - Scripts de esta sesión en `%LOCALAPPDATA%\Temp\claude\s\220293969738\scratchpad\`: `test-c.mjs`, `b-medir.mjs` (`b-antes.json`, `b-despues.json`, `b-panel045.json`), `b-check.mjs`, `b-igual.mjs` y `b-pie.mjs`. Importan `e1.mjs` y `cdp.mjs`, copiados de la carpeta de la 0.4.5.
 
 ## Versión actual: **0.4.5** (03/12/2026) · motor de texto solo de algoritmos
 - Commits: `8acc577` 1 motor local · `f899cc2` 2 interfaz · `6581db2` 3 voz local · `a7221ab` 4 ARASAAC · `22dfd50` 5 pruebas · «0.4.5 · 6» (docs y versión). El commit 1 se corrigió con `--amend` nada más crearlo (había salido sin archivos).
@@ -453,7 +481,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - «Mantener en este sitio» en marca.com y www.marca.com.
 - **Comprobación del usuario en su Chrome de la 0.4.5** (↻ en `chrome://extensions`): ver la lista en «Versión actual» → «No verificado» y el resumen de la sesión del 03/12/2026 (etiqueta «🔒 En tu equipo», «Escuchar» con una voz Microsoft, pictogramas sin conexión).
 - **Bloque P3**: hecho (tag `p3-evaluacion`). La prueba con participantes, los 3 evaluadores expertos y el informe los hace el equipo.
-- **0.4.6 en curso** (ver «Versión 0.4.6»): C hecho; faltan B, A (primero el diagnóstico), D y E.
+- **0.4.6 en curso** (ver «Versión 0.4.6»; `manifest.json` ya en 0.4.6): C y B hechos; faltan A (primero el diagnóstico con evidencias), D y E, cada uno con plan y OK.
 - **0.4.6** (después de la evaluación): corregir H1-T2, el contador «Párrafos adaptados» del panel (ver `docs/p3/autoevaluacion-heuristicas.md`). Necesita plan y OK.
 - **Etapa 3 (0.5.0)**: **esperar a que el usuario lo diga**. Se hará en la rama `etapa-3` (no en `main`), con plan y OK.
 - **Comprobación del usuario en su Chrome de la 0.4.3** (recargar la extensión): tarjeta de Marca enmarcada, logo de Marca visible, rojo de Marca y colores de error/correcto, selector de paleta y los dos interruptores del panel.

@@ -35,6 +35,13 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 - **Voz**: CLYAR solo lee con **voces locales** del ordenador (en Windows, por ejemplo Microsoft Helena, Laura o Pablo). No usa las voces «Google…», que envían el texto a un servidor. Si no hay ninguna voz en español instalada, no lee y lo dice: se instala en *Configuración de Windows → Hora e idioma → Voz*. En el panel (0.4.6), la voz está en el apartado **«🔊 Escuchar la página»** de Lectura Fácil y Foco TDAH, y en el lector destacado de Dislexia. Alto Contraste no la tiene porque su vista es solo visual.
 - **Pictogramas ARASAAC**: es la **única función que usa internet**, y es opcional (ventana de pictogramas). A ARASAAC solo se le envía **una palabra suelta**, nunca el texto. Los nombres de varias palabras («Real Madrid») no se buscan. Los pictogramas ya vistos se guardan (hasta 500 imágenes) y se ven sin conexión; si falta la conexión, la ventana dice «Sin conexión: los pictogramas de ARASAAC necesitan internet. El resto de CLYAR funciona sin conexión.»
 
+## Pantallas pequeñas (versión 0.4.6)
+- **Tamaño de letra ajustado al ancho**: en ventanas estrechas, el aumento de letra de los párrafos se recorta para que quepan unas 8 palabras por línea. Nunca baja del tamaño original de la web. Los títulos no cambian. Se recalcula al cambiar el ancho de la ventana.
+  - Ejemplo (Alto Contraste, 130 %, demo `articulo.html`): a 360 y 480 px los párrafos quedan a su tamaño original (de 4 a 5,2 palabras por línea, y de 5,6 a 7); a 900 px, al 109 %; a 1000 px, al 129 %; desde 1100 px, al 130 % como antes.
+  - Se apaga con **«Ajustar el tamaño al ancho de la ventana»**, en la sección de tamaño de letra de cada perfil. Apagado, la letra se agranda siempre al tamaño elegido.
+  - Constantes en `lib/config.js` → `estilos.ajusteAncho` (8 palabras, 3,6 em por palabra; calibradas con medidas reales).
+- **Panel**: la cabecera solo tiene el logo y el botón «▶ Activar» / «⏸ Pausar». Pasa de 137-146 px de alto a 62 px en un panel de 320-360 px. Los enlaces y deslizadores miden al menos 24 px de alto. Con menos de 640 px de alto, el pie deja de estar fijo abajo.
+
 ## Qué hace cada parte
 | Archivo | Qué hace |
 |---|---|
