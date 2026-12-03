@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora SUS · CLYAR (Práctica 3)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 1.5; color: #1f2328; background: #ffffff; }
+  main { max-width: 980px; margin: 0 auto; padding: 20px 24px 48px; }
+  h1 { font-size: 28px; margin: 8px 0; }
+  h2 { font-size: 21px; margin: 28px 0 8px; }
+  a { color: #0b57a4; }
+  :focus-visible { outline: 3px solid #0b57a4; outline-offset: 2px; }
+  .nota { color: #3d444d; }
+  .formula { background: #f3f5f8; border-left: 4px solid #23395d; padding: 10px 14px; }
+  fieldset { border: 1px solid #d0d7de; border-radius: 8px; margin: 0 0 10px; padding: 8px 14px; }
+  legend { font-weight: bold; padding: 0 4px; }
+  .item { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center; border: 0; border-top: 1px solid #eaeef2; border-radius: 0; margin: 0; padding: 8px 0; }
+  .item legend { float: left; font-weight: normal; padding: 0; }
+  .escala { display: flex; gap: 4px; }
+  .escala label { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border: 2px solid #8c959f; border-radius: 6px; cursor: pointer; font-weight: bold; }
+  .escala input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .escala input:checked + span { color: #ffffff; }
+  .escala label:has(input:checked) { background: #23395d; border-color: #23395d; color: #ffffff; }
+  .escala label:has(input:focus-visible) { outline: 3px solid #0b57a4; outline-offset: 2px; }
+  .codigo { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+  input[type="text"] { font: inherit; padding: 8px 10px; min-height: 44px; border: 2px solid #8c959f; border-radius: 6px; width: 8em; }
+  input[aria-invalid="true"] { border-color: #b42318; }
+  button { font: inherit; font-weight: bold; min-height: 44px; padding: 8px 16px; border-radius: 6px; border: 2px solid #23395d; background: #23395d; color: #ffffff; cursor: pointer; }
+  button.sec { background: #ffffff; color: #23395d; }
+  .botones { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+  .mensaje { min-height: 1.5em; font-weight: bold; }
+  .mensaje.error { color: #b42318; }
+  .mensaje.ok { color: #1a7f37; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  th, td { border: 1px solid #d0d7de; padding: 6px 8px; text-align: center; }
+  th:first-child, td:first-child { text-align: left; }
+  caption { text-align: left; font-weight: bold; padding: 4px 0; }
+  .bueno { color: #1a7f37; font-weight: bold; }
+  .bajo { color: #9a3412; font-weight: bold; }
+  .ficticio { background: #fff4e5; border: 2px dashed #9a3412; border-radius: 8px; padding: 10px 14px; color: #5b2105; font-weight: bold; }
+  tr.ejemplo td { background: #fff4e5; }
+  .resumen { font-size: 19px; }
+  .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Calculadora SUS</h1>
+  <p class="nota">Para la evaluación de usabilidad de CLYAR (Práctica 3). Funciona sin internet y <strong>no guarda nada</strong>: al cerrar o recargar la página, los datos se pierden. Copia la tabla de resultados en el informe antes de cerrar.</p>
+  <p class="formula"><strong>Cómo se calcula (System Usability Scale, ítems 1-10 de la encuesta):</strong> a cada ítem impar se le resta 1 (respuesta − 1), a cada ítem par se le resta de 5 (5 − respuesta). Se suman las 10 cifras y la suma se multiplica por 2,5. El resultado va de 0 a 100. <strong>Más de 68 se considera bueno</strong> (por encima de la media habitual del SUS).</p>
+
+  <h2 id="t-nuevo">Añadir las respuestas de un participante</h2>
+  <form id="form" aria-labelledby="t-nuevo" novalidate>
+    <div class="codigo">
+      <label for="codigo">Código del participante (U1, U2…)</label>
+      <input type="text" id="codigo" autocomplete="off" spellcheck="false" aria-describedby="codigo-ayuda">
+      <span id="codigo-ayuda" class="nota">Solo el código, nunca el nombre.</span>
+    </div>
+    <div id="items"></div>
+    <div class="botones">
+      <button type="submit">Añadir participante</button>
+      <button type="button" class="sec" id="limpiar-form">Vaciar el formulario</button>
+    </div>
+    <p id="mensaje" class="mensaje" role="status" aria-live="polite"></p>
+  </form>
+
+  <h2 id="t-res">Resultados</h2>
+  <p id="aviso-ficticio" class="ficticio" hidden>⚠️ Hay DATOS DE EJEMPLO FICTICIOS en la tabla (códigos EJ1, EJ2…). No son resultados reales ni de ningún participante. Quítalos antes de copiar los resultados.</p>
+  <table aria-labelledby="t-res">
+    <caption class="oculto">Puntuación SUS por participante</caption>
+    <thead>
+      <tr><th scope="col">Participante</th><th scope="col">Respuestas 1-10</th><th scope="col">Puntuación SUS</th><th scope="col">Valoración</th><th scope="col"><span class="oculto">Acciones</span></th></tr>
+    </thead>
+    <tbody id="filas"><tr><td colspan="5">Todavía no hay participantes.</td></tr></tbody>
+  </table>
+  <p id="resumen" class="resumen" aria-live="polite"></p>
+  <div class="botones">
+    <button type="button" class="sec" id="ejemplo">Cargar datos de ejemplo (ficticios)</button>
+    <button type="button" class="sec" id="quitar-ejemplo">Quitar los datos de ejemplo</button>
+    <button type="button" class="sec" id="copiar">Copiar resultados como texto</button>
+  </div>
+</main>
+<script>
+(() => {
+  'use strict';
+  const ITEMS = [
+    'Creo que usaría esta aplicación con frecuencia.',
+    'Considero que la aplicación es innecesariamente compleja.',
+    'Me pareció fácil de usar.',
+    'Creo que necesitaría ayuda técnica para poder usar la aplicación.',
+    'Las funciones de la aplicación están bien integradas.',
+    'Encontré demasiada inconsistencia en la aplicación.',
+    'Imagino que la mayoría de las personas aprenderían a usar la aplicación rápidamente.',
+    'Considero que la aplicación es muy engorrosa de usar.',
+    'Me sentí seguro al usar la aplicación.',
+    'Necesité aprender muchas cosas nuevas antes de poder usar la aplicación.'
+  ];
+  // Datos de ejemplo FICTICIOS: solo para ver cómo funciona la calculadora
+  const EJEMPLO = [
+    { codigo: 'EJ1', r: [4, 2, 4, 1, 4, 2, 5, 2, 4, 2] },
+    { codigo: 'EJ2', r: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3] },
+    { codigo: 'EJ3', r: [2, 4, 2, 4, 3, 3, 3, 4, 2, 4] }
+  ];
+  const UMBRAL = 68;
+
+  /** Puntuación SUS: impares (r − 1), pares (5 − r), suma × 2,5. */
+  function sus(r) {
+    if (!Array.isArray(r) || r.length !== 10 || r.some((x) => !Number.isInteger(x) || x < 1 || x > 5)) return null;
+    const suma = r.reduce((s, x, i) => s + (i % 2 === 0 ? x - 1 : 5 - x), 0);
+    return suma * 2.5;
+  }
+  window.calcularSUS = sus; // para comprobarla desde la consola
+
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => n.toLocaleString('es-ES', { maximumFractionDigits: 1 });
+  let filas = [];
+
+  // Formulario: 10 grupos de radio (fieldset + legend), navegables con Tab y flechas
+  $('items').innerHTML = ITEMS.map((t, i) => `
+    <fieldset class="item">
+      <legend>${i + 1}. ${t}</legend>
+      <div class="escala">${[1, 2, 3, 4, 5].map((v) => `
+        <label><input type="radio" name="i${i}" value="${v}" aria-label="${v}${v === 1 ? ' (totalmente en desacuerdo)' : v === 5 ? ' (totalmente de acuerdo)' : ''}"><span aria-hidden="true">${v}</span></label>`).join('')}
+      </div>
+    </fieldset>`).join('');
+
+  function aviso(texto, tipo) {
+    const m = $('mensaje');
+    m.textContent = texto;
+    m.className = `mensaje ${tipo || ''}`;
+  }
+
+  function pintar() {
+    const tb = $('filas');
+    tb.innerHTML = '';
+    if (!filas.length) {
+      tb.innerHTML = '<tr><td colspan="5">Todavía no hay participantes.</td></tr>';
+    }
+    filas.forEach((f, k) => {
+      const p = sus(f.r);
+      const tr = document.createElement('tr');
+      if (f.ejemplo) tr.className = 'ejemplo';
+      const celdas = [
+        f.codigo + (f.ejemplo ? ' (ejemplo ficticio)' : ''),
+        f.r.join(' · '),
+        fmt(p),
+        p > UMBRAL ? 'Bueno (más de 68)' : 'No llega a bueno (68 o menos)'
+      ];
+      celdas.forEach((c, i) => {
+        const td = document.createElement('td');
+        td.textContent = c;
+        if (i === 3) td.className = p > UMBRAL ? 'bueno' : 'bajo';
+        tr.append(td);
+      });
+      const td = document.createElement('td');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sec';
+      b.textContent = 'Quitar';
+      b.setAttribute('aria-label', `Quitar ${f.codigo}`);
+      b.addEventListener('click', () => {
+        filas.splice(k, 1);
+        pintar();
+        aviso(`${f.codigo} quitado.`, 'ok');
+      });
+      td.append(b);
+      tr.append(td);
+      tb.append(tr);
+    });
+    $('aviso-ficticio').hidden = !filas.some((f) => f.ejemplo);
+    const reales = filas.filter((f) => !f.ejemplo);
+    const usadas = reales.length ? reales : filas;
+    if (!usadas.length) {
+      $('resumen').textContent = '';
+      return;
+    }
+    const pts = usadas.map((f) => sus(f.r));
+    const media = pts.reduce((a, b) => a + b, 0) / pts.length;
+    const de = pts.length > 1 ? Math.sqrt(pts.reduce((a, b) => a + (b - media) ** 2, 0) / (pts.length - 1)) : 0;
+    const quien = reales.length ? `${reales.length} participante${reales.length > 1 ? 's' : ''}` : `${usadas.length} filas de EJEMPLO FICTICIO`;
+    $('resumen').textContent = `Media SUS: ${fmt(media)} (${quien}${pts.length > 1 ? `, desviación típica ${fmt(de)}` : ''}) · Mínimo ${fmt(Math.min(...pts))} · Máximo ${fmt(Math.max(...pts))} · ${media > UMBRAL ? 'Bueno: por encima de 68.' : 'No llega a bueno: 68 o menos.'}${reales.length && filas.some((f) => f.ejemplo) ? ' (Los ejemplos ficticios no cuentan.)' : ''}`;
+  }
+
+  $('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const cod = $('codigo').value.trim().toUpperCase();
+    if (!/^U\d{1,3}$/.test(cod)) {
+      $('codigo').setAttribute('aria-invalid', 'true');
+      $('codigo').focus();
+      return aviso('El código debe ser U seguido de un número (U1, U2…). No escribas nombres.', 'error');
+    }
+    if (filas.some((f) => f.codigo === cod)) {
+      $('codigo').setAttribute('aria-invalid', 'true');
+      $('codigo').focus();
+      return aviso(`${cod} ya está en la tabla. Quítalo antes si quieres volver a meterlo.`, 'error');
+    }
+    $('codigo').removeAttribute('aria-invalid');
+    const r = ITEMS.map((_, i) => {
+      const x = document.querySelector(`input[name="i${i}"]:checked`);
+      return x ? Number(x.value) : null;
+    });
+    const faltan = r.map((x, i) => (x == null ? i + 1 : null)).filter(Boolean);
+    if (faltan.length) {
+      const primero = document.querySelector(`input[name="i${faltan[0] - 1}"]`);
+      primero && primero.focus();
+      return aviso(`Faltan respuestas en ${faltan.length === 1 ? 'el ítem' : 'los ítems'} ${faltan.join(', ')}. El SUS necesita los 10.`, 'error');
+    }
+    filas.push({ codigo: cod, r });
+    pintar();
+    $('form').reset();
+    aviso(`${cod} añadido: SUS ${fmt(sus(r))}.`, 'ok');
+    $('codigo').focus();
+  });
+
+  $('limpiar-form').addEventListener('click', () => {
+    $('form').reset();
+    $('codigo').removeAttribute('aria-invalid');
+    aviso('Formulario vacío.', 'ok');
+  });
+  $('ejemplo').addEventListener('click', () => {
+    filas = filas.filter((f) => !f.ejemplo).concat(EJEMPLO.map((f) => ({ ...f, r: [...f.r], ejemplo: true })));
+    pintar();
+    aviso('Cargados 3 participantes de EJEMPLO FICTICIO (EJ1-EJ3). No son datos reales.', 'ok');
+  });
+  $('quitar-ejemplo').addEventListener('click', () => {
+    filas = filas.filter((f) => !f.ejemplo);
+    pintar();
+    aviso('Datos de ejemplo quitados.', 'ok');
+  });
+  $('copiar').addEventListener('click', async () => {
+    if (!filas.length) return aviso('No hay resultados que copiar.', 'error');
+    const texto = ['Participante\tRespuestas 1-10\tSUS\tValoración']
+      .concat(filas.map((f) => [f.codigo + (f.ejemplo ? ' (EJEMPLO FICTICIO)' : ''), f.r.join(' '), fmt(sus(f.r)), sus(f.r) > UMBRAL ? 'Bueno' : 'No llega a bueno'].join('\t')))
+      .concat(['', $('resumen').textContent])
+      .join('\n');
+    try {
+      await navigator.clipboard.writeText(texto);
+      aviso('Resultados copiados. Pégalos en el informe o en una hoja de cálculo.', 'ok');
+    } catch (err) {
+      aviso('No se pudo copiar automáticamente. Selecciona la tabla con el ratón y cópiala.', 'error');
+    }
+  });
+})();
+</script>
+</body>
+</html>
