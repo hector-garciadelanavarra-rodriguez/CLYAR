@@ -149,17 +149,19 @@ Una ayuda que sirve a un perfil puede **molestar** a otro. Por eso no se activan
 
 | Ayuda | Lectura Fácil | Dislexia | TDAH | Alto Contraste | Motivo |
 |---|:---:|:---:|:---:|:---:|---|
-| Simplificar el texto | ✓ automático | ✓ | ✓ | — | Problema de comprensión |
+| Simplificar el texto | ✓ botón | ✓ botón | ✓ botón | — | Problema de comprensión. Desde la 0.4.6 nunca se hace solo: el mismo botón lo quita |
 | Pictogramas ARASAAC (en ventana aparte, nunca dentro del texto) | ✓ botón | ✓ botón | ✓ botón | menú contextual | Apoyo visual para entender, sin romper el texto |
-| Regla de lectura | — | ✓ | — | — | Solo la dislexia pierde la línea; en TDAH distrae |
-| Modo teatro (un párrafo) | — | — | ✓ | — | Atención por bloques |
-| Ocultar distracciones | — | — | ✓ | — | Estímulos involuntarios |
+| Regla de lectura | — | ✓ interruptor (apagado) | — | — | Solo la dislexia pierde la línea; en TDAH distrae |
+| Modo teatro (un párrafo) | — | — | ✓ interruptor (apagado) | — | Atención por bloques |
+| Ocultar distracciones | — | — | ✓ interruptor (apagado) | — | Estímulos involuntarios |
 | Progreso y tiempo restante | — | — | ✓ | — | Percepción del tiempo y motivación |
-| Avisos de pausa | — | — | ✓ | — | Atención sostenida |
+| Avisos de pausa | — | — | ✓ (apagado: «No») | — | Atención sostenida |
 | Voz destacada | apartado y botón abajo | ✓ arriba | apartado y botón por párrafo | — | Lectura bimodal, clave en la dislexia |
 | Panel con tipografía adaptada | — | ✓ | — | ✓ | El panel también tiene que poder leerse |
 | Colores y bordes personalizables | — | — | — | ✓ y se comparte | Percepción visual |
 | Puntero grande y foco grueso | — | — | — | ✓ | Baja visión y teclado |
+
+**Desde la 0.4.6, nada se marca ni se analiza solo.** Elegir un perfil cambia la tipografía, los colores y el espaciado, y nada más. Simplificar, palabras difíciles, resaltar ideas, negritas de palabras clave, regla, modo teatro, ocultar distracciones, avisos de pausa, quitar emojis, la ventana de pictogramas y el recuento de datos de la página empiezan apagados y los pide la persona. Cada uno se quita con el mismo control. Motivo: control y libertad del usuario (heurística 3 de Nielsen), y que la página no cambie sin que se entienda por qué.
 
 ## Cómo cubre esto el enunciado
 - **Pantalla de inicio o acceso**: las 4 tarjetas de perfil.

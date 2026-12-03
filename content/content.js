@@ -262,7 +262,7 @@
     // volver a poner decoraciones que estuvieran activas
     if (document.querySelector('.clyar-kw')) envolverClave([p]);
     // el texto adaptado puede traer de nuevo los emojis del original: también fuera
-    if (ajustes && ajustes.profile) sacarIconosDe(p, parrafos().indexOf(p));
+    if (ajustes && ajustes.iconosFuera) sacarIconosDe(p, parrafos().indexOf(p));
   }
 
   // ---------------------------------------- Tarea 1: tarjeta sobre la selección
@@ -373,6 +373,7 @@
   function quitarResaltado() {
     document.documentElement.classList.remove('clyar-kw-marcar');
     if (!ajustes || !(ajustes.typo.enabled && ajustes.typo.boldKeywords)) desenvolver('.clyar-kw');
+    soltarMarcasParrafo();
   }
 
   // ------------------------------------------ Sinónimos y vocabulario difícil
@@ -632,6 +633,11 @@
       });
     }
     html.classList.toggle('clyar-kw-negrita', !!t.boldKeywords);
+    // (0.4.6) Al apagar «Negrita en palabras clave» se quitan también sus marcas (si no las usa el resaltado)
+    if (!t.boldKeywords && !html.classList.contains('clyar-kw-marcar') && document.querySelector('.clyar-kw')) {
+      desenvolver('.clyar-kw');
+      soltarMarcasParrafo();
+    }
     if (t.boldKeywords && !document.querySelector('.clyar-kw')) {
       obtenerClave().then(() => {
         const ps = parrafos();
@@ -1582,6 +1588,7 @@
       document.querySelectorAll('.clyar-foco-actual').forEach((p) => p.classList.remove('clyar-foco-actual'));
       html.classList.remove('clyar-foco');
       foco = null;
+      soltarMarcasParrafo();
       chrome.runtime.sendMessage({ type: 'clyar-estado', foco: null }).catch(() => {});
     }
   }
@@ -2043,10 +2050,14 @@
   }
 
   function aplicarIconos() {
-    const clave = ajustes.profile ? 'fuera' : '';
+    // (0.4.6) Solo con el interruptor «Quitar emojis del texto»; antes, con cualquier perfil activo
+    const clave = ajustes.iconosFuera ? 'fuera' : '';
     if (clave === claveIconos) return;
     claveIconos = clave;
-    if (!clave) return quitarIconos();
+    if (!clave) {
+      quitarIconos();
+      return soltarMarcasParrafo();
+    }
     iconos = [];
     parrafos().forEach((p, i) => sacarIconosDe(p, i));
   }
@@ -2062,22 +2073,68 @@
   }
 
   // -------------------------------------------------------- Restablecer
-  function restablecer() {
+  // Devuelve los párrafos adaptados (Simplificar página) a su HTML original. Solo se reescribe el
+  // párrafo que se sustituyó por el texto adaptado; las marcas (palabras clave, vocabulario, iconos)
+  // se deshacen aparte sin tocar el resto del HTML, para no recrear iframes ni otros elementos vivos.
+  // La usan restablecer() (todo) y quitarSimplificacion() (solo la simplificación, 0.4.6).
+  function devolverAdaptados({ todos = false } = {}) {
     if (observador) observador.disconnect();
     observador = null;
     enPantalla.clear();
-    pararVoz();
-    ocultarTooltip();
     for (const [p, html] of originales) {
-      // Solo se reescribe el párrafo que se sustituyó por el texto adaptado. Las marcas
-      // (palabras clave, vocabulario, iconos) se deshacen abajo sin tocar el resto del HTML,
-      // para no recrear iframes ni otros elementos vivos de la página.
+      if (!todos && !p.dataset.clyarAdaptado) continue;
       if (p.dataset.clyarAdaptado && p.innerHTML !== html) p.innerHTML = html;
-      p.classList.remove('clyar-adaptado', 'clyar-cargando', 'clyar-foco-actual');
+      p.classList.remove('clyar-adaptado', 'clyar-cargando');
+      if (todos) p.classList.remove('clyar-foco-actual');
       delete p.dataset.clyarAdaptado;
       delete p.dataset.clyarAdaptadoTexto;
+      if (!todos) {
+        if (!p.classList.length) p.removeAttribute('class');
+        originales.delete(p); // un párrafo a medio adaptar ve que ya no está y no se escribe
+      }
     }
-    originales.clear();
+    if (todos) originales.clear();
+  }
+  // (0.4.6) Quitar solo lo que puso «Simplificar página»: párrafos adaptados y tarjeta de la idea clave
+  function quitarSimplificacion() {
+    devolverAdaptados();
+    document.querySelectorAll('.clyar-idea').forEach((x) => x.remove());
+    soltarMarcasParrafo();
+    invalidarParrafos();
+    return { ok: true };
+  }
+  // (0.4.6) Quitar las palabras difíciles subrayadas (botón «Buscar palabras difíciles» otra vez)
+  function quitarVocabulario() {
+    ocultarTooltip();
+    desenvolver('.clyar-vocab');
+    soltarMarcasParrafo();
+    return { ok: true };
+  }
+  // data-clyar-p solo hace falta mientras alguna acción usa los párrafos marcados
+  function soltarMarcasParrafo() {
+    if (foco || observador || document.querySelector('.clyar-kw, .clyar-vocab, .clyar-icono-oculto, [data-clyar-adaptado]')) return;
+    document.querySelectorAll('[data-clyar-p]').forEach((p) => {
+      delete p.dataset.clyarP;
+      if (!p.classList.length) p.removeAttribute('class');
+    });
+  }
+  // (0.4.6) Qué acciones están puestas en esta pestaña. Solo mira las marcas de CLYAR: no analiza la página.
+  function estadoAcciones() {
+    return {
+      ok: true,
+      version,
+      simplificada: !!observador || !!document.querySelector('[data-clyar-adaptado], .clyar-idea'),
+      vocab: !!document.querySelector('.clyar-vocab'),
+      resaltado: document.documentElement.classList.contains('clyar-kw-marcar'),
+      foco: estadoFoco(),
+      anunciosOcultos: claveAnuncios === 'true' ? document.querySelectorAll(`.clyar-anuncio-oculto, .clyar-anuncio-invisible, :is(${selectorAnuncios()})`).length : 0
+    };
+  }
+
+  function restablecer() {
+    pararVoz();
+    ocultarTooltip();
+    devolverAdaptados({ todos: true });
     document.querySelectorAll('.clyar-ui').forEach((x) => x.remove());
     desenvolver('.clyar-kw, .clyar-vocab');
     quitarIconos();
@@ -2206,6 +2263,15 @@
         return false;
       case 'simplifyPage':
         return async(simplificarPagina());
+      case 'unsimplify':
+        responder(quitarSimplificacion());
+        return false;
+      case 'vocabOff':
+        responder(quitarVocabulario());
+        return false;
+      case 'estado-acciones':
+        responder(estadoAcciones());
+        return false;
       case 'highlight':
         return async(msg.off ? (quitarResaltado(), { ok: true }) : resaltar(!!msg.reanalizar));
       case 'vocab':

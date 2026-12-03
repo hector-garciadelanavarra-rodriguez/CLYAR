@@ -233,6 +233,28 @@ chrome.runtime.onStartup.addListener(() => {
   enCola(sincronizarArranque, 'arranque');
   enCola(sincronizarSitios, 'sitios fijados');
 });
+// Valores apagados de la 0.4.6 (los mismos que los nuevos ajustes por defecto, lib/profiles.js)
+const APAGADOS_046 = { 'typo.boldKeywords': false, ruler: false, focus: false, hideDistractions: false, pausas: 0, 'visual.subrayarEnlaces': false, 'pictos.enabled': false };
+async function migrarAcciones046() {
+  const { settings, personal } = await chrome.storage.local.get(['settings', 'personal']);
+  const cambios = {};
+  if (settings) {
+    const s = structuredClone(settings);
+    for (const [ruta, v] of Object.entries(APAGADOS_046)) {
+      const partes = ruta.split('.');
+      let o = s;
+      for (const p of partes.slice(0, -1)) o = o[p] = o[p] && typeof o[p] === 'object' ? o[p] : {};
+      o[partes[partes.length - 1]] = v;
+    }
+    cambios.settings = s;
+  }
+  if (personal && typeof personal === 'object') {
+    const p = { ...personal };
+    for (const [ruta, v] of Object.entries(APAGADOS_046)) if (ruta in p) p[ruta] = v;
+    cambios.personal = p;
+  }
+  if (Object.keys(cambios).length) await chrome.storage.local.set(cambios);
+}
 chrome.runtime.onInstalled.addListener(async ({ reason, previousVersion }) => {
   // Hasta la 0.4.3 «Sin anuncios» se encendía al elegir cualquier perfil. Desde la 0.4.4 es un
   // interruptor propio y apagado por defecto: al actualizar se apaga una vez; el usuario lo
@@ -241,6 +263,11 @@ chrome.runtime.onInstalled.addListener(async ({ reason, previousVersion }) => {
     const { settings } = await chrome.storage.local.get('settings');
     if (settings && settings.sinAnuncios) await chrome.storage.local.set({ settings: { ...settings, sinAnuncios: false } });
   }
+  // (0.4.6) Hasta la 0.4.5 los perfiles encendían solos acciones que marcan, analizan u ocultan.
+  // Desde la 0.4.6 empiezan apagadas: al actualizar se apagan una vez en los ajustes guardados
+  // (settings) y en la personalización compartida (personal). ultimoPerfil es solo el nombre del
+  // perfil: el atajo usa los perfiles nuevos y no hace falta tocarlo.
+  if (reason === 'update' && /^0\.([0-3]\.|4\.[0-5]$)/.test(previousVersion || '')) await migrarAcciones046().catch(() => {});
   // Hasta la 0.4.4 un fallo de red se guardaba como «no hay pictograma» (pictoCache): se descarta
   // esa caché y se empieza otra («pictogramas») que solo guarda lo que ARASAAC contesta.
   if (reason === 'update') chrome.storage.local.remove('pictoCache').catch(() => {});

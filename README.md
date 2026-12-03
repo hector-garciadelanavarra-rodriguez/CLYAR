@@ -42,6 +42,13 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
   - Constantes en `lib/config.js` → `estilos.ajusteAncho` (8 palabras, 3,6 em por palabra; calibradas con medidas reales).
 - **Panel**: la cabecera solo tiene el logo y el botón «▶ Activar» / «⏸ Pausar». Pasa de 137-146 px de alto a 62 px en un panel de 320-360 px. Los enlaces y deslizadores miden al menos 24 px de alto. Con menos de 640 px de alto, el pie deja de estar fijo abajo.
 
+## Nada se hace solo (versión 0.4.6)
+- **Elegir un perfil solo cambia cómo se ve la página** (letra, espaciado, colores). No simplifica, no marca palabras ni analiza el texto.
+- Empiezan **apagados** y se piden en el panel: simplificar la página, palabras difíciles, subrayar ideas principales, negritas en palabras clave, regla de lectura (Dislexia), Modo Teatro, Ocultar distracciones y Aviso para descansar (Foco TDAH), «Subrayar enlaces» (Alto Contraste), «Quitar emojis del texto» y la ventana de pictogramas.
+- **El mismo botón lo quita**: «Simplificar página» pasa a «↺ Quitar simplificación»; «Palabras difíciles», a «↺ Quitar palabras difíciles»; la ventana de pictogramas, a «✕ Cerrar ventana de pictogramas». Al quitarlo, la página queda como antes (los párrafos se devuelven sin recrear vídeos ni tuits incrustados).
+- **Datos de la página** (párrafos, palabras, tiempo de lectura): solo se cuentan al pulsar **«📊 Ver datos de la página»**, o mientras haya algo de lo anterior activo.
+- **Al actualizar desde la 0.4.5 o anterior**, CLYAR apaga una vez en tus ajustes guardados las ayudas que antes venían encendidas (negritas, regla, modo teatro, ocultar distracciones, avisos de pausa, subrayar enlaces y pictogramas). El resto de tu personalización (tamaño, colores, «Sin anuncios») se conserva.
+
 ## Qué hace cada parte
 | Archivo | Qué hace |
 |---|---|
@@ -75,13 +82,13 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 |---|---|---|---|
 | 1 | Resumir texto | Selecciona un párrafo → panel **Resumir selección** / **Simplificar selección**, o botón derecho → *Resumir con CLYAR* | Selecciona 2-3 palabras → aviso "muy corto" |
 | 2 | Leer archivos | Panel → *Leer y resumir documentos* → arrastra un PDF o TXT | Sube un `.docx` o `.exe` → aviso con formatos válidos |
-| 3 | Simplificar web | Panel → *Simplificar página web completa* (se adapta al bajar) | Ábrelo en `chrome://settings` → "página no apta" |
+| 3 | Simplificar web | Panel → *Simplificar página web completa* → *Simplificar página* (se adapta al bajar; el mismo botón pasa a *↺ Quitar simplificación*) | Ábrelo en `chrome://settings` → "página no apta" |
 | 4 | Guardar resumen | Panel → *Guardar resumen de esta página* (historial + descarga .html) | Almacenamiento lleno → aviso |
 | 5 | Personalizar configuración | Panel → *Personalizar texto y tipografía* / *Color y contraste* | El contraste insuficiente se marca en rojo |
 | 6 | Personalizar fuente actual | Cambia tamaño o fuente: se aplica al momento en la página y en el visor | — |
 | 7 | Perfil inicial | Pulsa uno de los 4 perfiles del panel; pulsarlo otra vez lo cierra | Sin perfil elegido → la página no cambia |
 | 8 | Comparar | Panel → *Comparar con el texto original* | — |
-| 9 | Resaltar palabras | Panel → interruptor *Subrayar ideas principales* y *Volver a analizar* | — |
+| 9 | Resaltar palabras | Panel → interruptor *Subrayar ideas principales* (apagado de inicio) y *Volver a analizar* | — |
 
 Siempre: **↺ Restablecer vista** deja la página exactamente como estaba, y cada párrafo adaptado tiene su botón **Ver original**.
 
@@ -161,7 +168,7 @@ Siempre: **↺ Restablecer vista** deja la página exactamente como estaba, y ca
 - Sin listas externas (EasyList): no hay licencias que cumplir y apenas hay mantenimiento.
 
 ## Emojis e iconos de la web
-Mientras CLYAR esté aplicado con un perfil, los emojis (🇪🇸…) y las imágenes pequeñas que la web pone dentro del texto se quitan del texto. Se ven en la ventana de pictogramas, en «Iconos del texto». «Restablecer» los devuelve.
+Desde la 0.4.6, los emojis (🇪🇸…) y las imágenes pequeñas que la web pone dentro del texto **se quedan en el texto** salvo que actives **«Quitar emojis del texto»** (apartado de pictogramas de Lectura Fácil, Dislexia y Foco TDAH; apagado por defecto). Activado, pasan a la ventana de pictogramas, en «Iconos del texto»; al apagarlo vuelven al texto. «Restablecer» también los devuelve.
 
 ## Temas de color (versión 0.4.2)
 - **Fotos de las tarjetas**: muchas webs ponen encima de la foto un enlace transparente que cubre toda la tarjeta. Antes el tema le pintaba el fondo y tapaba la foto (pasaba en la columna lateral de marca.com). Ahora esas capas, y los velos semitransparentes de los avisos de cookies y las ventanas modales, conservan los colores de la web.
@@ -170,7 +177,7 @@ Mientras CLYAR esté aplicado con un perfil, los emojis (🇪🇸…) y las imá
   - los bordes de la web pasan a un color sutil del tema (antes, el color del texto: blancos en los temas oscuros);
   - las imágenes ya no llevan marco;
   - los enlaces solo van en color de enlace y subrayados dentro del texto del artículo; en menús y titulares se subrayan al pasar el ratón o al enfocar;
-  - en Alto Contraste («Subrayar enlaces») siguen todos subrayados, con línea fina fuera del texto;
+  - con «Subrayar enlaces» (Alto Contraste, apagado por defecto desde la 0.4.6) se subrayan todos, con línea fina fuera del texto; apagado, los enlaces dentro del texto siguen subrayados (WCAG 1.4.1: no se distinguen solo por el color);
   - las negritas son las de la web.
 - **Logos**: si un logo transparente no se vería sobre el tema (por ejemplo, el de El Mundo, negro sobre el tema oscuro), lleva detrás una placa clara u oscura. No se usa `filter: invert`, que estropea las fotos.
 - **Sin huecos** (apagado por defecto): oculta el contenedor que queda vacío al quitar un anuncio.

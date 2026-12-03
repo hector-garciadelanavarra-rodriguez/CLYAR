@@ -90,7 +90,7 @@
   const estado = () => `
     <section class="tarjeta tarjeta-estado" id="estado" aria-live="polite">
       <div class="estado-cab"><strong>Estado del análisis ARASAAC</strong><span class="chip chip-suave" id="estado-nivel">Nivel A2</span></div>
-      <p id="estado-texto" class="estado-texto">Analizando la página…</p>
+      <p id="estado-texto" class="estado-texto">Comprobando esta pestaña…</p>
       <div class="estado-chips" id="estado-chips"></div>
     </section>`;
 
@@ -136,7 +136,8 @@
   const pictogramas = () => `
     <p class="nota">Los pictogramas de las palabras clave se muestran en una <strong>ventana aparte</strong>, para que el texto quede limpio. Pulsa un pictograma y la página te lleva a esa palabra.</p>
     ${boton('abrir-pictos', '🧩 Abrir ventana de pictogramas')}
-    <p class="nota">También desde el botón «🧩 Pictogramas» de arriba, en cualquier momento. Pictogramas de <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a> (Gobierno de Aragón), CC BY-NC-SA.</p>`;
+    ${toggle('iconosFuera', 'Quitar emojis del texto', 'Los emojis e iconos de la página pasan a la ventana de pictogramas; al apagarlo vuelven al texto')}
+    <p class="nota">También con el botón derecho sobre una palabra: «Ver pictograma de…». Pictogramas de <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a> (Gobierno de Aragón), CC BY-NC-SA.</p>`;
 
   // Escuchar la página (0.4.6): sustituye al botón «Voz TTS» que había en la cabecera
   const escuchar = () => `

@@ -453,15 +453,8 @@
     await guardar();
     resaltando = false;
     montarVista();
+    // (0.4.6) Elegir un perfil solo cambia el aspecto: ninguna acción se lanza sola
     toast(`Perfil «${PERFILES[id].nombre}» activado`, 'ok');
-    for (const a of PERFILES[id].acciones) {
-      try {
-        if (a === 'simplifyPage') await enviar({ type: 'simplifyPage' });
-        if (a === 'highlight') await accionResaltar(true, true);
-      } catch (e) {
-        /* página no apta: el perfil queda guardado igualmente */
-      }
-    }
     setTimeout(pintarEstado, 1500);
   }
 
@@ -728,19 +721,41 @@
 
     'ir-parte': (b) => enviar({ type: 'irAParrafo', i: Number(b.dataset.i) }, { inyectar: false }).catch((e) => toast(e.message, 'error')),
 
+    // (0.4.6) El mismo botón pone y quita la simplificación de la página
     simplificar: (b) =>
       conEspera(b, async () => {
-        const r = await enviar({ type: 'simplifyPage' });
-        if (!r || !r.ok) throw new Error((r && r.error) || 'No se pudo simplificar la página.');
-        toast(`Adaptando ${r.total} párrafos a Lectura Fácil según bajas por la página…`, 'ok');
+        if (estadoAcc.simplificada) {
+          await enviar({ type: 'unsimplify' }, { inyectar: false });
+          toast('Simplificación quitada: los párrafos vuelven a su texto original.', 'ok');
+        } else {
+          const r = await enviar({ type: 'simplifyPage' });
+          if (!r || !r.ok) throw new Error((r && r.error) || 'No se pudo simplificar la página.');
+          toast(`Adaptando ${r.total} párrafos a Lectura Fácil según bajas por la página…`, 'ok');
+        }
+        await pintarEstadoYa();
         setTimeout(pintarEstado, 1500);
       }),
 
+    // (0.4.6) El mismo botón subraya y quita las palabras difíciles
     vocab: (b) =>
       conEspera(b, async () => {
-        const r = await enviar({ type: 'vocab' });
-        if (!r || !r.ok) throw new Error((r && r.error) || 'No se pudo analizar el vocabulario.');
-        toast(r.total ? `${r.total} palabras difíciles subrayadas. Pasa el ratón por encima.` : 'No hay palabras difíciles en esta página.', 'ok');
+        if (estadoAcc.vocab) {
+          await enviar({ type: 'vocabOff' }, { inyectar: false });
+          toast('Palabras difíciles quitadas.', 'ok');
+        } else {
+          const r = await enviar({ type: 'vocab' });
+          if (!r || !r.ok) throw new Error((r && r.error) || 'No se pudo analizar el vocabulario.');
+          toast(r.total ? `${r.total} palabras difíciles subrayadas. Pasa el ratón por encima.` : 'No hay palabras difíciles en esta página.', 'ok');
+        }
+        await pintarEstadoYa();
+      }),
+
+    // (0.4.6) Contadores de la página (párrafos, minutos): solo cuando el usuario los pide
+    'ver-datos': (b) =>
+      conEspera(b, async () => {
+        const t = await pestana();
+        if (t) datosPedidos.add(t.id);
+        await pintarEstadoYa();
       }),
 
     reanalizar: (b) =>
@@ -799,12 +814,15 @@
     // Ventana aparte con los pictogramas ARASAAC (fuera del texto)
     // Se abre directamente desde el panel (antes dependía del background y, si este no
     // estaba actualizado, el botón no hacía nada y no avisaba)
+    // (0.4.6) El mismo botón abre y cierra la ventana de pictogramas
     'abrir-pictos': async () => {
       try {
-        await ClyarVentanas.abrirVentanaPictos();
+        if (await ClyarVentanas.ventanaPictosAbierta()) await ClyarVentanas.cerrarVentanaPictos();
+        else await ClyarVentanas.abrirVentanaPictos();
       } catch (e) {
         toast(`No se pudo abrir la ventana de pictogramas: ${e.message || e}`, 'error');
       }
+      pintarBotonesAcciones();
     },
 
     // Permitir o volver a bloquear los anuncios en la web actual
@@ -952,28 +970,49 @@
     clearTimeout(temporizadorEstado);
     temporizadorEstado = setTimeout(pintarEstadoYa, 250);
   }
+  // (0.4.6) Estado de las acciones en esta pestaña (solo las marcas de CLYAR, sin analizar la página)
+  // y pestañas donde el usuario pidió los contadores con «Ver datos de la página»
+  let estadoAcc = {};
+  const datosPedidos = new Set();
   async function pintarEstadoYa() {
     const caja = $('estado');
     const ep = await pintarActivo();
     let st = null;
-    // Solo se pregunta a la página si CLYAR está aplicado en ella (si no, no hay nada que contar)
+    estadoAcc = {};
     if (ep.aplicada) {
       try {
-        st = await enviar({ type: 'stats' }, { inyectar: false });
+        estadoAcc = (await enviar({ type: 'estado-acciones' }, { inyectar: false })) || {};
       } catch (e) {
         /* la página se está recargando */
       }
+      resaltando = !!estadoAcc.resaltado;
+      // Los contadores recorren la página: solo si el usuario los pidió o si ya hay en marcha una
+      // acción que la analiza (simplificar, resaltar, lectura enfocada)
+      const t = await pestana();
+      const pedidos = t && datosPedidos.has(t.id);
+      if (pedidos || estadoAcc.simplificada || estadoAcc.resaltado || estadoAcc.foco) {
+        try {
+          st = await enviar({ type: 'stats' }, { inyectar: false });
+        } catch (e) {
+          /* la página se está recargando */
+        }
+      }
     }
+    pintarBotonesAcciones();
     if (caja) {
       const texto = $('estado-texto');
       const chips = $('estado-chips');
       if (!ep.apta) {
         texto.textContent = 'Abre una noticia o un artículo para empezar.';
         chips.innerHTML = '';
-      } else if (!ep.aplicada || !st || !st.ok) {
+      } else if (!ep.aplicada) {
         // estado neutro: sin contadores
         texto.textContent = 'CLYAR no está aplicado en esta pestaña.';
         chips.innerHTML = '<button type="button" class="chip chip-btn" data-accion="aplicar-aqui">▶ Aplicar aquí</button>';
+      } else if (!st || !st.ok) {
+        // aplicado, sin contar nada: la página no se analiza hasta que se pide
+        texto.textContent = 'CLYAR está aplicado. Los datos de la página solo se cuentan si los pides.';
+        chips.innerHTML = '<button type="button" class="chip chip-btn" data-accion="ver-datos">📊 Ver datos de la página</button> <button type="button" class="chip chip-btn" data-accion="abrir-pictos">🧩 Ventana de pictogramas</button>';
       } else {
         texto.textContent = st.adaptados
           ? `Texto simplificado a nivel A2.${st.pictos ? ` ${st.pictos} pictogramas disponibles en la ventana de pictogramas.` : ''}`
@@ -984,9 +1023,31 @@
           ${st.claves ? `<span class="chip chip-suave">Ideas clave: ${st.claves}</span>` : ''}`;
       }
     }
-    if ($('tdah-lectura')) pintarFoco(st && st.foco, st && st.ok ? st : null);
-    pintarEstadoAnuncios(st);
+    if ($('tdah-lectura')) pintarFoco(estadoAcc.foco || (st && st.foco), st && st.ok ? st : null);
+    pintarEstadoAnuncios(estadoAcc.ok ? estadoAcc : st);
+    pintarControles();
   }
+
+  // (0.4.6) Botones que ponen y quitan una acción: la etiqueta dice lo que hará al pulsarlos
+  function etiquetar(b, texto) {
+    if (!b.dataset.etiqueta) b.dataset.etiqueta = b.classList.contains('fila') ? b.querySelector('.fila-txt').firstChild.nodeValue : b.textContent;
+    const t = texto || b.dataset.etiqueta;
+    if (b.classList.contains('fila')) b.querySelector('.fila-txt').firstChild.nodeValue = t;
+    else b.textContent = t;
+  }
+  async function pintarBotonesAcciones() {
+    document.querySelectorAll('[data-accion="simplificar"]').forEach((b) => etiquetar(b, estadoAcc.simplificada ? '↺ Quitar simplificación' : null));
+    document.querySelectorAll('[data-accion="vocab"]').forEach((b) => etiquetar(b, estadoAcc.vocab ? '↺ Quitar palabras difíciles' : null));
+    let abierta = false;
+    try {
+      abierta = await ClyarVentanas.ventanaPictosAbierta();
+    } catch (e) {
+      /* sin getContexts */
+    }
+    document.querySelectorAll('[data-accion="abrir-pictos"]').forEach((b) => etiquetar(b, abierta ? '✕ Cerrar ventana de pictogramas' : null));
+  }
+  // La ventana de pictogramas se puede cerrar desde su propia barra: el botón se pone al día
+  chrome.windows.onRemoved.addListener(() => pintarBotonesAcciones());
 
   // Cuántos anuncios se han quitado, y aviso si la página sigue con un script antiguo
   function pintarEstadoAnuncios(st) {

@@ -122,7 +122,9 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - **Voz**: apartado «🔊 Escuchar la página» (velocidad + Reproducir con `data-voz`) en Lectura Fácil (`lf-10`, ahora «10 opciones») y en TDAH (`td-voz`). Dislexia ya tenía el lector destacado. **Alto Contraste sin voz ni pictogramas** en el panel (vista solo visual; los pictogramas siguen en el menú contextual).
   - Fuera: `#btn-voz-cab`, el botón de Pictogramas de la cabecera, `#activo-txt`, `.cab-der` y `.switch-activo`.
   - Comprobado con CDP (`test-c.mjs`, 67 OK), en las 5 vistas a 320 y 420 px: cabecera = logo + botón (61-63 px de alto), contraste del botón 10,4-17,9:1, alternar aplicar/quitar con el punto del icono, el foco se queda en el botón, «En tu equipo» una vez y en el pie, sin desborde, la voz arranca desde el apartado nuevo, botón desactivado en una página no apta y 0 errores. Unit 34/34.
-  - **Pendiente para E**: `docs/p3/flujos.md` y `autoevaluacion-heuristicas.md` siguen describiendo la cabecera de la 0.4.5 («○ Listo», «● Aplicado en esta pestaña», interruptor).
+  - **Pendiente para E**:
+    - `docs/p3/flujos.md` y `autoevaluacion-heuristicas.md` siguen describiendo la cabecera de la 0.4.5 («○ Listo», «● Aplicado en esta pestaña», interruptor);
+    - tras D, también describen la simplificación automática de Lectura Fácil (T2) y los contadores que se calculan solos.
 - **A · letra capitular** (commit «0.4.6 · A»; OK del usuario a los puntos 1 y 2 el 03/12/2026). Diagnóstico debajo.
   - **Arreglo** (`content.js`):
     1. **Regla base del tema**: `html.clyar-contraste body :not(.clyar-sin-tema):not(#clyar-nunca)::first-letter, …::first-line { color: inherit !important; -webkit-text-fill-color: currentcolor !important; }`. No toca el tamaño ni el `float`.
@@ -179,7 +181,58 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
     `unit.js` 34/34, contrastes y colores 13/13, `test-c.mjs` 67/67.
   - **Límite**: a 360-480 px quedan 5-7 palabras por línea aun al 100 %, por la maquetación de la propia web. CLYAR nunca baja del tamaño original.
   - **No verificado**: marca.com, el panel lateral real de Chrome y el escalado real de Windows (se simuló con el ancho de la ventana).
-  - Scripts de esta sesión en `%LOCALAPPDATA%\Temp\claude\s\220293969738\scratchpad\`: `a-buscar.mjs`, `a-diag.mjs`, `a-elem.mjs` (diagnóstico de A), `test-c.mjs`, `b-medir.mjs` (`b-antes.json`, `b-despues.json`, `b-panel045.json`), `b-check.mjs`, `b-igual.mjs` y `b-pie.mjs`. Importan `e1.mjs` y `cdp.mjs`, copiados de la carpeta de la 0.4.5.
+  - Scripts de esta sesión en `%LOCALAPPDATA%\Temp\claude\s\220293969738\scratchpad\`: `a-buscar.mjs`, `a-diag.mjs`, `a-elem.mjs` (diagnóstico de A), `test-c.mjs`, `b-medir.mjs` (`b-antes.json`, `b-despues.json`, `b-panel045.json`), `b-check.mjs`, `b-igual.mjs`, `b-pie.mjs`, `a-check.mjs`, `d-check.mjs`, `d-migrar3.mjs` (migración desde la 0.4.5 con `Extensions.loadUnpacked`) y `cmp-igual.mjs` (compara dos JSON de `test-igual.mjs` por caso y campo). Importan `e1.mjs` y `cdp.mjs`, copiados de la carpeta de la 0.4.5. `cdp.mjs` acepta `CLYAR_PERFILES`: ruta de otro `profiles.js` para los ajustes de las pruebas.
+- **D · nada se marca ni se analiza solo** (commit «0.4.6 · D»; OK del usuario con 5 ajustes el 03/12/2026).
+  - **Decisiones del usuario**:
+    - en TDAH, Modo Teatro, Ocultar distracciones y el aviso de descanso empiezan apagados;
+    - los emojis se quedan en el texto por defecto; el interruptor «Quitar emojis del texto» (`iconosFuera`, `false` en `DEFAULTS`) los quita;
+    - los datos de la página (`stats`) se cuentan **solo al pulsar**;
+    - H1-T2 **no** entra en D: va después de las sesiones con usuarios.
+  - **Perfiles** (`lib/profiles.js`):
+    - se quita `acciones` de todos;
+    - Lectura Fácil, sin `boldKeywords` ni `pictos`;
+    - Dislexia, sin `ruler`;
+    - TDAH, solo tipografía (105 %, Atkinson, interlineado 1,7);
+    - Alto Contraste, con `subrayarEnlaces: false`.
+
+    **Los enlaces dentro del texto siguen subrayados** (`.clyar-enlace-texto`, 1 px; 2 px con la opción), por WCAG 1.4.1. **Cambio visible**: en Alto Contraste, los enlaces de menús, titulares y listas de `aside` dejan de ir subrayados; se subrayan al pasar el ratón o al enfocar.
+  - **Página** (`content.js`):
+    - `devolverAdaptados({ todos })` sale de `restablecer`. Lo usan `restablecer` y `quitarSimplificacion()`, que además quita `.clyar-idea`;
+    - `quitarVocabulario()`;
+    - `soltarMarcasParrafo()` quita `data-clyar-p` cuando no queda ninguna marca, foco ni observador;
+    - `estadoAcciones()` → `{ simplificada, vocab, resaltado, foco, anunciosOcultos }`;
+    - mensajes nuevos: `unsimplify`, `vocabOff` y `estado-acciones`;
+    - `aplicarIconos` solo quita emojis con `iconosFuera`.
+  - **Panel** (`sidepanel.js`):
+    - elegir perfil ya no ejecuta acciones;
+    - los botones alternan con su versión para quitar:
+      - «Simplificar página» ↔ «↺ Quitar simplificación»;
+      - «Palabras difíciles» ↔ «↺ Quitar palabras difíciles»;
+      - pictogramas ↔ «✕ Cerrar ventana de pictogramas» (`ClyarVentanas.ventanaPictosAbierta` / `cerrarVentanaPictos`, `chrome.windows.onRemoved`);
+    - `stats` solo si se pulsó «📊 Ver datos de la página» en esa pestaña (`datosPedidos`) o si hay simplificación, resaltado o foco.
+  - **Migración** (`background.js`, `migrarAcciones046`):
+    - al actualizar desde ≤ 0.4.5 se ejecuta una vez y pone a `false`/`0` `typo.boldKeywords`, `ruler`, `focus`, `hideDistractions`, `pausas`, `visual.subrayarEnlaces` y `pictos.enabled`;
+    - lo hace en `settings` y en `personal` (si existe);
+    - `ultimoPerfil` es solo un nombre: no se toca.
+  - **Comprobado**:
+    - `d-check.mjs` (35 OK):
+      - por perfil, 0 marcas y 0 mensajes de análisis al elegirlo;
+      - cada acción (simplificar, vocabulario, resaltar, negritas, emojis, ventana de pictogramas, regla, Modo Teatro, Ocultar distracciones) se quita con el mismo control y la página queda idéntica;
+      - los enlaces de Alto Contraste, como se describe arriba;
+      - en `demo/anuncios-test.html`, el iframe es el mismo elemento y los avisos de sandbox siguen en 1 (el de la carga).
+    - `d-migrar3.mjs`:
+      - pasos: worktree en `p3-evaluacion` (0.4.5) con ajustes de TDAH con todo encendido → archivos nuevos en la misma carpeta → `Extensions.loadUnpacked` (= ↻);
+      - resultado: todo apagado en `settings` y `personal`; `sinAnuncios` y `typo.size` conservados;
+      - `pictoCache` borrada, prueba de que corrió `onInstalled` «update»;
+      - una segunda recarga con la misma versión no vuelve a migrar.
+    - `test-igual.mjs` frente a A (`448b159`):
+      - con los perfiles de la 0.4.5 (`CLYAR_PERFILES`), **0 diferencias** en 21 casos;
+      - con los nuevos, solo lo esperado: sin `MARK` en Lectura Fácil y TDAH, sin foco ni atenuado en TDAH, y `text-decoration` de los enlaces fuera del texto en Alto Contraste.
+    - Regresiones: `unit.js` 34/34, contrastes y colores 13/13, `test-c.mjs` 67/67, `b-check.mjs` 14/14, `a-check.mjs` 19/19.
+  - **No verificado**:
+    - la migración en el Chrome del usuario (↻ de verdad en `chrome://extensions`);
+    - la ventana de pictogramas cerrada por el usuario con la X (se probó con `chrome.windows.remove`);
+    - marca.com con D.
 
 ## Versión actual: **0.4.5** (03/12/2026) · motor de texto solo de algoritmos
 - Commits: `8acc577` 1 motor local · `f899cc2` 2 interfaz · `6581db2` 3 voz local · `a7221ab` 4 ARASAAC · `22dfd50` 5 pruebas · «0.4.5 · 6» (docs y versión). El commit 1 se corrigió con `--amend` nada más crearlo (había salido sin archivos).
@@ -435,6 +488,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
 - **0.4.4** (02/12/2026): arranque a petición, estado por pestaña, sitios fijados, arranque automático opcional, anuncios independientes del perfil, atajo e indicador, sin burbuja, colores leídos antes del tema. Ver «Versión 0.4.4».
 - **P3** (03/12/2026): materiales de evaluación de usabilidad sobre la 0.4.5, sin cambios de la extensión. Tag `p3-evaluacion`. Ver «Bloque P3».
 - **0.4.5** (03/12/2026): motor de texto solo de algoritmos (`lib/motor.js`, textos largos en el service worker), «🔒 En tu equipo», voz solo local, ARASAAC con palabras sueltas y sin conexión, huella del motor y buscador de palabras prohibidas. Ver «Versión actual».
+- **0.4.6** (en curso, 03/12/2026): cabecera mínima (C), letra ajustada al ancho (B), letras capitulares visibles con los temas (A) y nada se marca ni se analiza solo, con migración de ajustes (D). Falta E. Ver «Versión 0.4.6».
 
 ## Plan 0.5.0 anterior «Resumen y Lectura Fácil naturales y fieles» (24/11/2026) · **sustituido el 02/12/2026**
 - **Fase 2 CANCELADA** (generación de texto, pasada de fluidez, embeddings: fuera por la regla fija) y Fases 3-4 sustituidas por la Etapa 3 del plan del 02/12/2026. Lo de abajo queda como historia; lo de las Fases 0 y 1 (`nlp.js`, `calidad.js`, corpus, métricas) se reutiliza.
@@ -510,7 +564,9 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - «Mantener en este sitio» en marca.com y www.marca.com.
 - **Comprobación del usuario en su Chrome de la 0.4.5** (↻ en `chrome://extensions`): ver la lista en «Versión actual» → «No verificado» y el resumen de la sesión del 03/12/2026 (etiqueta «🔒 En tu equipo», «Escuchar» con una voz Microsoft, pictogramas sin conexión).
 - **Bloque P3**: hecho (tag `p3-evaluacion`). La prueba con participantes, los 3 evaluadores expertos y el informe los hace el equipo.
-- **0.4.6 en curso** (ver «Versión 0.4.6»; `manifest.json` ya en 0.4.6): C, B y A hechos; faltan D y E, cada uno con plan y OK.
+- **0.4.6 en curso** (ver «Versión 0.4.6»; `manifest.json` ya en 0.4.6): C, B, A y D hechos. Falta E, con plan y OK:
+  - actualizar `docs/p3/` a la cabecera nueva y a «nada se hace solo» (sobre todo T2: Lectura Fácil ya no simplifica sola);
+  - proponer el tag `p3-evaluacion-2`.
 - **0.4.6** (después de la evaluación): corregir H1-T2, el contador «Párrafos adaptados» del panel (ver `docs/p3/autoevaluacion-heuristicas.md`). Necesita plan y OK.
 - **Etapa 3 (0.5.0)**: **esperar a que el usuario lo diga**. Se hará en la rama `etapa-3` (no en `main`), con plan y OK.
 - **Comprobación del usuario en su Chrome de la 0.4.3** (recargar la extensión): tarjeta de Marca enmarcada, logo de Marca visible, rojo de Marca y colores de error/correcto, selector de paleta y los dos interruptores del panel.
@@ -558,6 +614,10 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - **Manejar CLYAR desde su service worker** (0.4.4: ya no hay content script al cargar). **Chrome 158 trae otros service workers de extensión propios de Chrome**: hay que elegir el de CLYAR por `chrome.runtime.getManifest().name`. El de CLYAR **sí** expone `chrome.scripting`, `chrome.storage` y las funciones de `background.js` (`aplicarEn`, `desactivarEn`, `estadoDe`, `alMenu`, `alternarEnPestana`…). La nota antigua («el service worker no expone `chrome.*`») era por haber mirado otro.
     - Las páginas de la extensión abiertas por CDP no exponen `chrome.*` a `Runtime.evaluate`, pero su propio código sí funciona: el panel se prueba abriéndolo como pestaña con `?pestana=<id>` y pulsando sus botones.
     - `Extensions.setStorageItems` no reconoce las extensiones cargadas con `--load-extension`.
+    - **Recargar la extensión en una prueba** (= ↻ de `chrome://extensions`):
+      - usar `Extensions.loadUnpacked { path }` con la misma carpeta: mismo id, y dispara `onInstalled` «update»;
+      - `chrome.runtime.reload()` **no** sirve: en Chrome for Testing, una extensión pasada con `--load-extension` no vuelve a cargarse;
+      - reiniciar Chrome tampoco dispara «update».
     - DevTools puede volver a crear un mundo aislado **vacío** de CLYAR en un proceso donde ya lo hubo: para «sin CLYAR» hay que mirar que no tenga `__clyar` ni `Clyar*`, no que no exista.
     - Una pestaña en segundo plano no ejecuta `requestAnimationFrame`: CLYAR aplica al verse (traerla con `Target.activateTarget`), y `captureScreenshot` falla en una pestaña oculta.
     - Si una prueba se cuelga, su Chrome for Testing puede quedar abierto en su puerto: usar otro puerto. **No matar `chrome.exe` en bloque** (cerraría también el Chrome del usuario).
