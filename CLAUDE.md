@@ -44,7 +44,7 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
 Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. Commits pequeños. Al terminar cada bloque: qué cambió, archivos, resultados y qué NO se pudo verificar.
 1. Mover el proyecto fuera de OneDrive — **hecho el 03/12/2026** (ver «Copia de seguridad»).
 2. **Etapa 2 (0.4.5)** — **hecha el 03/12/2026** (ver «Versión actual»).
-3. **Bloque P3** (Práctica 3 de IPO: prototipo avanzado y evaluación de usabilidad), en `docs/p3/`, `demo/usabilidad/` y `usabilidad/`:
+3. **Bloque P3** — **hecho el 03/12/2026**, con el tag `p3-evaluacion` (ver «Bloque P3»). Lo que se pidió, en `docs/p3/`, `demo/usabilidad/` y `usabilidad/`:
    - tareas críticas de P1/P2 (si no están claras, **no inventarlas**: proponer 3 candidatas y esperar confirmación);
    - flujos verificados con CDP (estados vacíos, errores claros con salida, progreso, confirmación, deshacer; teclado, foco, `aria-live`, contraste, tamaño de botones);
    - autoevaluación con las heurísticas de Nielsen (solo previa: no sustituye a los 3 evaluadores expertos);
@@ -59,6 +59,41 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
 - **Orden**: 0.4.4 arranque a petición → **0.4.5 motor solo de algoritmos** → **0.5.0 motor matemático** (sustituye a las Fases 2-4 del plan 0.5.0 anterior). Plan de la Etapa 1: `C:\Users\Administrador\.claude\plans\pasted-content-id-21a2-trabaj-immutable-boot-of-82dabd57-a9f8-4521-90bf-0aba8194ee17.md`. Las Etapas 2 y 3 están descritas en el mensaje del usuario de esa sesión; cada una necesita su plan y su OK.
 - **Etapa 2 (0.4.5)**: hecha el 03/12/2026. Plan: `C:\Users\Administrador\.claude\plans\pasted-content-id-8455-sesi-n-curious-heron-of-e14794e6-41aa-4526-b110-4398105cc106.md` (amplía la Parte 2 del plan de la Etapa 1).
 - **Etapa 3 (0.5.0)**: `lib/simplificar.js` por reglas (segmentación con verbo, conectores, ritmo 8-18 palabras, léxico con rasgos, garantía de no invención + `calidad.js`), Snowball español, BM25 en TextRank, `detectarTipo()`, palabras clave tipo YAKE, resumen extractivo con reparación de referencias, tabla acción → algoritmo → parámetros en `lib/config.js`, evaluación con Lead-3/Luhn/TextRank y `tests/REVISION_MANUAL.md`. Documentar que es una adaptación asistida por algoritmos, no Lectura Fácil certificada.
+
+## Bloque P3 (03/12/2026) · evaluación de usabilidad de la 0.4.5
+- Plan aprobado: `C:\Users\Administrador\.claude\plans\sesi-n-nueva-en-c-users-admini-polished-wind-of-69b3b01c-7138-46ec-8793-e02b111f399d.md`.
+- Commits: `55f05fb` 2 flujos · `2e36e56` 3 autoevaluación · `ad99d69` 4 escenarios y reinicio · `2af36af` 5 herramientas · `4524971` 6 privacidad · «P3 · 7» (alcance y docs). **Tag `p3-evaluacion`** = versión evaluada (0.4.5, **sin cambios de código** de la extensión ni de `manifest.json`).
+- **Decisiones del usuario (03/12/2026)**:
+  - **Tareas críticas** (de la tabla del README y de `docs/justificacion-pantallas.md`; los PDF de la P1/P2 no están en el repo):
+    - T1 = README tarea 1 (Resumir selección);
+    - T2 = tarea 3 (Simplificar página);
+    - T3 = tarea 5 (Personalizar colores y contraste).
+
+    En todos los documentos de P3 se numeran T1-T3.
+  - **Encuesta**:
+    - ítems 1-25 del enunciado, **literales**;
+    - SUS siempre con los ítems 1-10;
+    - **ítem 18** literal con «No aplica (extensión de escritorio)», fuera de la media del bloque C, y una línea en el informe;
+    - ítems 26-30 propios, aprobados, con «No aplica» en la 27 y la 28;
+    - la nota sobre ARASAAC solo en la guía del moderador (`usabilidad/reiniciar.md`), nunca en la hoja del participante.
+  - **Reinicio sin mensajes de la página a la extensión** (una web podría imitarlos y borrar ajustes):
+    - «Restablecer todo» de la demo solo limpia su propio almacenamiento y vuelve al índice;
+    - CLYAR se reinicia con el guion de 3 pasos de `usabilidad/reiniciar.md`.
+  - Los escenarios provocan los mensajes de validación de forma natural y las instrucciones no nombran botones.
+  - Privacidad: solo U1..Un. `tests/unit.js` busca correos, teléfonos, DNI/NIE y nombres (nombre de pila frecuente + palabra en mayúscula) en `usabilidad/`, `docs/p3/` y `demo/usabilidad/`.
+- **Archivos**:
+  - `docs/p3/`: `flujos.md`, `autoevaluacion-heuristicas.md` y `alcance-version.md`;
+  - `demo/usabilidad/`: `index.html` (hoja de tareas), `escenario-1.html` (biblioteca: T1), `escenario-2.html` (ayudas: T2 y T3, recuadro de colores `FFF8E7` / `8A8A8A` / `4FA3D9` sin «#», contraste 3,3:1 y 2,6:1), `usabilidad.css` y `reiniciar.js`;
+  - `usabilidad/`: `plantilla-observacion.csv` (con «;» y BOM), `encuesta.md`, `calculadora-sus.html` (un archivo, sin red ni almacenamiento, ejemplos EJ1-EJ3 marcados como ficticios que no cuentan en la media, más de 68 = bueno), `plantilla-informe.md` y `reiniciar.md`.
+- **Hallazgos** (en la autoevaluación; **no se corrigen** en la versión evaluada):
+  - **H1-T2, comprobado con CDP**: el contador «Párrafos adaptados» del panel no se actualiza al bajar por la página (4/7 en el panel con 7/7 en la página); solo se repinta al cambiar de pestaña.
+  - El aviso del menú contextual dice «simplificarlo» al resumir; el mínimo es de 8 palabras en la página y de 12 en el panel.
+  - La tarjeta «Estado del análisis ARASAAC».
+  - «Mi tema» se sustituye sin aviso.
+  - El error de HEX es un aviso temporal.
+  - La sección 1 de Alto Contraste está muy cargada.
+- **Lo que el reinicio de 3 pasos no borra** (comprobado con CDP): `temasPropios` («Mi tema»), `guiasVistas` (la guía no vuelve a salir) y `ultimoPerfil`. Reinicio completo propuesto: quitar y volver a cargar la extensión (no comprobado). **Decisión del usuario pendiente.**
+- **No verificado**: escenarios abiertos como `file://` (se probaron servidos por HTTP); el reinicio completo; nada en el Chrome del usuario.
 
 ## Versión actual: **0.4.5** (03/12/2026) · motor de texto solo de algoritmos
 - Commits: `8acc577` 1 motor local · `f899cc2` 2 interfaz · `6581db2` 3 voz local · `a7221ab` 4 ARASAAC · `22dfd50` 5 pruebas · «0.4.5 · 6» (docs y versión). El commit 1 se corrigió con `--amend` nada más crearlo (había salido sin archivos).
@@ -312,6 +347,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
 - **0.4.2** (30/11/2026): temas de color sin fotos tapadas, con placa para logos, tokens WCAG y estilo limpio. Ver «Versión 0.4.2» y `content.js` → «Temas de color».
 - **0.4.3** (01/12/2026): paletas de acento, tarjetas de noticia, colores de la web adaptados conservando el matiz, capas pasantes (logo de Marca) y estilo del autor devuelto exacto. Ver «Versión 0.4.3».
 - **0.4.4** (02/12/2026): arranque a petición, estado por pestaña, sitios fijados, arranque automático opcional, anuncios independientes del perfil, atajo e indicador, sin burbuja, colores leídos antes del tema. Ver «Versión 0.4.4».
+- **P3** (03/12/2026): materiales de evaluación de usabilidad sobre la 0.4.5, sin cambios de la extensión. Tag `p3-evaluacion`. Ver «Bloque P3».
 - **0.4.5** (03/12/2026): motor de texto solo de algoritmos (`lib/motor.js`, textos largos en el service worker), «🔒 En tu equipo», voz solo local, ARASAAC con palabras sueltas y sin conexión, huella del motor y buscador de palabras prohibidas. Ver «Versión actual».
 
 ## Plan 0.5.0 anterior «Resumen y Lectura Fácil naturales y fieles» (24/11/2026) · **sustituido el 02/12/2026**
@@ -387,7 +423,8 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - «Sin anuncios» apagado tras actualizar (migración) y que elegir perfil no lo enciende;
   - «Mantener en este sitio» en marca.com y www.marca.com.
 - **Comprobación del usuario en su Chrome de la 0.4.5** (↻ en `chrome://extensions`): ver la lista en «Versión actual» → «No verificado» y el resumen de la sesión del 03/12/2026 (etiqueta «🔒 En tu equipo», «Escuchar» con una voz Microsoft, pictogramas sin conexión).
-- **Bloque P3** (lo pega el usuario) y **Etapa 3 (0.5.0)**: pendientes de plan y OK del usuario.
+- **Bloque P3**: hecho (tag `p3-evaluacion`). Queda decidir el reinicio completo entre sesiones (ver «Bloque P3»). La prueba con participantes, los 3 evaluadores expertos y el informe los hace el equipo.
+- **Etapa 3 (0.5.0)**: pendiente de plan y del OK del usuario. Al empezarla, la versión evaluada sigue en el tag `p3-evaluacion`.
 - **Comprobación del usuario en su Chrome de la 0.4.3** (recargar la extensión): tarjeta de Marca enmarcada, logo de Marca visible, rojo de Marca y colores de error/correcto, selector de paleta y los dos interruptores del panel.
 - **Tarjetas y colores de la web en otras webs**: solo probados en marca.com, elmundo.es (portada: nada enmarcado) y Wikipedia. Los umbrales de la detección genérica de tarjetas no se han probado en otra maquetación.
 - **Comprobación del usuario en su Chrome** de la 0.4.2 (recargar la extensión):
@@ -439,7 +476,12 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - Servir las demos por HTTP local (en `file://` el content script necesita el permiso de archivos).
   - El `clip` de `Page.captureScreenshot` va en coordenadas del documento: hay que sumar `scrollY`.
   - Scripts de la sesión del 03/12/2026 (0.4.5), en `%LOCALAPPDATA%\Temp\claude\s\965507291412\scratchpad\` (copias de los de la 0.4.4 más): `perf.mjs <etiqueta> largo,marca` (tareas largas antes/después; `perf-antes.json`, `perf-despues.json`), `hacer-largo.mjs` (artículo de 5.000 palabras con el corpus, en `web/`; no va al proyecto por las licencias), `bench-node.mjs`, `diag-tarea.mjs` (Profiler de CDP: qué hay dentro de una tarea larga), `test-ui.mjs`, `test-voz.mjs`, `test-voz2.mjs` (voces simuladas), `test-arasaac.mjs` (sin conexión con `Fetch.failRequest` en el service worker, y CSP estricta), `csp-sonda.mjs`, `texto-igual.mjs` (texto de dos versiones), `rep.js` (sustitución única que respeta CRLF). Ojo: al escribir código desde plantillas de JS se pierden las barras de `\p{L}` o `\s`: comprobar con `node --check`.
+- Scripts de la sesión del 03/12/2026 (bloque P3), en `%LOCALAPPDATA%\Temp\claude\s\750334413710\scratchpad\`. Importan `e1.mjs` y `cdp.mjs` de la carpeta de la 0.4.5.
+  - `p3-escenarios.mjs`: las 3 tareas, los mensajes, 0 peticiones externas, el reinicio de 3 pasos y lo que queda guardado.
+  - `p3-contador.mjs`: el hallazgo H1-T2.
+  - `p3-sus.mjs`: la calculadora.
 - **Criterios que deben seguir cumpliéndose**:
+  - (P3) `node tests/unit.js` 34 de 34 (con la privacidad); los escenarios de `demo/usabilidad/` sin peticiones fuera del servidor local; el reinicio de 3 pasos deja el escenario 2 idéntico a como era sin CLYAR.
   - (0.4.5) `node tests/unit.js` 32 de 32 (incluye 0 palabras prohibidas y la huella del motor); 0 tareas de más de 50 ms en la página al simplificar una noticia larga; textos idénticos a la versión anterior si el motor no cambia; sin conexión, los pictogramas ya vistos se ven y un fallo de red no se guarda.
   - (0.4.4) Página sin tocar: 0 scripts de CLYAR y sin marcas `clyar`; `getRegisteredContentScripts()` vacío en `'demanda'`; elegir perfil no cambia `getEnabledRulesets()`; desactivar deja `body.outerHTML`, `<html>` y `<head>` idénticos y sin globales; dos pestañas independientes; estilos calculados idénticos a la 0.4.3 (`test-igual.mjs`).
   - En `demo/anuncios-test.html`:

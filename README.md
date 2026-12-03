@@ -48,6 +48,9 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 | `sidepanel/sidepanel.css` | Estilos, con un tema por perfil |
 | `img/` | Logos de CLYAR (versión clara y oscura, fondo transparente) |
 | `docs/analisis.md` | Análisis de algoritmos de resumen y de las necesidades de cada perfil |
+| `docs/p3/` | Práctica 3: flujos de las 3 tareas críticas, autoevaluación heurística y alcance de la versión evaluada |
+| `demo/usabilidad/` | Escenarios locales de la prueba de usabilidad (hoja de tareas y 2 artículos de ejemplo) con «Restablecer todo» |
+| `usabilidad/` | Herramientas de evaluación (observación, encuesta, calculadora SUS, plantilla de informe y guion de reinicio). No forman parte de la extensión |
 | `content/` | Lo que se hace sobre la página: párrafos adaptados, tarjeta de la selección, resaltado, modo foco, regla, voz, *Restablecer* y *desactivar*. `content/auto.js` solo lo usan los sitios fijados y el arranque automático |
 | `lib/motor.js` | Motor de texto: la API común (simplificar, resumir, idea principal, palabras clave, vocabulario, esquema) con caché; lo usan la página, el panel y el service worker |
 | `lib/mock.js` | Algoritmos del motor de texto (TextRank, MMR, cobertura de datos, reglas de Lectura Fácil) |
@@ -74,6 +77,29 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 | 9 | Resaltar palabras | Panel → interruptor *Subrayar ideas principales* y *Volver a analizar* | — |
 
 Siempre: **↺ Restablecer vista** deja la página exactamente como estaba, y cada párrafo adaptado tiene su botón **Ver original**.
+
+## Evaluación de usabilidad (Práctica 3)
+- **Versión evaluada**: 0.4.5, congelada con el tag de git `p3-evaluacion`. Qué hace y qué no: `docs/p3/alcance-version.md`.
+- **3 tareas críticas**:
+  - T1 Resumir un texto seleccionado (tarea 1 de la tabla de arriba);
+  - T2 Simplificar una página web completa (tarea 3);
+  - T3 Personalizar los colores y el contraste (tarea 5).
+
+  Pasos, pantallas, validación y mensajes en `docs/p3/flujos.md`. Autoevaluación previa con las heurísticas de Nielsen en `docs/p3/autoevaluacion-heuristicas.md` (no sustituye a los 3 evaluadores expertos).
+- **Escenarios locales** (sin internet): abre `demo/usabilidad/index.html`. Es la hoja de tareas del participante y no nombra botones. Si la abres como archivo, activa «Permitir acceso a URLs de archivo» en la tarjeta de CLYAR.
+  - Los escenarios provocan de forma natural los mensajes de validación: selección muy corta (un pie de foto o un titular), código de color sin «#» y colores con poco contraste.
+- **Entre participante y participante**: sigue `usabilidad/reiniciar.md`:
+  1. «↺ Restablecer» en Alto Contraste;
+  2. cerrar el perfil;
+  3. F5, o «↺ Restablecer todo» en la demo.
+
+  La demo no puede tocar los ajustes de CLYAR, a propósito: una web no debe poder borrarlos.
+- **Herramientas** (`usabilidad/`, fuera de la extensión; no se cargan en Chrome):
+  - `plantilla-observacion.csv` (separado por «;», para Excel en español);
+  - `encuesta.md` (ítems 1-30; el 18 con «No aplica»);
+  - `calculadora-sus.html` (un solo archivo, sin red; no guarda nada);
+  - `plantilla-informe.md`.
+- **Privacidad**: participantes solo como U1, U2…, sin nombres ni datos personales. `node tests/unit.js` lo comprueba en `usabilidad/`, `docs/p3/` y `demo/usabilidad/` (correos, teléfonos, DNI/NIE y nombres). Sin telemetría.
 
 ## Rendimiento (para no romperlo al cambiar código)
 - **Página sin CLYAR**: 0 scripts y 0 KB (antes de la 0.4.4 se cargaban 6 scripts, unos 155 KB, en todas las páginas). Aplicarlo en marca.com cuesta unos 90 ms de inyección, una sola vez.
@@ -162,7 +188,7 @@ Lo que se cambia en **Alto Contraste** (colores, letra, bordes, puntero, brillo)
   - mide frases, palabras por frase, frases cortas, repeticiones y cobertura de datos (cifras, fechas y nombres);
   - escribe la tabla en `tests/RESULTADOS.md`.
 - `node tests/evaluar.js --detalle 01,02` muestra el original y las salidas de esos textos.
-- `node tests/unit.js`: pruebas unitarias (sílabas, INFLESZ, detector de verbos, revisor y reparación, caso MARCA Leyenda, motor y su caché, voz local y búsqueda de palabras que no deben aparecer en el proyecto).
+- `node tests/unit.js`: pruebas unitarias (sílabas, INFLESZ, detector de verbos, revisor y reparación, caso MARCA Leyenda, motor y su caché, voz local, búsqueda de palabras que no deben aparecer en el proyecto y comprobación de que no hay datos personales en los materiales de la evaluación).
   - **Huella del motor** (`tests/huella-motor.json`): si cambias `lib/mock.js`, `lib/motor.js` o la configuración del motor, la prueba falla hasta que subas `version` en `lib/config.js` (así la caché no devuelve resultados antiguos). Después: `node tests/unit.js --actualizar-huella`.
 - `node tests/informe-verbos.js` → `tests/INFORME_VERBOS.md`: qué frases marca el detector como «sin verbo» o «dudosas».
 - `tests/evaluar.html`: la misma evaluación abriéndola en Chrome, sin instalar nada (solo el código actual).
