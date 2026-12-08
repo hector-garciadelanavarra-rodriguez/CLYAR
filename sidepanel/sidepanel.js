@@ -706,7 +706,8 @@
     parrafos.forEach((p, i) => {
       if (p.enlaces || p.fuera) return;
       const texto = p.limpio !== undefined ? p.limpio : p.original;
-      textos.push(p.lista ? { texto, lista: true } : texto);
+      // (0.4.9 · 4) con su apartado (título h2/h3 de la página): el resumen reparte los puntos
+      textos.push({ texto, lista: !!p.lista, apartado: p.apartado ?? null });
       indices.push(i);
     });
     return { textos, indices };

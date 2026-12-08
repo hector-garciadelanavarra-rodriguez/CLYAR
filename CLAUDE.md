@@ -153,6 +153,16 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - **Hallazgo (sin cambiar)**: la idea del 33 es una frase del apartado «El dinero», porque las dos frases de la entradilla pasan de 30 palabras (techo de la idea, decisión de la 0.4.8).
   - `unit.js` 46/46: pruebas nuevas de 32 y 33 (≥ 3 apartados distintos y en orden, en los 3 perfiles; array con `apartado` = texto con `##`) y del 31 sin títulos (≥ 3 zonas). El rótulo «Actualizado al último partido disputado el 26 de agosto de 2026.» del 32 entra en la lista esperada del detector de verbos.
   - Arreglado de paso: en la prueba de estructura del punto 1, una expresión regular tenía 2 caracteres de retroceso (un heredoc de Git Bash convirtió `\\b` en `\b`) y esa parte no comprobaba nada. **Ojo: en este Git Bash, un heredoc con `\\` lo deja en `\`; los scripts con barras se escriben con la herramienta Write.**
+- **Punto 4 · datos de la página con estructura** (commit «0.4.9 · 4»):
+  - Contrato de `getPageData` (el código está en `content.js` desde el punto 2, porque la regla de apartados de cierre lo necesitaba):
+    - `{ title, titulo, url, apartados: [{ titulo, nivel, indice }], parrafos: [{ original, adaptado, enlaces, lista, indice, apartado, nivel, fuera, limpio }] }`;
+    - `indice` = posición en `parrafos()`, la de «Ir al texto»;
+    - `apartado` = índice en `apartados`, o `null` antes del primer título;
+    - `apartados[].indice` = primer bloque del apartado.
+    
+    Los apartados son los `h2`/`h3` visibles de `raiz()`, fuera de `nav`, `footer`, `aside`, `form`, `.clyar-ui`, la ficha y el índice, y sin «[editar]». Un solo recorrido en orden del documento (`compareDocumentPosition`).
+  - Panel: `textosParaResumir()` manda `{ texto: limpio, lista, apartado }` al resumen corto. El resumen completo (punto 5) usa lo mismo. Stats, foco, voz, partes (`esquema` con `original`), Comparar y Guardar (que solo añade `fuera` a lo que no se resume) no cambian.
+  - Comprobado (`getpd.mjs` con la 0.4.8 en un worktree temporal de 4fde85e frente al código actual, `cmp-pd.js`), en `demo/articulo.html`, `demo/referencias-test.html`, Wikipedia (Courtois) y un artículo de marca.com: los mismos bloques (10 / 20 / 101 / 107) y **0 diferencias** en `original`, `adaptado`, `enlaces` y `lista`. `title` igual. `titulo` limpio en los 4. Apartados: 1 / 6 / 19 / 51 (en Marca, los títulos de cada producto). Fuera: 0 / 12 / 67 / 0. 0 errores.
 
 ## Versión 0.4.8 (08/12/2026, `manifest.json` 0.4.8) · pendientes de la Fase 1 y fallos vistos en Wikipedia
 - **Estado**: puntos 1, 2, 3, A, B y C, cierre, «ya es corto» y decisiones hechos (commits «0.4.8 · 1/2/3/A/B/C/cierre/ya es corto/decisiones»). Revisada por el usuario; **pendiente de su comprobación en Chrome**; sin tag `p3-evaluacion-2` hasta que lo diga.
