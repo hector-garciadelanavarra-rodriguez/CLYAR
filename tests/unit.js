@@ -460,6 +460,13 @@ prueba('paridad: cada perfil destaca lo suyo y Alto Contraste sigue siendo solo 
   igual(primera(V.tdah({}).main), 'resumir-pagina');
   cierto(V.tdah({}).main.includes('Idea principal y 3 puntos'), 'TDAH: «Idea principal y 3 puntos»');
   cierto(V.lectura({}).main.includes('Idea principal y de 3 a 5 puntos'), 'LF: «de 3 a 5 puntos»');
+  // (0.4.8) Dislexia destaca 5 herramientas, como Lectura Fácil, con «Resumir toda la página»
+  const O = ctxPanel.ClyarConfig.vistas.orden;
+  igual(O.dislexia.destacadas.length, 5);
+  igual(O.lectura.destacadas.length, 5);
+  cierto(O.dislexia.destacadas.includes('resumir-pagina'), 'Dislexia: falta «Resumir toda la página» arriba');
+  const antesDeMas = (html) => html.split('Más ayudas')[0];
+  cierto(antesDeMas(V.dislexia({}).main).includes('data-herramienta="resumir-pagina"'), 'Dislexia: «Resumir toda la página» debe ir antes de «Más ayudas»');
   const ac = controles(V.contraste({ temasPropios: {} }).main);
   for (const a of ['resumir', 'resumir-pagina', 'simplificar', 'vocab', 'voz', 'abrir-pictos']) cierto(!ac.acciones.includes(a), `Alto Contraste no debe tener ${a}`);
 });
