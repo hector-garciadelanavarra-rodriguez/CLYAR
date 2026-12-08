@@ -645,7 +645,7 @@ prueba('panel 0.4.9: resúmenes juntos y «Opciones de la página» al final de 
 prueba('resumen completo: todos los apartados, en orden, extractivo y sin anáforas sueltas', () => {
   const R = ctx.ClyarResumen;
   const palabras = (s) => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
-  const ANAF = /^(su|sus|este|esta|esto|estos|estas|él|ella|ellos|ellas|aquel|aquella|dicho|dicha|ese|esa|eso)\b/iu;
+  const ANAF = /^(desde entonces|a partir de entonces|después de eso|tras eso|entonces|allí|su|sus|este|esta|esto|estos|estas|él|ella|ellos|ellas|aquel|aquella|dicho|dicha|ese|esa|eso)(?![\p{L}])/iu;
   for (const archivo of ['tests/corpus/32_wiki_courtois.txt', 'tests/corpus/33_reportaje_apartados.txt', 'tests/corpus/31_reportaje_futbolista.txt']) {
     const txt = leer(archivo);
     const entrada = apartadosDe(txt);
@@ -691,6 +691,58 @@ prueba('resumen completo: todos los apartados, en orden, extractivo y sin anáfo
   const C = ctx.ClyarCalidad;
   cierto(!C.revisar('No obstante, el club fichó al portero en 2011.', 'El club fichó al portero en 2011.', 'lectura').problemas.some((p) => p.tipo === 'negacion_perdida'), '«No obstante» no cuenta como negación');
   cierto(C.revisar('El club no fichó al portero en 2011.', 'El club fichó al portero en 2011.', 'lectura').problemas.some((p) => p.tipo === 'negacion_perdida'), 'un «no» quitado sí es negación perdida');
+});
+
+prueba('«Desde entonces…», «Entonces…», «Allí…», «Después de eso…»: con su frase anterior o fuera', () => {
+  const R = ctx.ClyarResumen;
+  const REMITE = /^(desde entonces|a partir de entonces|después de eso|tras eso|entonces|allí)(?![\p{L}])/iu;
+  // Texto 31: «Desde entonces no ha salido del once.» abre párrafo; su anterior es la frase de la lesión
+  // (otro párrafo), así que en el completo no entra sola
+  const t31 = leer('tests/corpus/31_reportaje_futbolista.txt');
+  for (const perfil of ['lectura', 'dislexia', 'tdah']) {
+    const r = R.resumirCompleto(t31, { perfil });
+    for (const a of r.apartados) {
+      a.frases.forEach((f, j) => {
+        if (REMITE.test(f.texto)) cierto(j > 0 && a.frases[j - 1].p === f.p, `31 ${perfil}: «${f.texto.slice(0, 40)}» con su anterior`);
+      });
+    }
+    cierto(!r.apartados.some((a) => /^Desde entonces/.test(a.texto)), `31 ${perfil}: ningún apartado empieza por «Desde entonces»`);
+  }
+  // Corto, en todo el corpus y los 3 perfiles: idea nunca; punto solo justo detrás de su frase anterior
+  const sinEspacios = (s) => s.replace(/\s+/g, ' ');
+  for (const f of fs.readdirSync(path.join(RAIZ, 'tests/corpus')).filter((a) => /^\d+_.*\.txt$/.test(a))) {
+    const txt = sinEspacios(leer('tests/corpus/' + f).replace(/^#+\s.*$/gm, ''));
+    for (const perfil of ['lectura', 'dislexia', 'tdah']) {
+      const r = R.resumir(leer('tests/corpus/' + f), { perfil });
+      if (r.corto) continue;
+      cierto(!REMITE.test(r.idea), `${f} ${perfil}: la idea no empieza por «${r.idea.slice(0, 20)}»`);
+      r.puntos.forEach((p, j) => {
+        if (!REMITE.test(p)) return;
+        const prev = j > 0 ? r.puntos[j - 1] : '';
+        const fin = txt.indexOf(prev.slice(-25).replace(/\.$/, ''));
+        const ini = txt.indexOf(p.slice(0, 30));
+        cierto(j > 0 && fin >= 0 && ini > fin && ini - fin < 40, `${f} ${perfil}: «${p.slice(0, 40)}» justo detrás de su anterior`);
+      });
+    }
+  }
+  // Una frase así, sola en un texto donde vale mucho, no entra sin la anterior
+  const caso = [
+    'La biblioteca municipal de Valdecillo abrió sus puertas en 1987 con 3.000 libros donados por los vecinos.',
+    'Durante años fue un edificio pequeño y frío, con una sola sala de lectura.',
+    'En 2015 el ayuntamiento aprobó una reforma completa del edificio con fondos europeos.',
+    'Desde entonces la biblioteca de Valdecillo recibe más de 40.000 visitas al año y presta 25.000 libros.',
+    'Los vecinos pueden pedir libros por internet y recogerlos en el mostrador.',
+    'Los sábados por la mañana hay cuentacuentos para niños de 3 a 8 años.',
+    'El club de lectura se reúne el primer martes de cada mes.',
+    'La sala de estudio abre hasta las diez de la noche en época de exámenes.',
+    'El carné es gratuito para las personas empadronadas en Valdecillo.',
+  ].join('\n');
+  for (const perfil of ['lectura', 'dislexia', 'tdah']) {
+    const r = R.resumir(caso, { perfil });
+    const j = r.puntos.findIndex((p) => /^Desde entonces/.test(p));
+    if (j >= 0) cierto(j > 0 && /^En 2015/.test(r.puntos[j - 1]), `caso ${perfil}: «Desde entonces…» va detrás de «En 2015…»`);
+    cierto(!/^Desde entonces/.test(r.idea), `caso ${perfil}: «Desde entonces…» no es la idea`);
+  }
 });
 
 // ------------------------------------------------------------------ informe
