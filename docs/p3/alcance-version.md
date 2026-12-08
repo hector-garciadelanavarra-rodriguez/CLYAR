@@ -1,8 +1,8 @@
 # CLYAR · Alcance de la versión que se evalúa (Práctica 3)
 
-- **Versión**: 0.4.8 (`manifest.json`).
+- **Versión**: 0.4.9 (`manifest.json`).
 - **Tag de git `p3-evaluacion-2`**: las sesiones con participantes se hacen con la extensión de ese tag. Para volver a ella: `git checkout p3-evaluacion-2`.
-  - El tag se crea cuando el equipo haya comprobado la versión final en su Chrome (cabecera, pie, «Sin anuncios», ajustes guardados de antes, letras capitulares, de la 0.4.7 el resumen por perfil y el panel común, de la 0.4.8 el resultado arriba y ligado a su página y los iconos de Wikipedia). Hasta entonces, la versión es la de `main` en el commit «0.4.8 · cierre».
+  - El tag se crea cuando el equipo haya comprobado la versión final en su Chrome (cabecera, pie, «Sin anuncios», ajustes guardados de antes, letras capitulares, de la 0.4.7 el resumen por perfil y el panel común, de la 0.4.8 el resultado arriba y ligado a su página y los iconos de Wikipedia, de la 0.4.9 las 4 tarjetas de perfil, el resumen sin referencias y por apartados, la ventana del resumen completo y «Opciones de la página»). Hasta entonces, la versión es la de `main` en el commit «0.4.9 · cierre».
   - **`p3-evaluacion` queda como registro de la 0.4.5** y no se mueve. Sus materiales (flujos y autoevaluación de la 0.4.5) se pueden ver en ese tag.
   - **Si algún participante usara otra versión**, el informe indica la versión de cada uno (ver `usabilidad/plantilla-informe.md`).
   - La Etapa 3 (0.5.0) se hará en una rama aparte, `etapa-3`, y no toca ni `main` ni los tags.
@@ -19,13 +19,18 @@
   - Cada perfil tiene su vista y una guía de 4 pasos con «Saltar tutorial». La guía se vuelve a ver con «Ver guía de CLYAR» (botón derecho sobre el icono de CLYAR).
   - Pie: «↺ Restablecer vista» y «🔒 En tu equipo» (en Alto Contraste, «↺ Restablecer» y «↶ Deshacer» van en el cuerpo).
   - Las 4 tarjetas de perfil están siempre a la vista; pulsar la del perfil activo lo cierra. (La fila «Perfil: … Cambiar ▾» de la 0.4.8 se quitó en la 0.4.9.)
-  - (0.4.8) Los resultados salen arriba de las herramientas, con «✕ Cerrar resultado»; cada resultado recuerda su página (se oculta en otra pestaña y se borra si la pestaña navega). «Sin anuncios» y «Cuándo se aplica CLYAR» van al final.
+  - (0.4.8) Los resultados salen arriba de las herramientas, con «✕ Cerrar resultado»; cada resultado recuerda su página (se oculta en otra pestaña y se borra si la pestaña navega). «Sin anuncios» y «Cuándo se aplica CLYAR» van al final; desde la 0.4.9, juntos bajo el título «Opciones de la página», en las 5 vistas.
+  - (0.4.9) «Resumir toda la página» pasa a ser una fila con dos botones: «📰 Resumen corto» (idea principal y puntos, en el panel) y «📖 Resumen completo» (un párrafo por apartado, en una ventana aparte).
 - **A petición, y nada se hace solo**: CLYAR no cambia ninguna página hasta que se pide en esa pestaña, desde el panel, el menú contextual o el atajo Alt+Mayús+L. Elegir un perfil solo cambia el aspecto; simplificar, resumir o marcar palabras se hace al pulsar su botón, y el mismo botón lo quita. Quitar CLYAR deja la página como estaba.
 - **T1 · Resumir la selección**, desde el panel o con el menú contextual:
   - resumen extractivo con la idea principal, los puntos y los datos importantes: solo frases del texto (como mucho sin un paréntesis o un inciso inicial), de 3 a 5 puntos en Lectura Fácil y Dislexia y 3 en Foco TDAH, sin repetir la idea y sin frases de más de 30 palabras, con una excepción (0.4.8): si con ese límite no se llega al mínimo de puntos del perfil, sube a 45 solo para los puntos;
   - «Este texto ya es corto…» si el texto tiene pocas frases (desde la 0.4.8, sin contar los rótulos como «Artículo 1.»), y una nota si tiene frases muy largas;
   - nota de cuántas cifras y nombres del original se conservan;
-  - aviso si la selección es muy corta o si falta.
+  - aviso si la selección es muy corta o si falta;
+  - (0.4.9) las frases ya no se cortan en abreviaturas ni iniciales («Sr.», «art.», «Real Madrid C. F.», «EE. UU.»), y el título del resultado no lleva el nombre del sitio («Resumen de «Thibaut Courtois»»).
+- **T1, con la página entera** (0.4.9; la tarea T1 de la evaluación es con la selección, pero el participante puede encontrar estos botones):
+  - «📰 Resumen corto»: sin referencias, notas, fichas, índices ni avisos del sitio; si la página tiene apartados (títulos), cada punto sale primero de un apartado distinto, en el orden del texto;
+  - «📖 Resumen completo»: ventana aparte con «De qué trata», «Lectura de X min en lugar de Y min», el índice de apartados, un párrafo por apartado (1 a 3 frases copiadas del original) con «Ir al texto ›», y «Datos importantes»; Copiar, Escuchar todo, Guardar y Cerrar. Con menos de 12 frases, la ventana dice que el resumen corto ya recoge sus ideas. Va ligada a su página, como el resultado del panel.
 - **T2 · Simplificar la página** («Simplificar página», la primera de «Herramientas» en Lectura Fácil):
   - adaptación de cada párrafo cuando llega a la pantalla;
   - aviso «Simplificando la página: los párrafos se adaptan según los lees.» y botón «↺ Quitar simplificación»;
@@ -57,8 +62,13 @@
   - la guía solo se vuelve a ver desde el menú del icono;
   - ~~(0.4.8) con un perfil elegido, las tarjetas de perfil quedan plegadas tras «Cambiar ▾» (severidad 1)~~: **desaparece en la 0.4.9** (vuelven las 4 tarjetas a la vista);
   - **límite conocido de T1** (0.4.8): en el escenario 1, con el apartado entero de «Préstamo digital», la frase de los audiolibros y revistas (36 palabras) no entra en el resumen: no tiene cifras ni nombres y vale menos que las otras. Se deja así (decisión del 08/12/2026);
-  - **a observar** (severidad sin decidir): si los participantes encuentran «Simplificar página», ahora que el perfil no simplifica solo; y en T1 (0.4.7), si entienden «Este texto ya es corto» y si el resumen del apartado, sin sus frases más largas, les basta.
+  - **a observar** (severidad sin decidir): si los participantes encuentran «Simplificar página», ahora que el perfil no simplifica solo; y en T1 (0.4.7), si entienden «Este texto ya es corto» y si el resumen del apartado, sin sus frases más largas, les basta; (0.4.9) si distinguen «📰 Resumen corto» de «📖 Resumen completo» y si la ventana aparte les resulta cómoda.
 - **Ya no aplican** (eran de la 0.4.5): el contador «Párrafos adaptados» que no se actualizaba y el nombre «Estado del análisis ARASAAC» de la tarjeta de estado. La tarjeta ya no existe.
+
+## Comprobado antes de congelar (09/12/2026, versión 0.4.9)
+- `node tests/unit.js`: 48 de 48 (4 tarjetas de perfil, abreviaturas, título sin el sitio, resumen por apartados, resumen completo, «Opciones de la página», 0 palabras prohibidas y 0 datos personales); `contrastes.js` sin fallos; `colores.js` 13 de 13.
+- Resumen (`tests/RESUMEN.md`): 0 citas y 0 cortes en abreviatura en los dos resúmenes; el completo cubre los 14 apartados principales del corpus, en orden, sin palabras añadidas, sin anáforas sueltas y sin problemas graves, con una longitud media del 16,6 %. Los 5 resúmenes completos para revisar a mano están en `tests/REVISION_MANUAL.md`.
+- Con CDP (Chrome for Testing), versión 0.4.9: las 3 tareas en los escenarios con 0 fallos (30 comprobaciones); panel de los 4 perfiles a 320 y 420 px (85); resultado ligado a su página (12); ventana del resumen completo con 2 pestañas, los perfiles y Wikipedia; 0 tareas de más de 50 ms en la página al pedir el resumen completo (artículo de 5.000 palabras y Wikipedia); estilos calculados de las demos iguales a la 0.4.8 (21 casos, 1533 elementos, 0 diferencias).
 
 ## Comprobado antes de congelar (08/12/2026, versión 0.4.8)
 - `node tests/unit.js`: 41 de 41 (techo ampliado, estructura del panel, 0 palabras prohibidas y 0 datos personales); `contrastes.js` sin fallos; `colores.js` 13 de 13.
