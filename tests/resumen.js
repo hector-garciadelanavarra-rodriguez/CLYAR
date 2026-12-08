@@ -130,8 +130,23 @@ function corpus() {
     .readdirSync(dir)
     .filter((f) => f.endsWith('.txt'))
     .sort()
-    .map((f) => ({ id: f.slice(0, 2), archivo: f, tipo: tipoDe(f), texto: fs.readFileSync(path.join(dir, f), 'utf8').trim() }))
+    .map((f) => conApartados({ id: f.slice(0, 2), archivo: f, tipo: tipoDe(f), texto: fs.readFileSync(path.join(dir, f), 'utf8').trim() }))
     .concat([demo('D1', 'demo/articulo.html')]);
+}
+
+// (0.4.9) Un texto con líneas «## Título» tiene apartados: se manda como lo manda el panel (cada
+// párrafo con el índice de su apartado) y se mide sin los títulos
+function conApartados(t) {
+  const lineas = t.texto.split(/\n+/);
+  if (!lineas.some((l) => /^#{1,6}\s/.test(l))) return t;
+  const entrada = [];
+  let ap = null;
+  let n = -1;
+  for (const l of lineas) {
+    if (/^#{1,6}\s/.test(l)) ap = ++n;
+    else if (l.trim()) entrada.push({ texto: l.trim(), apartado: ap });
+  }
+  return { ...t, entrada, apartados: n + 1, texto: entrada.map((e) => e.texto).join('\n') };
 }
 
 // La noticia de la demo, con los mismos bloques que toma la página (p, li, blockquote de más de 60
@@ -178,6 +193,11 @@ function medirUno(t, r, perfil, tope) {
     cobDP: cobD.presentes,
     graves,
     anadidas,
+    // (0.4.9) puntos en el orden del texto y apartados de los que salen (solo con apartados)
+    conOrigen: !!(r && r.origen),
+    enOrden: !!(r && r.origen && r.origen.puntos.every((p, i, a) => i === 0 || a[i - 1] <= p)),
+    apartadosTexto: t.apartados || 0,
+    apartadosPuntos: t.apartados && r && r.origen ? new Set(r.origen.puntos.map((p) => t.entrada[p].apartado)).size : 0,
     salida: { idea, puntos, datos: (r && r.datos) || [] }
   };
 }
@@ -229,7 +249,10 @@ function agregar(filas, perfil, base) {
     'Cob. con datos 0.4.6 %': base ? pct(sumar(resumidos, ([, b]) => b.cobDP), sumar(resumidos, ([, b]) => b.cobT)) : '—',
     'Peor cobertura que 0.4.6': peores.length ? peores.join(', ') : '0',
     'Graves revisar()': String(sumar(filas, (f) => f.graves.length)),
-    'Palabras añadidas': String(sumar(filas, (f) => f.anadidas.length))
+    'Palabras añadidas': String(sumar(filas, (f) => f.anadidas.length)),
+    // (0.4.9) Solo tiene sentido en el código actual (la 0.4.6 no da el origen de los puntos)
+    'Puntos en orden': con.some((f) => f.conOrigen) ? `${con.filter((f) => f.enOrden).length}/${con.length}` : '—',
+    'Puntos de ≥ 3 apartados': con.some((f) => f.conOrigen) ? `${con.filter((f) => f.apartadosTexto >= 3 && f.apartadosPuntos >= 3).length}/${con.filter((f) => f.apartadosTexto >= 3).length}` : '—'
   };
 }
 
@@ -312,6 +335,7 @@ async function main() {
       '- «Conector suelto»: el punto empieza por «Pues», «De ahí que», «Por lo que», «Lo que», «Sino», «Mientras que», o por «Aunque / Porque / Ya que / Puesto que / Dado que» sin principal tras una coma.',
       '- «Graves revisar()»: cada punto y la idea frente a su trozo del original (1-3 frases seguidas); un dato que falta no cuenta si está en «Datos importantes».',
       '- «Palabras añadidas»: palabras del resumen que no están en el original (un resumen extractivo debe dar 0).',
+      '- (0.4.9) «Puntos en orden»: textos resumidos cuyos puntos van en el orden del texto. «Puntos de ≥ 3 apartados»: de los textos con 3 o más apartados (líneas «## Título» en el corpus), cuántos tienen puntos de al menos 3 apartados distintos.',
       '- La cobertura de cifras y nombres («Cobertura»: solo idea y puntos; «Cob. con datos»: además «Datos importantes», como la nota «Se conservan X de Y» del panel) se mide siempre con las entidades de la 0.4.6 y solo en los textos que se resumen; «Cobertura 0.4.6 %» es la de la 0.4.6 en esos mismos textos.',
       ''
     ];

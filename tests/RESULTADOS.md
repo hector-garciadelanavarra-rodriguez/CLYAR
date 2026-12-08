@@ -2,7 +2,7 @@
 
 Generado por `node tests/evaluar.js --md`. No editar a mano: se reescribe en cada ejecución.
 
-- Corpus: 31 textos de `tests/corpus/` (ver `tests/corpus/FUENTES.md`).
+- Corpus: 33 textos de `tests/corpus/` (ver `tests/corpus/FUENTES.md`).
 - Todas las configuraciones se miden con el mismo instrumento (`tests/metricas.js` + `lib/nlp.js` y `lib/calidad.js` cuando existen).
 - «—» = métrica aún no disponible en esta fase.
 - INFLESZ es solo informativo (alarma si empeora), no es criterio de aceptación.
@@ -12,12 +12,12 @@ Generado por `node tests/evaluar.js --md`. No editar a mano: se reescribe en cad
 
 | Configuración | Frases | Palabras/frase | % frases <6 pal. | Inicios repetidos (≥3) | Verbo repetido contiguo | Sin verbo (seguro) | Sospechosas | Cobertura datos % | Textos con menos cobertura que la base | INFLESZ antes → después | INFLESZ empeora (textos) | Problemas revisar() | Tiempo total ms |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Línea base 0.4.1 | 251 | 21.2 | 7.1 | 2 | 2 | 4 | 24 | 100.0 | 0 | 43.6 → 49.5 | 0 | 16 | 36 |
-| Código actual | 251 | 21.2 | 7.1 | 2 | 2 | 4 | 24 | 100.0 | 0 | 43.6 → 49.5 | 0 | 16 | 7 |
+| Línea base 0.4.1 | 429 | 21.1 | 6.8 | 3 | 5 | 6 | 33 | 100.0 | 0 | 44.7 → 50.4 | 0 | 26 | 34 |
+| Código actual | 429 | 21.1 | 6.8 | 3 | 5 | 6 | 33 | 100.0 | 0 | 44.7 → 50.4 | 0 | 26 | 8 |
 
 ### Resumen (idea + puntos)
 
 | Configuración | Frases | Palabras/frase | % frases <6 pal. | Inicios repetidos (≥3) | Verbo repetido contiguo | Sin verbo (seguro) | Sospechosas | Cobertura datos % | Textos con menos cobertura que la base | INFLESZ antes → después | INFLESZ empeora (textos) | Problemas revisar() | Tiempo total ms |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Línea base 0.4.1 | 129 | 24.9 | 4.6 | 1 | 7 | 9 | 13 | 74.6 | 0 | 43.6 → 46.7 | 11 | 82 | 56 |
-| Código actual | 118 | 23.5 | 5.6 | 1 | 0 | 0 | 1 | 78.0 | 22, 24, 26, 31 | 43.6 → 45.6 | 1 | 33 | 79 |
+| Línea base 0.4.1 | 151 | 24.8 | 4.3 | 1 | 7 | 10 | 15 | 47.0 | 0 | 44.7 → 47.7 | 12 | 91 | 85 |
+| Código actual | 130 | 23.1 | 5.3 | 1 | 0 | 0 | 1 | 41.4 | 22, 24, 26, 31, 32, 33 | 44.7 → 46.9 | 2 | 42 | 120 |

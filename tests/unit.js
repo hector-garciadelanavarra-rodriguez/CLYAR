@@ -120,7 +120,7 @@ prueba('verbo: ninguna frase original del corpus con verbo sale como "no"', () =
     for (const s of N.frases(fs.readFileSync(path.join(dir, f), 'utf8'))) if (!N.esTitulo(s) && N.verboConjugado(s) === 'no') marcadas.push(s);
   }
   // Todas son de verdad frases sin verbo (rótulos de artículos y una línea de ficha de producto)
-  const esperadas = ['Artículo 1.', 'Objeto de la ley.', 'Artículo 4.', 'Compatibles con dispositivos Android e iOS mediante Bluetooth 5.3.', 'Artículo 5.', 'Deber de confidencialidad.'];
+  const esperadas = ['Artículo 1.', 'Objeto de la ley.', 'Artículo 4.', 'Compatibles con dispositivos Android e iOS mediante Bluetooth 5.3.', 'Artículo 5.', 'Deber de confidencialidad.', 'Actualizado al último partido disputado el 26 de agosto de 2026.'];  // (0.4.9) rótulo de una tabla del texto 32 (Wikipedia)
   igual(marcadas.sort(), esperadas.sort());
 });
 prueba('verbo repetido en frases seguidas', () => {
@@ -529,7 +529,7 @@ prueba('panel 0.4.9: las 4 tarjetas a la vista, resultado arriba y anuncios al f
   const vistas = { lectura: V.lectura({}).main, dislexia: V.dislexia({}).main, tdah: V.tdah({}).main, contraste: V.contraste({ temasPropios: {} }).main };
   for (const [id, html] of Object.entries(vistas)) {
     // (0.4.9) Sin la fila «Perfil: … Cambiar ▾»: las 4 tarjetas, siempre a la vista
-    cierto(!html.includes('perfil-cambiar') && !html.includes('perfiles-lista') && !/hidden[^>]*role="radiogroup"/.test(html), `${id}: sin «Cambiar» ni lista plegada`);
+    cierto(!html.includes('perfil-cambiar') && !html.includes('perfiles-lista') && !/<div[^>]*\bhidden\b[^>]*>\s*(?:<p[^>]*>[^<]*<\/p>\s*)?<div class="perfiles"/.test(html), `${id}: sin «Cambiar» ni lista plegada`);
     igual((html.match(/data-perfil="/g) || []).length, 4, `${id}: las 4 tarjetas`);
     cierto(new RegExp(`data-perfil="${id}" aria-checked="true"`).test(html) && html.includes('Activo ahora'), `${id}: tarjeta activa con «Activo ahora»`);
     const k = (t) => html.indexOf(t);
@@ -578,6 +578,51 @@ prueba('título: sin el nombre del sitio al final', () => {
   igual(N.sinSufijo('Noticia del día — El País', { sitio: 'El País', host: 'elpais.com' }), 'Noticia del día');
   igual(N.sinSufijo('Spider-Man - Cine y series', { host: 'www.ejemplo.es' }), 'Spider-Man - Cine y series');
   igual(N.sinSufijo('Sin sufijo', { host: 'marca.com' }), 'Sin sufijo');
+});
+
+// ------------------------------------------------------ resumen por apartados (0.4.9 · 3)
+// Apartado de cada párrafo de un texto con líneas «## Título» (null antes del primero)
+function apartadosDe(txt) {
+  const entrada = [];
+  let ap = null;
+  let n = -1;
+  for (const l of txt.split(/\n+/)) {
+    if (/^#{1,6}\s/.test(l)) ap = ++n;
+    else if (l.trim()) entrada.push({ texto: l.trim(), apartado: ap });
+  }
+  return entrada;
+}
+prueba('resumen corto: los puntos se reparten entre los apartados y salen en orden', () => {
+  const R = ctx.ClyarResumen;
+  for (const archivo of ['tests/corpus/33_reportaje_apartados.txt', 'tests/corpus/32_wiki_courtois.txt']) {
+    const txt = leer(archivo);
+    const entrada = apartadosDe(txt);
+    for (const perfil of ['lectura', 'dislexia', 'tdah']) {
+      const r = R.resumir(txt, { perfil });
+      cierto(!r.corto && r.puntos.length >= 3, `${archivo} ${perfil}: resumen con puntos`);
+      const distintos = new Set(r.origen.puntos.map((p) => entrada[p].apartado));
+      cierto(distintos.size >= 3, `${archivo} ${perfil}: puntos de ${distintos.size} apartados (≥ 3)`);
+      cierto(r.origen.puntos.every((p, i, a) => i === 0 || a[i - 1] <= p), `${archivo} ${perfil}: en el orden del texto`);
+    }
+    // Lo mismo con el formato del panel (array con apartado) que con las líneas «## Título»
+    igual(R.resumir(entrada, { perfil: 'lectura' }).puntos, R.resumir(txt, { perfil: 'lectura' }).puntos, `${archivo}: array con apartado = texto con «##»`);
+  }
+});
+
+prueba('resumen corto: sin títulos, se reparte por bloques de párrafos', () => {
+  const R = ctx.ClyarResumen;
+  // El reportaje 31 no tiene títulos: sus párrafos se agrupan en bloques de unas 8 frases
+  const txt = leer('tests/corpus/31_reportaje_futbolista.txt');
+  const r = R.resumir(txt, { perfil: 'lectura' });
+  const ini = [];
+  let k = 0;
+  for (const l of txt.split(/\n+/).filter((x) => x.trim())) {
+    ini.push(k);
+    k += N.frases(l).length;
+  }
+  const zona = (p) => Math.floor(ini[p] / 8);
+  cierto(new Set(r.origen.puntos.map(zona)).size >= 3, `puntos de al menos 3 zonas del texto: ${r.origen.puntos.join(', ')}`);
+  cierto(r.origen.puntos.every((p, i, a) => i === 0 || a[i - 1] <= p), 'en el orden del texto');
 });
 
 // ------------------------------------------------------------------ informe

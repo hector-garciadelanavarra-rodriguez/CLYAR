@@ -131,6 +131,28 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
     - `w-check.mjs` 0 fallos: en la demo, los 10 bloques que deben quedar fuera salen y los 8 de texto se quedan; título «Lucas Ferrán»; `limpio` sin `[1]`; el resumen sin citas; «Atlético Fresno C. F. de la Primera División» entero; desactivar deja el body idéntico. En Wikipedia, 34 dentro, 64 `referencias` y 3 `apartado`; título «Thibaut Courtois»; idea «… guardameta en el Real Madrid C. F. de la Primera División de España y en la selección de Bélgica.»; sin referencias en LF, Dislexia y TDAH; 0 errores.
     - `unit.js` 44/44 (17 casos de abreviaturas en `ClyarNLP` y `Mock`, y `sinSufijo`).
     - `RESULTADOS.md`: 252 → 251 frases (una ya no se parte), los problemas de revisar() siguen igual. `RESUMEN.md`: la cobertura sube algo (LF 55,2 → 57,3); graves 0 y palabras añadidas 0.
+- **Punto 3 · resumen corto por apartados** (commit «0.4.9 · 3»; `ClyarConfig.version` 9 y huella nueva):
+  - `lib/resumen.js`:
+    - `parrafosDe` acepta `{ texto, lista, apartado }`; en un texto con un párrafo por línea, las líneas `## Título` abren un apartado y no se resumen;
+    - `agrupar()`: grupo = apartado si hay 2 o más (lo de antes del primer título forma el suyo); si no, bloques de párrafos seguidos de unas `bloqueFrases` (8) frases;
+    - `elegir(…, repartir)`: cada punto sale primero del grupo de más peso que aún no tiene ninguno (peso = suma de `base` positiva de sus candidatas; el de la idea, al final); cuando todos tienen uno, MMR libre como antes;
+    - la lógica de conectores y anáforas pasa a `elegirUna()`, sin cambios;
+    - `ANAFORA` añade aquel/aquella/aquello/aquellos/aquellas, esos/esas y dichos/dichas («Aquella reunión acabó con…» salía como idea del 33).
+    
+    Lo demás no cambia: idea sin repetir, techo 30/45, compresión de la fase 1, «ya es corto» e «Ir al texto». Los puntos ya salían en el orden del texto (`sort` por `i`).
+  - `lib/config.js` → `resumen.apartados: { porApartado: 1, bloqueFrases: 8 }`.
+  - Corpus (ajuste 1 del usuario):
+    - `32_wiki_courtois.txt`: es.wikipedia, revisión 176546055, CC BY-SA 4.0, 2.768 palabras y 9 apartados, sacado de `getPageData` con `w-corpus.mjs` (bloques que entran y su `limpio`);
+    - `33_reportaje_apartados.txt`: redactado, ficticio, 895 palabras y 6 apartados;
+    - `FUENTES.md` (33 textos, formato `##`);
+    - `tests/resumen.js` lee `##` (`conApartados`) y añade «Puntos en orden» y «Puntos de ≥ 3 apartados»; `tests/evaluar.js` quita las líneas `##`.
+  - Medido (`RESUMEN.md`, 34 textos con la demo):
+    - puntos en orden 15/15 y puntos de ≥ 3 apartados 2/2 en los 3 perfiles;
+    - graves 0, palabras añadidas 0, idea repetida 0, > 30 palabras 0;
+    - la cobertura media baja (LF 57,3 → 26,2 %) porque entra el texto 32 (2.768 palabras y muchos nombres); con el reparto por bloques apagado sería 27,2: **el reparto cuesta ~1 punto de cobertura**.
+  - **Hallazgo (sin cambiar)**: la idea del 33 es una frase del apartado «El dinero», porque las dos frases de la entradilla pasan de 30 palabras (techo de la idea, decisión de la 0.4.8).
+  - `unit.js` 46/46: pruebas nuevas de 32 y 33 (≥ 3 apartados distintos y en orden, en los 3 perfiles; array con `apartado` = texto con `##`) y del 31 sin títulos (≥ 3 zonas). El rótulo «Actualizado al último partido disputado el 26 de agosto de 2026.» del 32 entra en la lista esperada del detector de verbos.
+  - Arreglado de paso: en la prueba de estructura del punto 1, una expresión regular tenía 2 caracteres de retroceso (un heredoc de Git Bash convirtió `\\b` en `\b`) y esa parte no comprobaba nada. **Ojo: en este Git Bash, un heredoc con `\\` lo deja en `\`; los scripts con barras se escriben con la herramienta Write.**
 
 ## Versión 0.4.8 (08/12/2026, `manifest.json` 0.4.8) · pendientes de la Fase 1 y fallos vistos en Wikipedia
 - **Estado**: puntos 1, 2, 3, A, B y C, cierre, «ya es corto» y decisiones hechos (commits «0.4.8 · 1/2/3/A/B/C/cierre/ya es corto/decisiones»). Revisada por el usuario; **pendiente de su comprobación en Chrome**; sin tag `p3-evaluacion-2` hasta que lo diga.

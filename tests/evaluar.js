@@ -62,7 +62,8 @@ function corpus() {
     .readdirSync(dir)
     .filter((f) => f.endsWith('.txt'))
     .sort()
-    .map((f) => ({ id: f.slice(0, 2), archivo: f, texto: fs.readFileSync(path.join(dir, f), 'utf8').trim() }));
+    // (0.4.9) Sin las líneas «## Título» de los textos con apartados (no son texto que adaptar)
+    .map((f) => ({ id: f.slice(0, 2), archivo: f, texto: fs.readFileSync(path.join(dir, f), 'utf8').trim().split(/\n/).filter((l) => !/^#{1,6}\s/.test(l)).join('\n') }));
 }
 
 // ------------------------------------------------------------- ejecución
