@@ -12,12 +12,12 @@ Generado por `node tests/evaluar.js --md`. No editar a mano: se reescribe en cad
 
 | Configuración | Frases | Palabras/frase | % frases <6 pal. | Inicios repetidos (≥3) | Verbo repetido contiguo | Sin verbo (seguro) | Sospechosas | Cobertura datos % | Textos con menos cobertura que la base | INFLESZ antes → después | INFLESZ empeora (textos) | Problemas revisar() | Tiempo total ms |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Línea base 0.4.1 | 252 | 21.1 | 7.1 | 2 | 2 | 4 | 24 | 100.0 | 0 | 43.7 → 49.5 | 0 | 16 | 37 |
-| Código actual | 252 | 21.1 | 7.1 | 2 | 2 | 4 | 24 | 100.0 | 0 | 43.7 → 49.5 | 0 | 16 | 5 |
+| Línea base 0.4.1 | 251 | 21.2 | 7.1 | 2 | 2 | 4 | 24 | 100.0 | 0 | 43.6 → 49.5 | 0 | 16 | 36 |
+| Código actual | 251 | 21.2 | 7.1 | 2 | 2 | 4 | 24 | 100.0 | 0 | 43.6 → 49.5 | 0 | 16 | 7 |
 
 ### Resumen (idea + puntos)
 
 | Configuración | Frases | Palabras/frase | % frases <6 pal. | Inicios repetidos (≥3) | Verbo repetido contiguo | Sin verbo (seguro) | Sospechosas | Cobertura datos % | Textos con menos cobertura que la base | INFLESZ antes → después | INFLESZ empeora (textos) | Problemas revisar() | Tiempo total ms |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Línea base 0.4.1 | 129 | 24.9 | 4.6 | 1 | 7 | 9 | 13 | 74.3 | 0 | 43.7 → 46.7 | 12 | 83 | 56 |
-| Código actual | 118 | 23.5 | 5.6 | 1 | 0 | 0 | 1 | 77.2 | 22, 24, 26, 31 | 43.7 → 45.4 | 2 | 34 | 63 |
+| Línea base 0.4.1 | 129 | 24.9 | 4.6 | 1 | 7 | 9 | 13 | 74.6 | 0 | 43.6 → 46.7 | 11 | 82 | 56 |
+| Código actual | 118 | 23.5 | 5.6 | 1 | 0 | 0 | 1 | 78.0 | 22, 24, 26, 31 | 43.6 → 45.6 | 1 | 33 | 79 |

@@ -2024,20 +2024,125 @@
     return /^\p{Lu}\p{Ll}+\.\s/u.test(texto) && !!p.querySelector('a');
   }
 
+  // (0.4.9) Bloques que no son texto del artículo y que los resúmenes no usan (referencias, notas,
+  // índice, fichas, avisos del sitio…). Genérico: las clases son las de MediaWiki, que usan muchos
+  // sitios, y los títulos de apartado valen para cualquier web.
+  const ZONAS_FUERA = 'ol.references, .reflist, .references, .mw-references-wrap, .mw-editsection, .navbox, #toc, .toc, .infobox, .metadata, figcaption, #siteNotice, .sitenotice, .mw-dismissable-notice';
+  const APARTADO_CIERRE = /^(?:referencias|notas|notas y referencias|referencias y notas|bibliograf[ií]a|enlaces externos|v[eé]ase tambi[eé]n|fuentes)$/i;
+  // Un elemento de lista que es una cita: por sí solo, si empieza por «↑»/«^» o dice «Consultado el»
+  // o «Archivado desde»; si solo termina en un dominio o una fecha, únicamente cuando la mitad o más
+  // de su lista parecen citas (decisión del usuario, 08/12/2026: «… el 30 de abril de 2018.» puede
+  // ser el final de una frase normal)
+  const CITA_SOLA = /^[↑^]|Consultado el|Archivado desde/;
+  const CITA_FINAL = /(?:(?:https?:\/\/)?[\w-]+(?:\.[\w-]+)*\.(?:com|es|org|net|info|gov|edu|eu|int|io|tv|co|uk|fr|de|it|be|pt|mx|ar)(?:\/\S*)?|\d{1,2} de \p{L}+ de \d{4}|\(\d{4}\))\.?\s*$/iu;
+  const pareceCita = (t) => CITA_SOLA.test(t) || CITA_FINAL.test(t);
+  function listaDeCitas(lista) {
+    const lis = [...lista.children].filter((x) => x.tagName === 'LI');
+    if (!lis.length) return false;
+    return lis.filter((x) => pareceCita(x.textContent.replace(/\s+/g, ' ').trim())).length / lis.length >= 0.5;
+  }
+  // Texto para resumir: sin las llamadas a nota («[1]») ni «[editar]»
+  const SIN_CITAS = 'sup.reference, .mw-editsection, .clyar-ui, script, style';
+  function textoSinCitas(nodo) {
+    if (!nodo.querySelector(SIN_CITAS)) return nodo.textContent.replace(/\s+/g, ' ').trim();
+    const c = nodo.cloneNode(true);
+    c.querySelectorAll(SIN_CITAS).forEach((x) => x.remove());
+    return c.textContent.replace(/\s+/g, ' ').trim();
+  }
+
+  // (0.4.9) Apartados de la página: los títulos h2 y h3 del texto principal, en orden.
+  function titulosDeApartado() {
+    return [...raiz().querySelectorAll('h2, h3')].filter((h) => {
+      if (h.closest('nav, footer, aside, form, .clyar-ui, .navbox, .infobox, #toc, .toc')) return false;
+      if (h.offsetParent === null && getComputedStyle(h).position !== 'fixed') return false;
+      return !!textoSinCitas(h);
+    });
+  }
+  // Cada bloque con su apartado: un solo recorrido por las dos listas, que ya van en orden del documento
+  function estructura(ps) {
+    const hs = titulosDeApartado();
+    const apartados = [];
+    let cierre = false; // dentro de «Referencias», «Enlaces externos»… (también en sus subapartados)
+    const delBloque = [];
+    let k = 0;
+    let actual = null;
+    for (const p of ps) {
+      while (k < hs.length && hs[k].compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING) {
+        const h = hs[k++];
+        const nivel = h.tagName === 'H2' ? 2 : 3;
+        const titulo = textoSinCitas(h);
+        if (nivel === 2) cierre = APARTADO_CIERRE.test(titulo);
+        else if (APARTADO_CIERRE.test(titulo)) cierre = true;
+        apartados.push({ titulo, nivel, indice: null, cierre });
+        actual = apartados.length - 1;
+      }
+      if (actual !== null && apartados[actual].indice === null) apartados[actual].indice = delBloque.length;
+      delBloque.push(actual);
+    }
+    // títulos que quedan después del último bloque
+    while (k < hs.length) {
+      const h = hs[k++];
+      apartados.push({ titulo: textoSinCitas(h), nivel: h.tagName === 'H2' ? 2 : 3, indice: null, cierre: false });
+    }
+    return { apartados, delBloque };
+  }
+
+  // Por qué un bloque no entra en los resúmenes (o null)
+  function motivoFuera(p, apartado) {
+    if (p.closest(ZONAS_FUERA)) return 'referencias';
+    if (apartado && apartado.cierre) return 'apartado';
+    if (p.tagName === 'LI') {
+      const t = p.textContent.replace(/\s+/g, ' ').trim();
+      if (CITA_SOLA.test(t)) return 'cita';
+      if (CITA_FINAL.test(t) && p.parentElement && listaDeCitas(p.parentElement)) return 'cita';
+    }
+    return null;
+  }
+
+  // (0.4.9) Título del artículo: el h1 (o og:title, o el de la pestaña) sin el nombre del sitio
+  function tituloPagina() {
+    const meta = (n) => (document.querySelector(`meta[property="${n}"]`) || {}).content || '';
+    const h1 = [...document.querySelectorAll('h1')].find((h) => !h.closest('nav, header nav, footer, aside, .clyar-ui') && h.offsetParent !== null && textoLimpio(h));
+    const t = (h1 && textoSinCitas(h1)) || meta('og:title') || document.title || '';
+    const N = globalThis.ClyarNLP;
+    return N && N.sinSufijo ? N.sinSufijo(t, { sitio: meta('og:site_name'), host: location.hostname }) : t;
+  }
+
+  // getPageData. Lo de siempre (title, url, parrafos[{ original, adaptado, enlaces, lista }]) y,
+  // desde la 0.4.9: titulo, apartados [{ titulo, nivel, indice }] y en cada bloque indice (su
+  // posición en parrafos(): «Ir al texto»), apartado (índice en apartados, o null antes del primero),
+  // nivel (del apartado), fuera (motivo por el que no entra en los resúmenes) y limpio (texto sin
+  // «[1]» ni «[editar]»). Los índices de parrafos() no cambian.
   function datosPagina() {
     const ps = parrafos();
+    const { apartados, delBloque } = estructura(ps);
     return {
       title: document.title,
+      titulo: tituloPagina(),
       url: location.href,
-      parrafos: ps.map((p) => {
+      apartados: apartados.map(({ titulo, nivel, indice }) => ({ titulo, nivel, indice })),
+      parrafos: ps.map((p, i) => {
         let original = textoLimpio(p);
+        let limpio = textoSinCitas(p);
         if (originales.has(p)) {
           // <template> es inerte: no crea iframes ni carga imágenes al analizar el HTML guardado
           const t = document.createElement('template');
           t.innerHTML = originales.get(p);
           original = textoLimpio(t.content);
+          limpio = textoSinCitas(t.content);
         }
-        return { original, adaptado: p.dataset.clyarAdaptadoTexto || null, enlaces: esBloqueDeEnlaces(p, textoLimpio(p)), lista: p.tagName === 'LI' };
+        const a = delBloque[i];
+        return {
+          original,
+          adaptado: p.dataset.clyarAdaptadoTexto || null,
+          enlaces: esBloqueDeEnlaces(p, textoLimpio(p)),
+          lista: p.tagName === 'LI',
+          indice: i,
+          apartado: a,
+          nivel: a === null ? null : apartados[a].nivel,
+          fuera: motivoFuera(p, a === null ? null : apartados[a]),
+          limpio
+        };
       })
     };
   }
@@ -2080,7 +2185,7 @@
       case 'vocab':
         return async(vocabulario());
       case 'getSelection':
-        responder({ ok: true, text: String(window.getSelection() || '').trim() });
+        responder({ ok: true, text: String(window.getSelection() || '').trim(), titulo: tituloPagina() });
         return false;
       case 'getPageData':
         responder({ ok: true, ...datosPagina() });

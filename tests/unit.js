@@ -544,6 +544,42 @@ prueba('panel 0.4.9: las 4 tarjetas a la vista, resultado arriba y anuncios al f
   cierto(!ini.includes('perfil-cambiar') && (ini.match(/data-perfil="/g) || []).length === 4, 'inicio: las 4 tarjetas a la vista, sin «Cambiar»');
 });
 
+// ------------------------------------------------------ abreviaturas y título (0.4.9 · 2)
+prueba('frases: las abreviaturas e iniciales no cortan; el final de frase sí', () => {
+  const casos = [
+    ['Courtois juega en el Real Madrid C. F. de la Primera División de España.', 1],
+    ['Fichó por el Real Madrid C. F. En 2018 llegó al club.', 2],
+    ['Jugó en el Real Madrid C. F. Courtois paró dos penaltis.', 1],
+    ['El Sr. García habló. La Dra. Pérez también. El Dr. Gil no.', 3],
+    ['Lo dice el art. 14 de la Constitución. Es claro.', 2],
+    ['Vive en EE. UU. desde 2010. Es feliz.', 2],
+    ['Vive en EE. UU. Allí trabaja.', 2],
+    ['Roma se fundó en el 753 a. C. según la tradición. Luego creció.', 2],
+    ['Nació en el año 30 d. C. En Roma vivió.', 2],
+    ['J. R. R. Tolkien escribió libros. Fue profesor.', 2],
+    ['Tomó vitamina C. En 2018 mejoró.', 2],
+    ['Algunas frutas, p. ej. la naranja, tienen vitamina. Otras no.', 2],
+    ['Lo firmó D.ª Juana Pérez con el n.º 5. Fue ayer.', 2],
+    ['Ver la pág. 12 y el vol. 3 del informe. Fin.', 2],
+    ['La empresa Ejemplo S. A. presentó cuentas. Ganó dinero.', 2],
+    ['Es la UE. Bruselas decide.', 2],
+    ['Llegó a las 9. Se fue a las 10.', 2]
+  ];
+  for (const [t, n] of casos) {
+    igual(N.frases(t).length, n, `ClyarNLP: «${t}» → ${JSON.stringify(N.frases(t))}`);
+    igual(ctx.ClyarMock.frases(t).length, n, `Mock: «${t}»`);
+    igual(N.frases(t).join(' '), t, `sin cambiar el texto: «${t}»`);
+  }
+});
+
+prueba('título: sin el nombre del sitio al final', () => {
+  igual(N.sinSufijo('Thibaut Courtois - Wikipedia, la enciclopedia libre', { host: 'es.wikipedia.org' }), 'Thibaut Courtois');
+  igual(N.sinSufijo('El Madrid gana la Liga | Marca', { host: 'www.marca.com' }), 'El Madrid gana la Liga');
+  igual(N.sinSufijo('Noticia del día — El País', { sitio: 'El País', host: 'elpais.com' }), 'Noticia del día');
+  igual(N.sinSufijo('Spider-Man - Cine y series', { host: 'www.ejemplo.es' }), 'Spider-Man - Cine y series');
+  igual(N.sinSufijo('Sin sufijo', { host: 'marca.com' }), 'Sin sufijo');
+});
+
 // ------------------------------------------------------------------ informe
 (async () => {
   await cola;

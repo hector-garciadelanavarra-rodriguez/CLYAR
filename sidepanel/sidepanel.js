@@ -635,10 +635,19 @@
   let origenResultado = null;
   const sinAncla = (u) => String(u || '').split('#')[0];
   const recortar = (s, n = 60) => (s.length > n ? `${s.slice(0, n - 1).trim()}…` : s);
-  async function origenActual() {
+  // (0.4.9) titulo: el de la página (h1 u og:title sin el nombre del sitio, de content.js); si no
+  // llega, el de la pestaña sin « - Wikipedia, la enciclopedia libre», « | Marca»…
+  async function origenActual(titulo) {
     const t = await pestana();
     if (!t) return null;
-    return { tabId: t.id, url: sinAncla(t.url), titulo: recortar((t.title || t.url || '').trim()) };
+    let host = '';
+    try {
+      host = new URL(t.url).hostname;
+    } catch (e) {
+      /* dirección rara: sin host */
+    }
+    const base = (titulo || '').trim() || ClyarNLP.sinSufijo((t.title || '').trim(), { host }) || t.url || '';
+    return { tabId: t.id, url: sinAncla(t.url), titulo: recortar(base) };
   }
   const esOrigen = (t) => !!(t && origenResultado && t.id === origenResultado.tabId && sinAncla(t.url) === origenResultado.url);
   async function comprobarOrigen() {
@@ -689,13 +698,15 @@
 
   // (0.4.7) Mensaje cuando el texto tiene tan pocas frases que el resumen sería casi el texto entero
   const MSG_CORTO = 'Este texto ya es corto: se entiende mejor leyéndolo entero. El resumen solo dejaría fuera una o dos frases.';
-  // Párrafos que entran en el resumen (sin los bloques de enlaces) y su posición en la página
+  // Párrafos que entran en el resumen y su posición en la página. Fuera: los bloques de enlaces
+  // (0.4.7) y (0.4.9) las referencias, notas, fichas y citas (`fuera`); el texto va sin «[1]».
   function textosParaResumir(parrafos) {
     const textos = [];
     const indices = [];
     parrafos.forEach((p, i) => {
-      if (p.enlaces) return;
-      textos.push(p.lista ? { texto: p.original, lista: true } : p.original);
+      if (p.enlaces || p.fuera) return;
+      const texto = p.limpio !== undefined ? p.limpio : p.original;
+      textos.push(p.lista ? { texto, lista: true } : texto);
       indices.push(i);
     });
     return { textos, indices };
@@ -775,7 +786,7 @@
         const texto = (r && r.text) || '';
         if (!texto) return mostrarError('Resumen', 'Primero selecciona con el ratón el texto que quieres resumir en la página.');
         if (texto.split(/\s+/).length < 12) return mostrarError('Resumen', `El texto es muy corto para resumirlo («${texto}»). Selecciona al menos un párrafo.`);
-        const origen = await origenActual();
+        const origen = await origenActual(r && r.titulo);
         const res = await Motor.resumir(texto, opcionesMotor());
         mostrarResumen(res.resultado, texto, origen ? `Resumen de tu selección en «${origen.titulo}»` : 'Resumen del texto seleccionado', undefined, origen);
       }),
@@ -786,7 +797,7 @@
         const r = await enviar({ type: 'getSelection' });
         const texto = (r && r.text) || '';
         if (!texto) return mostrarError('Lectura Fácil', 'Primero selecciona con el ratón el texto que quieres simplificar en la página.');
-        const origen = await origenActual();
+        const origen = await origenActual(r && r.titulo);
         const res = await Motor.simplificar(texto, opcionesMotor());
         const c = abrirResultado(origen ? `Lectura Fácil de tu selección en «${origen.titulo}»` : 'Texto seleccionado en Lectura Fácil', origen);
         if (c) c.append(nodo('p', '', res.resultado));
@@ -800,7 +811,7 @@
         // (0.4.7) Sin los bloques de enlaces; cada punto recuerda su párrafo para «Ir al texto»
         const { textos, indices } = textosParaResumir(d.parrafos);
         if (!textos.length) throw new Error('Esta página no tiene texto suficiente para resumirla.');
-        const origen = await origenActual();
+        const origen = await origenActual(d.titulo);
         const res = await Motor.resumir(textos, opcionesMotor());
         mostrarResumen(res.resultado, textos.map((t) => (typeof t === 'string' ? t : t.texto)).join('\n'), origen ? `Resumen de «${origen.titulo}»` : 'Resumen de la página', indices, origen);
       }),
@@ -809,7 +820,7 @@
       conEspera(b, async () => {
         const d = await enviar({ type: 'getPageData' });
         if (!d || !d.parrafos || d.parrafos.length < 2) throw new Error('El texto es demasiado corto para dividirlo en partes.');
-        const origen = await origenActual();
+        const origen = await origenActual(d.titulo);
         const r = await Motor.esquema(d.parrafos.map((p) => p.original), opcionesMotor());
         mostrarEsquema(r.resultado, origen);
       }),
@@ -1213,7 +1224,7 @@
   // Crea un resumen completo (idea + puntos + datos + párrafos adaptados) y lo guarda
   const MAX_PARRAFOS = 30;
   async function crearEntrada({ title, url, source, textos, adaptados = [], enlaces = [] }, progreso) {
-    // (0.4.7) El resumen sin los bloques de enlaces; los párrafos se guardan todos
+    // (0.4.7) El resumen sin los bloques de enlaces (0.4.9: ni las referencias); los párrafos se guardan todos
     const res = await Motor.resumir(textos.filter((t, i) => !enlaces[i]), opcionesMotor());
     const parrafos = [];
     for (let i = 0; i < textos.length; i++) {
@@ -1232,7 +1243,7 @@
     const d = await enviar({ type: 'getPageData' });
     if (!d || !d.parrafos || !d.parrafos.length) throw new Error('Esta página no tiene texto suficiente para resumirla.');
     return crearEntrada(
-      { title: d.title || d.url, url: d.url, source: 'web', textos: d.parrafos.map((p) => p.original), adaptados: d.parrafos.map((p) => p.adaptado), enlaces: d.parrafos.map((p) => !!p.enlaces) },
+      { title: d.titulo || d.title || d.url, url: d.url, source: 'web', textos: d.parrafos.map((p) => p.original), adaptados: d.parrafos.map((p) => p.adaptado), enlaces: d.parrafos.map((p) => !!(p.enlaces || p.fuera)) },
       (n, t) => toast(`Preparando resumen: párrafo ${n} de ${t}…`)
     );
   }

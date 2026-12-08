@@ -111,6 +111,26 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - Título del resultado: en Chrome for Testing, tras un clic, no cumplía `:focus-visible` (igual que «Pausar»); arreglo defensivo `.resultado-titulo:focus { outline: none }` + anillo solo con `html[data-modo="teclado"] … :focus-visible`. **Pendiente de ver en el panel lateral real.**
   - `docs/p3`: la H8 «perfiles plegados tras Cambiar ▾» pasa a «desaparece en la 0.4.9» (severidad 1: 12 → 11); flujos y README sin «Cambiar ▾».
   - Comprobado: `unit.js` 42/42 (prueba de estructura al día: 4 tarjetas, sin `perfil-cambiar`); `c-panel.mjs` adaptado (4 tarjetas a la vista a 320 y 420 px, sin desborde, foco en la tarjeta elegida, título con anillo con teclado y sin recuadro con ratón, «Pausar» igual) 0 fallos en LF y TDAH (el resto, en las regresiones del punto 7).
+- **Punto 2 · fallos del resumen en Wikipedia** (commit «0.4.9 · 2»; `ClyarConfig.version` 8 y huella nueva):
+  - **Diagnóstico con CDP** (`w-diag.mjs`, es.wikipedia «Thibaut Courtois»): 64 de los 101 bloques de `getPageData` estaban dentro de `ol.references` (las 3 frases que vio el usuario: bloques 82, 83 y 85); el primero era el aviso del sitio (`#siteNotice`, «16 días de activismo…»); `ClyarNLP.frases` cortaba tras «C.» porque seguía «F.» en mayúscula; el título salía de `tab.title` (« - Wikipedia, la enciclopedia libre»).
+  - a) `content.js` → `datosPagina()` marca `fuera` (los índices de `parrafos()` no cambian: «Ir al texto», simplificar, foco, voz y stats igual):
+    - `referencias` si está en `ZONAS_FUERA` (`ol.references, .reflist, .references, .mw-references-wrap, .mw-editsection, .navbox, #toc, .toc, .infobox, .metadata, figcaption`, más `#siteNotice, .sitenotice, .mw-dismissable-notice`, añadido por el diagnóstico);
+    - `apartado` si su `h2` (o `h3`) es Referencias / Notas / Bibliografía / Enlaces externos / Véase también / Fuentes;
+    - `cita` si es un `li` que empieza por «↑»/«^» o dice «Consultado el» / «Archivado desde», o que termina en dominio o fecha **y** su lista tiene ≥ 50 % de citas (ajuste del usuario).
+    
+    Campos nuevos: `limpio` (texto sin `sup.reference` ni `.mw-editsection`; `original` no cambia), `titulo`, `apartados`, `indice`, `apartado` y `nivel`. La estructura entra ya aquí porque la regla de apartados la necesita; el punto 4 la conecta con los resúmenes. El panel (resumen y Guardar) filtra `fuera` como `enlaces` y resume `limpio`.
+  - b) `ClyarNLP.protegerAbreviaturas` / `restaurar` (carácter U+E000), usadas por `ClyarNLP.frases` y `Mock.frases`:
+    - nunca cortan Sr., Dra., art., pág., vol., aprox., p. ej., núm., cap., fig., tel.…;
+    - en siglas e iniciales (C. F., S. A., EE. UU., a. C., J. R. R.), los puntos de dentro no cortan; el último solo corta si sigue una palabra que abre frase (`ABREN_FRASE`) o una cifra;
+    - límite conocido: «… del grupo B. Courtois…» no se corta.
+    
+    `pictos.html` y `viewer.html` cargan ahora `lib/nlp.js` antes de `mock.js`. `tests/metricas.js` (el instrumento) no cambia.
+  - c) `content.js` → `tituloPagina()`: `h1` visible, si no `og:title` o `document.title`, con `ClyarNLP.sinSufijo` (corta en « - | — – » si lo de la derecha es el sitio: `og:site_name`, núcleo del dominio o «…, la enciclopedia libre»). `getPageData` y `getSelection` lo devuelven; `origenActual(titulo)` lo usa (si no, `tab.title` sin el sufijo).
+  - Demo nueva `demo/referencias-test.html` (redactada, nombres ficticios): aviso del sitio, ficha, índice, `[1]` y `[editar]`, «Véase también», «Referencias», «Enlaces externos», navbox, lista de citas sueltas en un apartado normal y una lista normal con un `li` que acaba en fecha (se queda).
+  - Comprobado:
+    - `w-check.mjs` 0 fallos: en la demo, los 10 bloques que deben quedar fuera salen y los 8 de texto se quedan; título «Lucas Ferrán»; `limpio` sin `[1]`; el resumen sin citas; «Atlético Fresno C. F. de la Primera División» entero; desactivar deja el body idéntico. En Wikipedia, 34 dentro, 64 `referencias` y 3 `apartado`; título «Thibaut Courtois»; idea «… guardameta en el Real Madrid C. F. de la Primera División de España y en la selección de Bélgica.»; sin referencias en LF, Dislexia y TDAH; 0 errores.
+    - `unit.js` 44/44 (17 casos de abreviaturas en `ClyarNLP` y `Mock`, y `sinSufijo`).
+    - `RESULTADOS.md`: 252 → 251 frases (una ya no se parte), los problemas de revisar() siguen igual. `RESUMEN.md`: la cobertura sube algo (LF 55,2 → 57,3); graves 0 y palabras añadidas 0.
 
 ## Versión 0.4.8 (08/12/2026, `manifest.json` 0.4.8) · pendientes de la Fase 1 y fallos vistos en Wikipedia
 - **Estado**: puntos 1, 2, 3, A, B y C, cierre, «ya es corto» y decisiones hechos (commits «0.4.8 · 1/2/3/A/B/C/cierre/ya es corto/decisiones»). Revisada por el usuario; **pendiente de su comprobación en Chrome**; sin tag `p3-evaluacion-2` hasta que lo diga.
