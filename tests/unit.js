@@ -235,7 +235,7 @@ prueba('motor: caché LRU de 200 como mucho', async () => {
 // usan), hay que subir ClyarConfig.version para que la caché no devuelva resultados antiguos.
 // tests/huella-motor.json guarda { version, huella }. Excluidos de la huella: version, debug, estilos
 // (colores de la página) y motor.largoSegundoPlano (dónde se calcula, no qué sale).
-const ARCHIVOS_MOTOR = ['lib/mock.js', 'lib/motor.js', 'lib/resumen.js', 'lib/nlp.js'];
+const ARCHIVOS_MOTOR = ['lib/mock.js', 'lib/motor.js', 'lib/resumen.js', 'lib/nlp.js', 'lib/calidad.js'];
 function huellaMotor(textos, config) {
   const c = JSON.parse(JSON.stringify(config));
   delete c.version;

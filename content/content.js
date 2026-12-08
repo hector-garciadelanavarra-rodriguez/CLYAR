@@ -2005,7 +2005,7 @@
           t.innerHTML = originales.get(p);
           original = textoLimpio(t.content);
         }
-        return { original, adaptado: p.dataset.clyarAdaptadoTexto || null, enlaces: esBloqueDeEnlaces(p, textoLimpio(p)) };
+        return { original, adaptado: p.dataset.clyarAdaptadoTexto || null, enlaces: esBloqueDeEnlaces(p, textoLimpio(p)), lista: p.tagName === 'LI' };
       })
     };
   }

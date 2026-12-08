@@ -645,7 +645,7 @@
     const indices = [];
     parrafos.forEach((p, i) => {
       if (p.enlaces) return;
-      textos.push(p.original);
+      textos.push(p.lista ? { texto: p.original, lista: true } : p.original);
       indices.push(i);
     });
     return { textos, indices };
@@ -694,6 +694,8 @@
     // transparencia: cuántos datos del original se conservan
     const cob = ClyarMock.cobertura(original, [res.idea, ...(res.puntos || []), ...(res.datos || [])].join(' '));
     if (cob.total) c.append(nodo('p', 'nota ok', `✓ Se conservan ${cob.presentes} de ${cob.total} cifras y nombres del texto original.`));
+    // (0.4.7) El resumen no inventa frases: si las demás son muy largas, tiene menos puntos
+    if (res.incompleto) c.append(nodo('p', 'nota', 'Este texto tiene frases muy largas: el resumen solo recoge las que se pueden leer de un vistazo.'));
   }
 
   function mostrarEsquema(partes) {
@@ -747,7 +749,7 @@
         const { textos, indices } = textosParaResumir(d.parrafos);
         if (!textos.length) throw new Error('Esta página no tiene texto suficiente para resumirla.');
         const res = await Motor.resumir(textos, opcionesMotor());
-        mostrarResumen(res.resultado, textos.join('\n'), 'Resumen de la página', indices);
+        mostrarResumen(res.resultado, textos.map((t) => (typeof t === 'string' ? t : t.texto)).join('\n'), 'Resumen de la página', indices);
       }),
 
     esquema: (b) =>

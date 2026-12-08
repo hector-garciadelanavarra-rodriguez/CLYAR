@@ -50,7 +50,7 @@ const abrirPictos = (q) => ClyarVentanas.abrirVentanaPictos(q);
 // CLYAR no carga nada en una página hasta que el usuario lo pide en esa pestaña (panel, menú
 // contextual o atajo). Esta es la ÚNICA lista de archivos que se inyectan: el panel y la ventana
 // de pictogramas piden la inyección aquí.
-const ARCHIVOS_JS = ['lib/config.js', 'lib/nlp.js', 'lib/mock.js', 'lib/resumen.js', 'lib/motor.js', 'lib/voz.js', 'lib/colores.js', 'lib/profiles.js', 'content/content.js'];
+const ARCHIVOS_JS = ['lib/config.js', 'lib/nlp.js', 'lib/mock.js', 'lib/calidad.js', 'lib/resumen.js', 'lib/motor.js', 'lib/voz.js', 'lib/colores.js', 'lib/profiles.js', 'content/content.js'];
 const ARCHIVOS_CSS = ['content/content.css'];
 const VERSION = chrome.runtime.getManifest().version;
 // file:// solo funciona si el usuario activa «Permitir acceso a URLs de archivo» en chrome://extensions
@@ -398,7 +398,7 @@ importScripts('lib/profiles.js');
 // ---------- Motor de texto para textos largos ----------
 // La página calcula ella misma los textos cortos (un párrafo, una selección). Los largos (la página
 // entera) los manda aquí para no bloquear su hilo principal. Mismo motor, mismo resultado, sin red.
-importScripts('lib/config.js', 'lib/nlp.js', 'lib/mock.js', 'lib/resumen.js', 'lib/motor.js');
+importScripts('lib/config.js', 'lib/nlp.js', 'lib/mock.js', 'lib/calidad.js', 'lib/resumen.js', 'lib/motor.js');
 const TAREAS_MOTOR = new Set(['simplificar', 'resumir', 'ideaPrincipal', 'ideasClave', 'vocabulario', 'esquema']);
 function alMotor(msg, sendResponse) {
   if (!TAREAS_MOTOR.has(msg.tarea)) {

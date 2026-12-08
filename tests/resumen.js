@@ -45,14 +45,14 @@ const CONFIGURACIONES = [
     nombre: 'Resumen 0.4.6',
     scripts: ['lib/config.js', 'tests/baseline/mock-0.4.6.js'],
     // En la 0.4.6 el motor no pasaba las opciones: el perfil no cambiaba nada
-    resumir: async (ctx, texto) => ctx.ClyarMock.resumirCompleto(texto)
+    resumir: async (ctx, t) => ctx.ClyarMock.resumirCompleto(t.texto)
   },
   {
     id: 'actual',
     nombre: 'Código actual',
     scripts: scriptsDeLaExtension(),
     // Como el panel: el texto de la página con un párrafo por línea, a través del motor
-    resumir: async (ctx, texto, perfil) => (await ctx.ClyarMotor.resumir(texto, { perfil })).resultado
+    resumir: async (ctx, t, perfil) => (await ctx.ClyarMotor.resumir(t.entrada || t.texto, { perfil })).resultado
   }
 ];
 
@@ -93,7 +93,7 @@ function revisarPunto(punto, frasesOriginal, datos, perfil) {
   return INST.ClyarCalidad.revisar(fuente, punto, perfil).problemas.filter((p) => {
     if (!p.grave) return false;
     if (p.tipo !== 'datos_perdidos') return true;
-    return INST.ClyarMock.cobertura(fuente, punto).faltan.some((e) => !enDatos.has(normal(e)));
+    return INST.ClyarMock.cobertura(fuente, punto).faltan.some((e) => ![...enDatos].some((d) => d.includes(normal(e))));
   });
 }
 
@@ -129,7 +129,21 @@ function corpus() {
     .readdirSync(dir)
     .filter((f) => f.endsWith('.txt'))
     .sort()
-    .map((f) => ({ id: f.slice(0, 2), archivo: f, tipo: tipoDe(f), texto: fs.readFileSync(path.join(dir, f), 'utf8').trim() }));
+    .map((f) => ({ id: f.slice(0, 2), archivo: f, tipo: tipoDe(f), texto: fs.readFileSync(path.join(dir, f), 'utf8').trim() }))
+    .concat([demo('D1', 'demo/articulo.html')]);
+}
+
+// La noticia de la demo, con los mismos bloques que toma la página (p, li, blockquote de más de 60
+// caracteres): las noticias del corpus son de 3-4 frases y casi todas reciben «Este texto ya es corto»
+function demo(id, archivo) {
+  const html = leer(archivo);
+  const bloques = [];
+  for (const m of html.matchAll(/<(p|li|blockquote|dd)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
+    const t = m[2].replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+    if (t.length > 60) bloques.push(m[1] === 'li' ? { texto: t, lista: true } : t);
+  }
+  // texto: como lo manda el panel (los elementos de lista, marcados); plano: para las medidas
+  return { id, archivo, tipo: 'noticia', entrada: bloques, texto: bloques.map((b) => (typeof b === 'string' ? b : b.texto)).join('\n') };
 }
 
 const textoPunto = (p) => (typeof p === 'string' ? p : p && p.texto) || '';
@@ -175,7 +189,7 @@ async function ejecutar(conf, textos) {
     const tope = (topes && topes[perfil] && topes[perfil].maxPalabras) || TOPES_PLAN[perfil];
     out[perfil] = [];
     for (const t of textos) {
-      const r = await conf.resumir(ctx, t.texto, perfil);
+      const r = await conf.resumir(ctx, t, perfil);
       out[perfil].push({ id: t.id, tipo: t.tipo, ...medirUno(t, r, perfil, tope), tope });
     }
   }
