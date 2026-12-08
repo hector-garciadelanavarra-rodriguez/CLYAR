@@ -59,11 +59,8 @@
 
   const boton = (accion, texto, clase = 'btn-pri', extra = '') => `<button type="button" class="btn ${clase}" data-accion="${accion}" ${extra}>${texto}</button>`;
 
-  const perfiles = (actual, etiqueta = 'Perfil de accesibilidad activo') => `
-    <section aria-labelledby="t-perfil">
-      ${titulo(`<span id="t-perfil">${etiqueta}</span>`)}
-      <p class="nota nota-perfiles">${actual ? 'Pulsa otra vez el perfil activo para cerrar sus opciones.' : 'Pulsa un perfil para ver sus opciones.'}</p>
-      <div class="perfiles" role="radiogroup" aria-labelledby="t-perfil">
+  const tarjetasPerfil = (actual, etiquetado) => `
+      <div class="perfiles" role="radiogroup" ${etiquetado}>
         ${Object.entries(PERFILES)
           .map(
             ([id, p]) => `
@@ -73,8 +70,32 @@
           </button>`
           )
           .join('')}
+      </div>`;
+
+  // Sin perfil: las 4 tarjetas. (0.4.8) Con un perfil activo: una fila «Perfil: <nombre>» con
+  // «Cambiar ▾», que despliega las 4 tarjetas (aria-expanded; lo maneja sidepanel.js).
+  const perfiles = (actual, etiqueta = 'Perfil de accesibilidad activo') => {
+    if (!actual || !PERFILES[actual]) {
+      return `
+    <section aria-labelledby="t-perfil">
+      ${titulo(`<span id="t-perfil">${etiqueta}</span>`)}
+      <p class="nota nota-perfiles">Pulsa un perfil para ver sus opciones.</p>
+      ${tarjetasPerfil(null, 'aria-labelledby="t-perfil"')}
+    </section>`;
+    }
+    const p = PERFILES[actual];
+    return `
+    <section class="perfil-actual" aria-label="Perfil de accesibilidad">
+      <div class="perfil-fila">
+        <p class="perfil-nombre" id="t-perfil"><span class="perfil-rotulo">Perfil:</span> <span aria-hidden="true">${p.icono}</span> ${p.nombre}</p>
+        <button type="button" class="btn-cambiar" id="perfil-cambiar" data-accion="perfil-cambiar" aria-expanded="false" aria-controls="perfiles-lista" aria-label="Cambiar de perfil (ahora: ${esc(p.nombre)})">Cambiar <span aria-hidden="true" class="flecha-cambiar">▾</span></button>
+      </div>
+      <div id="perfiles-lista" class="perfiles-lista" hidden>
+        <p class="nota nota-perfiles">Pulsa otro perfil para cambiar, o el activo (✓) para cerrarlo.</p>
+        ${tarjetasPerfil(actual, 'aria-label="Perfiles de accesibilidad"')}
       </div>
     </section>`;
+  };
 
   const guia = (g) =>
     g
@@ -87,14 +108,18 @@
         </div>`
       : '';
 
+  // (0.4.8) Arriba de las herramientas, con «✕ Cerrar resultado» en la cabecera. Al generarse, el
+  // panel se desplaza hasta él y el foco va a su título (tabindex="-1"); el cuerpo se anuncia.
   const resultado = () => `
-    <section id="resultado" class="resultado" hidden aria-live="polite">
-      <div class="resultado-cab"><strong id="resultado-titulo">Resumen</strong></div>
-      <div id="resultado-cuerpo"></div>
+    <section id="resultado" class="resultado" hidden aria-labelledby="resultado-titulo">
+      <div class="resultado-cab">
+        <h2 id="resultado-titulo" class="resultado-titulo" tabindex="-1">Resumen</h2>
+        <button type="button" class="btn-cerrar-res" data-accion="res-cerrar">✕ Cerrar resultado</button>
+      </div>
+      <div id="resultado-cuerpo" aria-live="polite"></div>
       <div class="resultado-pie">
         <button type="button" class="btn-link" data-accion="res-copiar">Copiar</button>
         <button type="button" class="btn-link" data-accion="res-voz">🔊 Escuchar</button>
-        <button type="button" class="btn-link" data-accion="res-cerrar">Cerrar</button>
       </div>
     </section>`;
 
@@ -253,11 +278,11 @@
     return {
       main: `
         ${perfiles('lectura')}
-        ${anuncios()}
-        ${opciones()}
         ${guia(ctx.guia)}
         ${resultado()}
-        ${herramientas('lectura', 'lf')}`,
+        ${herramientas('lectura', 'lf')}
+        ${anuncios()}
+        ${opciones()}`,
       pie: `${restablecer()}${pieInfo()}`
     };
   }
@@ -267,15 +292,15 @@
     return {
       main: `
         ${perfiles('dislexia')}
-        ${anuncios()}
-        ${opciones()}
+        ${guia(ctx.guia)}
+        ${resultado()}
         <section class="tarjeta perfil-en-curso">
           <strong>Perfil Dislexia Friendly en curso</strong>
           <div class="estado-chips" id="chips-dislexia"></div>
         </section>
-        ${guia(ctx.guia)}
-        ${resultado()}
-        ${herramientas('dislexia', 'dx')}`,
+        ${herramientas('dislexia', 'dx')}
+        ${anuncios()}
+        ${opciones()}`,
       pie: `${restablecer()}${pieInfo()}`
     };
   }
@@ -285,17 +310,17 @@
     return {
       main: `
         ${perfiles('tdah')}
-        ${anuncios()}
-        ${opciones()}
         ${guia(ctx.guia)}
+        ${resultado()}
         <section class="tarjeta tarjeta-foco" id="tdah-lectura" aria-live="polite">
           <div class="estado-cab"><strong>🎯 Tu lectura</strong><span class="chip chip-suave" id="foco-tiempo">—</span></div>
           <div class="progreso" aria-hidden="true"><span id="foco-barra"></span></div>
           <p class="estado-texto" id="foco-texto">Lee párrafo a párrafo, sin distracciones.</p>
           <div id="foco-botones"></div>
         </section>
-        ${resultado()}
-        ${herramientas('tdah', 'td')}`,
+        ${herramientas('tdah', 'td')}
+        ${anuncios()}
+        ${opciones()}`,
       pie: `${restablecer()}${pieInfo()}`
     };
   }
@@ -312,8 +337,6 @@
     return {
       main: `
         ${perfiles('contraste')}
-        ${anuncios()}
-        ${opciones()}
         ${guia(ctx.guia)}
         <p class="nota nota-caja">💾 Lo que elijas aquí se guarda solo y se aplica también a Lectura Fácil, Dislexia y Foco TDAH (en la página y en este panel).</p>
         <section class="tarjeta seccion-num">
@@ -372,7 +395,9 @@
           ${toggle('visual.grises', 'Escala de grises', 'Quita los colores de imágenes y fondos')}
         </section>
         ${boton('guardar-tema', '💾 Guardar configuración en el navegador', 'btn-pri btn-ancho')}
-        <div class="botones dos">${boton('deshacer', '↶ Deshacer', 'btn-sec')}${boton('reset', '↺ Restablecer', 'btn-sec')}</div>`,
+        <div class="botones dos">${boton('deshacer', '↶ Deshacer', 'btn-sec')}${boton('reset', '↺ Restablecer', 'btn-sec')}</div>
+        ${anuncios()}
+        ${opciones()}`,
       pie: pieInfo()
     };
   }

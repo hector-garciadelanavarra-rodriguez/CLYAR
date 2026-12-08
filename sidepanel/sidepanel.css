@@ -63,6 +63,8 @@ a { color: var(--azul-2); }
 .btn-activo[data-estado="aplicada"] { background: var(--tarjeta); color: var(--texto); }
 .btn-activo[data-estado="aplicada"]:hover { filter: none; background: var(--azul-claro); }
 .btn-activo:disabled { background: var(--tarjeta); color: var(--texto-2); border-color: var(--borde); cursor: not-allowed; filter: none; }
+/* (0.4.8) Con ratón, sin anillo de foco (doble borde); con teclado (Tab), sí */
+html[data-modo="raton"] .btn-activo:focus-visible { outline: none; }
 
 main { padding: 4px 12px 14px; }
 .titulo-bloque {
@@ -96,6 +98,20 @@ main { padding: 4px 12px 14px; }
 .perfil[aria-checked="true"] { background: var(--acento); border-color: var(--acento); color: #fff; }
 .perfil[aria-checked="true"] small { color: #dbeafe; }
 .perfil[aria-checked="true"] .p-nombre::after { content: '✓'; margin-left: auto; }
+/* (0.4.8) Con un perfil activo: una fila «Perfil: <nombre>» y «Cambiar ▾» (44 px) */
+.perfil-fila {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px;
+  padding: 6px 6px 6px 12px; border-radius: var(--radio); background: var(--tarjeta); border: var(--grosor) solid var(--borde);
+}
+.perfil-nombre { margin: 0; font-weight: 700; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.perfil-rotulo { font-weight: 400; color: var(--texto-2); }
+.btn-cambiar {
+  flex: none; min-width: 44px; min-height: 44px; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+  border: 2px solid var(--acento); background: var(--tarjeta); color: var(--acento); font-weight: 700; white-space: nowrap;
+}
+.btn-cambiar:hover, .btn-cambiar[aria-expanded="true"] { background: var(--azul-claro); }
+.perfiles-lista { margin-top: 8px; }
+.perfiles-lista .nota-perfiles { margin: 0 2px 8px; }
 
 /* ---------- Sin anuncios ---------- */
 .tarjeta-anuncios { display: flex; flex-direction: column; gap: 6px; }
@@ -196,8 +212,15 @@ button.fila:hover { border-color: #93c5fd; }
 .botones.tres { grid-template-columns: 1fr auto 1fr; }
 
 /* ---------- Resultado ---------- */
-.resultado { margin-top: 12px; padding: 12px; border-radius: var(--radio); background: var(--tarjeta); border: 2px solid var(--azul-2); }
-.resultado-cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+/* (0.4.8) Arriba de las herramientas; al desplazarse hasta él, queda bajo la cabecera fija */
+.resultado { margin-top: 12px; padding: 12px; border-radius: var(--radio); background: var(--tarjeta); border: 2px solid var(--azul-2); scroll-margin-top: 76px; }
+.resultado-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+.resultado-titulo { margin: 0; font-size: 1em; font-weight: 700; align-self: center; min-width: 0; overflow-wrap: anywhere; }
+.btn-cerrar-res {
+  flex: none; min-height: 44px; padding: 8px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  border: var(--grosor) solid var(--borde); background: transparent; color: var(--texto); font-weight: 600;
+}
+.btn-cerrar-res:hover { background: var(--azul-claro); }
 #resultado-cuerpo { font-size: 1.05em; line-height: 1.6; }
 #resultado-cuerpo ul, #resultado-cuerpo ol { margin: 6px 0; padding-left: 20px; }
 #resultado-cuerpo li { margin-bottom: 5px; }

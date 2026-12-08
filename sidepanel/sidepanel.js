@@ -402,7 +402,20 @@
     }
   });
 
+  // (0.4.8) Cómo se movió el usuario por última vez (ratón o teclado): con ratón, «Pausar» no pinta
+  // el anillo de foco aunque Chrome marque ese foco como visible en el panel lateral
+  document.addEventListener('pointerdown', () => (document.documentElement.dataset.modo = 'raton'), true);
   document.addEventListener('keydown', (e) => {
+    if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) document.documentElement.dataset.modo = 'teclado';
+  }, true);
+
+  document.addEventListener('keydown', (e) => {
+    // (0.4.8) Escape con la lista de perfiles abierta la pliega y vuelve a «Cambiar»
+    if (e.key === 'Escape' && $('perfiles-lista') && !$('perfiles-lista').hidden) {
+      e.preventDefault();
+      mostrarListaPerfiles(false);
+      return;
+    }
     // Flechas dentro del grupo de paletas (patrón radiogroup de WAI-ARIA)
     const pal = e.target.closest && e.target.closest('[data-paleta]');
     if (pal && ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
@@ -447,6 +460,18 @@
   }
 
   // ================================================================ perfiles
+  function mostrarListaPerfiles(abrir, { foco = true } = {}) {
+    const b = $('perfil-cambiar');
+    const lista = $('perfiles-lista');
+    if (!b || !lista) return;
+    lista.hidden = !abrir;
+    b.setAttribute('aria-expanded', String(abrir));
+    b.querySelector('.flecha-cambiar').textContent = abrir ? '▴' : '▾';
+    if (!foco) return;
+    if (abrir) (lista.querySelector('[data-perfil][aria-checked="true"]') || lista.querySelector('[data-perfil]')).focus();
+    else b.focus();
+  }
+
   async function elegirPerfil(id) {
     // Pulsar otra vez el perfil activo lo cierra: se quitan sus opciones y la página vuelve a su aspecto original
     if (ajustes.profile === id) return cerrarPerfil();
@@ -457,6 +482,9 @@
     await guardar();
     resaltando = false;
     montarVista();
+    // (0.4.8) La vista nueva sale con la lista plegada y el foco vuelve a «Cambiar»
+    const cambiar = $('perfil-cambiar');
+    if (cambiar) cambiar.focus();
     // (0.4.6) Elegir un perfil solo cambia el aspecto: ninguna acción se lanza sola
     toast(`Perfil «${PERFILES[id].nombre}» activado`, 'ok');
     setTimeout(pintarEstado, 1500);
@@ -645,15 +673,23 @@
   }
 
   // origen: { tabId, url, titulo } de la página (null: el resultado no depende de una página)
+  // (0.4.8) Botón que generó el resultado: el foco vuelve a él al cerrarlo
+  let botonDelResultado = null;
   function abrirResultado(titulo, origen = null) {
     const r = $('resultado');
     if (!r) return null;
     origenResultado = origen;
+    const activo = document.activeElement;
+    if (activo && activo !== document.body && !r.contains(activo)) botonDelResultado = activo;
     r.hidden = false;
-    $('resultado-titulo').textContent = titulo;
+    const t = $('resultado-titulo');
+    t.textContent = titulo;
     const c = $('resultado-cuerpo');
     c.innerHTML = '';
-    r.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    // arriba del todo (bajo la cabecera fija: scroll-margin-top en el CSS) y con el foco en el título
+    const suave = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    r.scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'start' });
+    t.focus({ preventScroll: true });
     return c;
   }
   const nodo = (tag, clase, texto) => {
@@ -856,7 +892,14 @@
         pintarControles();
       }),
 
-    'res-cerrar': () => borrarResultado(),
+    'res-cerrar': () => {
+      borrarResultado();
+      const b = botonDelResultado && botonDelResultado.isConnected ? botonDelResultado : document.querySelector('[data-herramienta], .fila');
+      botonDelResultado = null;
+      if (b) b.focus();
+    },
+    // (0.4.8) «Perfil: <nombre> · Cambiar ▾» despliega o pliega las 4 tarjetas
+    'perfil-cambiar': (b) => mostrarListaPerfiles(b.getAttribute('aria-expanded') !== 'true'),
     'res-copiar': async () => {
       await navigator.clipboard.writeText($('resultado-cuerpo').innerText);
       toast('Copiado al portapapeles ✓', 'ok');
