@@ -164,6 +164,46 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - Panel: `textosParaResumir()` manda `{ texto: limpio, lista, apartado }` al resumen corto. El resumen completo (punto 5) usa lo mismo. Stats, foco, voz, partes (`esquema` con `original`), Comparar y Guardar (que solo añade `fuera` a lo que no se resume) no cambian.
   - Comprobado (`getpd.mjs` con la 0.4.8 en un worktree temporal de 4fde85e frente al código actual, `cmp-pd.js`), en `demo/articulo.html`, `demo/referencias-test.html`, Wikipedia (Courtois) y un artículo de marca.com: los mismos bloques (10 / 20 / 101 / 107) y **0 diferencias** en `original`, `adaptado`, `enlaces` y `lista`. `title` igual. `titulo` limpio en los 4. Apartados: 1 / 6 / 19 / 51 (en Marca, los títulos de cada producto). Fuera: 0 / 12 / 67 / 0. 0 errores.
 
+- **Punto 5 · resumen completo en una ventana aparte** (commit «0.4.9 · 5»; `ClyarConfig.version` 10 y huella nueva). Hubo una pausa a mitad del punto (08/12/2026, a petición del usuario), y se reanudó cuando lo dijo el usuario.
+  - `lib/resumen.js` → `resumirCompleto(entrada, { perfil, apartados })`:
+    - devuelve `{ corto, idea, origenIdea, minutos: { original, resumen }, palabras, apartados: [{ titulo, nivel, apartado, p, texto, frases: [{ texto, p }] }], datos }`;
+    - la idea es la del resumen corto; si el corto da «ya es corto», el completo también;
+    - grupos: los apartados (lo que va antes del primer título es «Introducción»); sin títulos, los bloques de `agrupar()` del corto, que se muestran sin título;
+    - apartado principal = el que tiene ≥ `minFrases` (3) frases. Le tocan `round(n × 0,15)` frases (mínimo 1, máximo 3), con `maxTotal` 40 (si se pasa, se recorta primero a los de menos peso);
+    - valor de una frase dentro de su apartado: su `base` + `bonusTematica` (0,15) si abre un párrafo + `bonusContinuidad` (0,1) si comparte nombres o raíces con la anterior elegida del apartado; MMR (lambda 0,7) frente a todo lo elegido, idea incluida;
+    - una frase con anáfora o conector dependiente entra con su anterior del mismo párrafo o no entra. El conector que sobra se quita (`paraMostrar`), salvo si la frase va pegada a su anterior;
+    - techo de 30 palabras (45 si en un apartado no hay ninguna frase de 30 o menos);
+    - **también quedan fuera** (solo en el completo): la primera persona sin comillas (en Courtois, «En ese momento era muy joven, me dejé llevar…» abre un párrafo que sigue una cita del anterior) y las frases con comillas sin cerrar;
+    - «Datos importantes»: primero lo que quitó la compresión; después, solo los datos que salen ≥ 2 veces en el texto, de más a menos repetidos (máximo 12), sin restos de nombres («FC», «SC», o «Standard» si también está «Standard Lieja»). Antes de este filtro, en Courtois salían 20 fechas sueltas;
+    - configuración en `lib/config.js` → `resumen.completo`.
+  - Motor: tarea `resumirCompleto` en `lib/motor.js` y en `TAREAS_MOTOR` de `background.js`. La clave de la caché lleva el hash de `opciones.apartados` (los títulos) cuando los hay.
+  - **Ventana** `resumen/resumen.html|js|css`:
+    - se abre con `ClyarVentanas.abrirVentanaResumen(tabId)` (popup de 520×760, una sola: si ya está abierta, la enfoca y le manda `resumen-cargar`). También existen `ventanaResumenAbierta` y `cerrarVentanaResumen`;
+    - pide los datos con `clyar-inyectar` (sin aplicar ajustes) + `getPageData`; usa los mismos bloques que el corto (fuera `enlaces` y `fuera`, texto `limpio`) y los títulos de `apartados`;
+    - **calcula en la propia ventana**, nunca en la página. El plan decía «lo largo, en el service worker»; no hace falta, porque la ventana es un proceso aparte;
+    - sigue a la pestaña activa (como la de pictogramas) y el resultado va ligado a su página (como el del panel desde la 0.4.8 · B): en otra pestaña, estado neutro «Este resumen es de «título»…» + «▶ Resumir esta página»; si su pestaña navega o se cierra, se borra; «Ir al texto ›» solo actúa en su página (y avisa en las demás);
+    - contenido: «De qué trata», «Lectura de X min en lugar de Y min» (200 palabras por minuto), índice con enlaces, un apartado por sección (con su «Ir al texto ›») y «Datos importantes»;
+    - pie: Copiar, Escuchar todo (`ClyarVoz`, solo voces locales; pasa a «⏹ Parar»), Guardar (descarga un .html con `ClyarExport`, que ahora acepta `apartados` y `minutos`; el formato de antes no cambia) y Cerrar;
+    - aspecto: colores de Alto Contraste si están activos, y letra, tamaño, interlineado y espaciado de `typo`. Lectura Fácil: una frase por línea. Dislexia: «🔊 Escuchar» en cada apartado. Foco TDAH: `<details>` (el primero abierto; marca ▸/▾) y barra de avance con «Apartado n de m»;
+    - controles ≥ 44 px.
+  - **Arreglado de paso (fallo de la 0.4.7)**: «Ir al texto» (`irAParrafo` de `content.js`) dejaba `class=""` en un párrafo que no tenía el atributo, así que desactivar no dejaba el DOM idéntico. Pasaba también desde el panel. Reproducido con `r-destello.mjs`: 0 → 1 elementos con `class=""`; después del arreglo, 0. Ahora se quita el atributo si antes no estaba.
+  - Medido en Node (`completo.js`, perfil LF):
+    - 32 Courtois: 9 apartados → 8 con frases (las 3 frases de «Clubes de formación» no llegan a apartado principal), 2.768 → 326 palabras (11,8 %), 14 → 2 min;
+    - 33: 6 apartados, 16,0 %;
+    - 31 (sin títulos): 5 bloques, 16,3 %;
+    - 26: 15,9 %; 24: 23,1 % (texto corto, con el mínimo de 1 frase por apartado).
+    - Dislexia y TDAH dan las mismas longitudes. Tiempo: 190-250 ms Courtois en frío, 20-50 ms los demás.
+  - Comprobado:
+    - `unit.js` 47/47. Prueba nueva con 32, 33 y 31 en los 3 perfiles: misma idea que el corto, todos los apartados principales cubiertos y con título, orden del texto, 0 palabras nuevas por frase frente a su párrafo, anáforas siempre con su anterior, longitud del 8-25 %, array con títulos = texto con `##`, texto corto → corto.
+    - CDP `r-ventana.mjs`, 0 fallos:
+      - se abre como popup; resumen de `referencias-test` sin referencias ni apartados de cierre, título «Lucas Ferrán», «Ir al texto» por apartado, controles ≥ 44 px, la página no cambia de aspecto;
+      - B activa → oculto y avisa; «Ir al texto» con B activa no carga nada en B; vuelta a A → visible; «Ir al texto» → destello en A; desactivar → DOM idéntico;
+      - TDAH: primero abierto, los demás plegados, «Apartado 1 de 2»; Dislexia: «Escuchar» por apartado y Atkinson (la letra del perfil); Alto Contraste con los colores del tema; sin desborde a 360 y 520 px; navegar en A → se borra;
+      - Wikipedia: con la ventana ya abierta resume la pestaña pedida, 8 apartados y sin referencias;
+      - 0 errores del service worker y de la ventana.
+    - Capturas `r-*.png` en `capturas/` del scratchpad.
+  - **No verificado**: la voz de verdad (Escuchar), la descarga de Guardar y Copiar con el portapapeles real; la ventana abierta desde el panel (punto 6).
+
 ## Versión 0.4.8 (08/12/2026, `manifest.json` 0.4.8) · pendientes de la Fase 1 y fallos vistos en Wikipedia
 - **Estado**: puntos 1, 2, 3, A, B y C, cierre, «ya es corto» y decisiones hechos (commits «0.4.8 · 1/2/3/A/B/C/cierre/ya es corto/decisiones»). Revisada por el usuario; **pendiente de su comprobación en Chrome**; sin tag `p3-evaluacion-2` hasta que lo diga.
 - **Cierre** (commit «0.4.8 · cierre»; sin código): `docs/p3/flujos.md` (0.4.8, fila «Perfil: … Cambiar ▾», resultado arriba con «✕ Cerrar resultado», aviso de «Ir al texto» en otra página, líneas de `sidepanel.js` al día y apartado «Comprobado … 0.4.8»), `autoevaluacion-heuristicas.md` («Qué cambió en la 0.4.8», H8 nueva de severidad 1 propuesta: perfiles plegados tras «Cambiar ▾»; resumen por severidad 0.4.8: 4 de sev. 2, 12 de sev. 1, 2 sin decidir, 1 resuelta en parte, 2 desaparecen), `alcance-version.md` (0.4.8, commit de referencia «0.4.8 · cierre»), `usabilidad/plantilla-informe.md` y `reiniciar.md` (0.4.8), README (versión evaluada 0.4.8). Comprobado: `unit.js` 41/41 (0 palabras prohibidas y 0 datos personales), `contrastes.js` sin fallos, `colores.js` 13/13. Worktree temporal de la 0.4.7 quitado.

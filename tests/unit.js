@@ -625,6 +625,50 @@ prueba('resumen corto: sin títulos, se reparte por bloques de párrafos', () =>
   cierto(r.origen.puntos.every((p, i, a) => i === 0 || a[i - 1] <= p), 'en el orden del texto');
 });
 
+prueba('resumen completo: todos los apartados, en orden, extractivo y sin anáforas sueltas', () => {
+  const R = ctx.ClyarResumen;
+  const palabras = (s) => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+  const ANAF = /^(su|sus|este|esta|esto|estos|estas|él|ella|ellos|ellas|aquel|aquella|dicho|dicha|ese|esa|eso)\b/iu;
+  for (const archivo of ['tests/corpus/32_wiki_courtois.txt', 'tests/corpus/33_reportaje_apartados.txt', 'tests/corpus/31_reportaje_futbolista.txt']) {
+    const txt = leer(archivo);
+    const entrada = apartadosDe(txt);
+    const conTitulos = entrada.some((p) => p.apartado !== null);
+    for (const perfil of ['lectura', 'dislexia', 'tdah']) {
+      const r = R.resumirCompleto(txt, { perfil });
+      const et = `${archivo} ${perfil}`;
+      cierto(!r.corto && r.apartados.length >= 3, `${et}: resumen con apartados`);
+      igual(r.idea, R.resumir(txt, { perfil }).idea, `${et}: la idea es la del resumen corto`);
+      if (conTitulos) {
+        // apartados principales = los de ≥ 3 frases
+        const frasesPor = new Map();
+        entrada.forEach((p) => frasesPor.set(p.apartado, (frasesPor.get(p.apartado) || 0) + N.frases(p.texto).length));
+        const principales = [...frasesPor].filter(([, n]) => n >= 3).map(([a]) => a ?? -1);
+        const cubiertos = new Set(r.apartados.map((a) => a.apartado));
+        cierto(principales.every((a) => cubiertos.has(a)), `${et}: los ${principales.length} apartados principales cubiertos (${cubiertos.size})`);
+        cierto(r.apartados.every((a) => a.titulo), `${et}: cada apartado con su título`);
+      }
+      const ps = r.apartados.flatMap((a) => a.frases.map((f) => f.p));
+      cierto(ps.every((p, i) => i === 0 || ps[i - 1] <= p), `${et}: en el orden del texto`);
+      for (const a of r.apartados) {
+        a.frases.forEach((f, j) => {
+          const orig = new Set(palabras(entrada[f.p].texto));
+          const nuevas = palabras(f.texto).filter((w) => !orig.has(w));
+          cierto(!nuevas.length, `${et}: sin palabras nuevas («${nuevas.join(', ')}» en «${f.texto.slice(0, 60)}»)`);
+          if (ANAF.test(f.texto)) cierto(j > 0 && a.frases[j - 1].p === f.p, `${et}: anáfora con su anterior («${f.texto.slice(0, 50)}»)`);
+        });
+      }
+      const pct = (100 * r.palabras.resumen) / r.palabras.original;
+      cierto(pct >= 8 && pct <= 25, `${et}: longitud ${pct.toFixed(1)} % (8-25 %)`);
+    }
+  }
+  // El formato de la ventana (array con apartado + títulos) da lo mismo que el texto con «##»
+  const txt = leer('tests/corpus/32_wiki_courtois.txt');
+  const titulos = txt.split(/\n+/).filter((l) => /^#{1,6}\s/.test(l)).map((l) => ({ titulo: l.replace(/^#+\s*/, ''), nivel: l.match(/^#+/)[0].length }));
+  igual(R.resumirCompleto(apartadosDe(txt), { perfil: 'lectura', apartados: titulos }).apartados, R.resumirCompleto(txt, { perfil: 'lectura' }).apartados, 'array con apartado y títulos = texto con «##»');
+  // Texto corto: también corto para el completo
+  cierto(R.resumirCompleto('Una frase corta con verbo. Otra frase más.', { perfil: 'lectura' }).corto, 'texto corto → corto');
+});
+
 // ------------------------------------------------------------------ informe
 (async () => {
   await cola;

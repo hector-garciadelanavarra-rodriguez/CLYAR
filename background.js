@@ -399,7 +399,7 @@ importScripts('lib/profiles.js');
 // La página calcula ella misma los textos cortos (un párrafo, una selección). Los largos (la página
 // entera) los manda aquí para no bloquear su hilo principal. Mismo motor, mismo resultado, sin red.
 importScripts('lib/config.js', 'lib/nlp.js', 'lib/mock.js', 'lib/calidad.js', 'lib/resumen.js', 'lib/motor.js');
-const TAREAS_MOTOR = new Set(['simplificar', 'resumir', 'ideaPrincipal', 'ideasClave', 'vocabulario', 'esquema']);
+const TAREAS_MOTOR = new Set(['simplificar', 'resumir', 'resumirCompleto', 'ideaPrincipal', 'ideasClave', 'vocabulario', 'esquema']);
 function alMotor(msg, sendResponse) {
   if (!TAREAS_MOTOR.has(msg.tarea)) {
     sendResponse({ ok: false, error: 'tarea desconocida' });

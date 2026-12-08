@@ -55,6 +55,13 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 - **Tarjeta «Sin anuncios»**: solo el título y el interruptor. Los huecos se limpian siempre que está encendido (ver «Sin anuncios»); «Permitir anuncios en esta web» está en el menú del botón derecho.
 - **Sin tarjeta de estado**: Lectura Fácil y Foco TDAH ya no tienen la tarjeta «Estado del análisis ARASAAC» (nivel, párrafos adaptados, botón de pictogramas). Al simplificar, el panel avisa «Simplificando la página: los párrafos se adaptan según los lees.» y el botón pasa a «↺ Quitar simplificación». La ventana de pictogramas se abre desde «Pictogramas» (desde la 0.4.7, en «Más ayudas»).
 
+## Resúmenes por apartados y resumen completo (versión 0.4.9)
+- **Sin referencias**: al resumir una página se dejan fuera las referencias y notas («Consultado el…», «↑ …»), los apartados «Referencias», «Notas», «Bibliografía», «Enlaces externos», «Véase también» y «Fuentes», las fichas, el índice, los cuadros de navegación y los avisos del sitio. El texto va sin las llamadas «[1]» ni «[editar]». Prueba: `demo/referencias-test.html`.
+- **Frases enteras**: el corte de frases ya no se para en abreviaturas ni iniciales («Sr.», «art.», «p. ej.», «Real Madrid C. F.», «EE. UU.», «a. C.», «J. R. R. Tolkien»). Límite conocido: «… del grupo B. Courtois…» no se corta.
+- **Título de la página sin el nombre del sitio**: «Resumen de «Thibaut Courtois»», no «… - Wikipedia, la enciclopedia libre».
+- **Resumen corto por apartados**: si la página tiene títulos (h2/h3), cada punto sale primero de un apartado distinto, empezando por los de más peso; sin títulos, de partes distintas del texto. Los puntos salen en el orden del texto.
+- **Resumen completo, en una ventana aparte** (`resumen/`): «De qué trata» (la misma idea que el corto), «Lectura de X min en lugar de Y min», el índice de apartados, un párrafo por apartado (de 1 a 3 frases copiadas del original, en su orden) con «Ir al texto ›», y «Datos importantes». Botones Copiar, Escuchar todo (solo voces locales), Guardar (descarga un .html) y Cerrar. Como el resultado del panel, va ligado a su página: en otra pestaña se oculta, si la página cambia se borra, e «Ir al texto» solo actúa en su página. Se ve con la letra y los colores elegidos. En Lectura Fácil, una frase por línea; en Dislexia, «🔊 Escuchar» en cada apartado; en Foco TDAH, apartados plegables (el primero abierto) y «Apartado n de m». No entran frases en primera persona sin comillas ni citas a medias (el autor de la cita está en otra frase).
+
 ## Panel más corto (versión 0.4.8)
 - ~~Perfil en una fila~~: la fila «Perfil: <nombre> · Cambiar ▾» de la 0.4.8 se quitó en la 0.4.9; las 4 tarjetas vuelven a estar siempre a la vista.
 - **Resultados arriba**: el resumen y los demás resultados salen encima de las herramientas, con **«✕ Cerrar resultado»**. Al generarse, el panel se desplaza hasta él y el foco va a su título; al cerrarlo, el foco vuelve al botón que lo pidió.
@@ -80,8 +87,9 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 | `manifest.json` | Configuración de la extensión (Manifest V3) |
 | `background.js` | Inyecta CLYAR en la pestaña donde se pide (única lista de archivos) y lleva el estado de cada pestaña; sitios fijados y arranque automático; atajo de teclado; menú del botón derecho; reglas de anuncios; calcula los textos largos con el motor; busca pictogramas en ARASAAC y guarda sus imágenes |
 | `reglas/` | Lista propia de bloqueo de anuncios (97 dominios de 66 redes publicitarias) para el bloqueo de red de Chrome (`declarativeNetRequest`). Ver `reglas/LEEME.md` |
-| `lib/ventanas.js` | Abre la ventana de pictogramas (una sola) desde el panel o el menú del botón derecho |
+| `lib/ventanas.js` | Abre la ventana de pictogramas (una sola) desde el panel o el menú del botón derecho, y (0.4.9) la del resumen completo |
 | `pictos/` | Ventana aparte con los pictogramas ARASAAC de la página que se está leyendo (no se insertan en el texto) |
+| `resumen/` | (0.4.9) Ventana aparte con el resumen completo de la página, por apartados |
 | `sidepanel/vistas.js` | Plantillas del panel: una vista distinta por perfil (inicio, Lectura Fácil, Dislexia, TDAH, Alto Contraste) |
 | `sidepanel/sidepanel.js` | Lógica común del panel: ajustes, acciones, resúmenes, archivos, historial |
 | `sidepanel/sidepanel.css` | Estilos, con un tema por perfil |
@@ -93,7 +101,7 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 | `content/` | Lo que se hace sobre la página: párrafos adaptados, tarjeta de la selección, resaltado, modo foco, regla, voz, *Restablecer* y *desactivar*. `content/auto.js` solo lo usan los sitios fijados y el arranque automático. `content/anuncios.js` (0.4.6) oculta los huecos de anuncios con «Sin anuncios» encendido, aparte del resto |
 | `lib/motor.js` | Motor de texto: la API común (simplificar, resumir, idea principal, palabras clave, vocabulario, esquema) con caché; lo usan la página, el panel y el service worker |
 | `lib/mock.js` | Algoritmos del motor de texto (TextRank, MMR, cobertura de datos, reglas de Lectura Fácil) |
-| `lib/resumen.js` | (0.4.7) Resumen extractivo por perfil: elige la idea y los puntos entre las frases del texto y solo les quita paréntesis o incisos que sobran |
+| `lib/resumen.js` | (0.4.7) Resumen extractivo por perfil: elige la idea y los puntos entre las frases del texto y solo les quita paréntesis o incisos que sobran. (0.4.9) Reparte los puntos por apartados y hace el resumen completo (`resumirCompleto`) |
 | `lib/nlp.js`, `lib/calidad.js` | Frases, sílabas y verbos; revisión de un texto frente a su original (los usa el resumen desde la 0.4.7) |
 | `lib/config.js` | Configuración fija del motor y de los temas de color (interruptores y `version`, que hay que subir si cambia el resultado del motor) |
 | `lib/voz.js` | Lectura en voz alta solo con voces locales |

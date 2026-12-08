@@ -1712,8 +1712,13 @@
       if (k >= 0) return irA(k);
     }
     p.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // (0.4.9) sin dejar class="" en un párrafo que no tenía el atributo (la página queda idéntica)
+    const sinClase = !p.hasAttribute('class');
     p.classList.add('clyar-destello');
-    setTimeout(() => p.classList.remove('clyar-destello'), 1600);
+    setTimeout(() => {
+      p.classList.remove('clyar-destello');
+      if (sinClase && !p.classList.length) p.removeAttribute('class');
+    }, 1600);
   }
   document.addEventListener('keydown', (e) => {
     if (retirado) return;

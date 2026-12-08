@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resumen completo · CLYAR</title>
+  <link rel="stylesheet" href="resumen.css">
+</head>
+<body>
+  <header class="cab">
+    <img id="logo" src="../img/logo-claro.png" alt="CLYAR · Accesibilidad y lectura fácil" class="logo">
+    <div class="cab-txt">
+      <h1>📖 Resumen completo</h1>
+      <p class="pagina" id="pagina" aria-live="polite">Buscando la página que estás leyendo…</p>
+    </div>
+  </header>
+  <div class="progreso" id="progreso" hidden>
+    <div class="barra" aria-hidden="true"><span id="barra"></span></div>
+    <p class="nota" id="progreso-txt" aria-live="polite"></p>
+  </div>
+
+  <main id="principal" tabindex="-1">
+    <!-- Sin resumen de esta página: qué hacer -->
+    <section id="neutro" class="bloque" hidden>
+      <p id="neutro-txt"></p>
+      <button type="button" class="btn" id="resumir">▶ Resumir esta página</button>
+    </section>
+
+    <p id="cargando" class="nota" role="status" hidden>Resumiendo la página en tu equipo…</p>
+
+    <article id="resumen" hidden aria-labelledby="t-idea">
+      <section class="idea">
+        <h2 id="t-idea">De qué trata</h2>
+        <p id="idea"></p>
+        <p class="nota" id="minutos"></p>
+      </section>
+
+      <nav id="indice" class="bloque" aria-labelledby="t-indice" hidden>
+        <h2 id="t-indice">Apartados</h2>
+        <ol id="indice-lista"></ol>
+      </nav>
+
+      <div id="apartados"></div>
+
+      <section id="datos-sec" class="bloque" hidden aria-labelledby="t-datos">
+        <h2 id="t-datos">Datos importantes</h2>
+        <div id="datos" class="chips"></div>
+      </section>
+
+      <p class="nota">Frases copiadas del texto original, sin palabras nuevas. Procesado en tu equipo.</p>
+    </article>
+  </main>
+
+  <footer class="pie">
+    <button type="button" class="btn-sec" id="copiar" disabled>📋 Copiar</button>
+    <button type="button" class="btn-sec" id="escuchar" disabled>🔊 Escuchar todo</button>
+    <button type="button" class="btn-sec" id="guardar" disabled>💾 Guardar</button>
+    <button type="button" class="btn-sec" id="cerrar">✕ Cerrar</button>
+  </footer>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="../lib/config.js"></script>
+  <script src="../lib/nlp.js"></script>
+  <script src="../lib/mock.js"></script>
+  <script src="../lib/calidad.js"></script>
+  <script src="../lib/resumen.js"></script>
+  <script src="../lib/motor.js"></script>
+  <script src="../lib/voz.js"></script>
+  <script src="../lib/colores.js"></script>
+  <script src="../lib/profiles.js"></script>
+  <script src="../lib/storage.js"></script>
+  <script src="../lib/export.js"></script>
+  <script src="resumen.js"></script>
+</body>
+</html>
