@@ -431,6 +431,36 @@ prueba('compresión: no toca negaciones, cifras en incisos ni frases sin nada qu
   }
 });
 
+// ------------------------------------------------------ techo ampliado (0.4.8)
+prueba('techo ampliado: solo cuando faltan puntos, y la idea no cambia', () => {
+  const R = ctx.ClyarResumen;
+  const largas = [
+    'El cambio más importante de este año afecta al préstamo digital de la biblioteca.',
+    'Hasta ahora cada persona socia podía tener a la vez un máximo de dos libros electrónicos durante catorce días sin posibilidad de renovarlos y muchas novedades tenían listas de espera de varios meses.',
+    'Con el nuevo contrato el catálogo pasará de unos 4.000 a más de 11.000 títulos y se podrán tener hasta cinco préstamos digitales al mismo tiempo durante veintiún días seguidos.',
+    'Por primera vez se incluyen audiolibros y revistas que se podrán leer en el móvil en una tableta o en un lector de libros electrónicos sin instalar ningún programa adicional.',
+    'Para usar el servicio hará falta el carné de la biblioteca y una contraseña que se puede pedir en el mostrador o desde la sede electrónica del ayuntamiento cuando se quiera.',
+    'Las personas que ya tengan cuenta no tendrán que hacer nada porque sus préstamos activos se mantendrán y el nuevo límite se aplicará de forma automática desde el 1 de febrero.'
+  ];
+  const cfg = ctx.ClyarConfig.resumen;
+  const sinAmpliar = (e, perfil) => {
+    const antes = cfg.techoAmpliado;
+    cfg.techoAmpliado = 0;
+    try { return R.resumir(e, { perfil }); } finally { cfg.techoAmpliado = antes; }
+  };
+  const r = R.resumir(largas, { perfil: 'tdah' });
+  const r30 = sinAmpliar(largas, 'tdah');
+  cierto(r30.puntos.length < 3, 'con el techo de 30 debían faltar puntos');
+  igual(r.puntos.length, 3);
+  igual(r.incompleto, false);
+  cierto(r.puntos.some((p) => p.split(/\s+/).length > 30), 'debía entrar alguna frase de más de 30 palabras');
+  cierto(r.puntos.every((p) => p.split(/\s+/).length <= 45), 'ninguna de más de 45');
+  igual(r.idea, r30.idea);
+  // con puntos suficientes, el resultado es el mismo con y sin techo ampliado
+  const t = leer('tests/corpus/26_wiki_cambio_climatico.txt').trim();
+  for (const perfil of ['lectura', 'dislexia', 'tdah']) igual(R.resumir(t, { perfil }), sinAmpliar(t, perfil), perfil);
+});
+
 // ------------------------------------------------------ paridad del panel (0.4.7)
 // Lectura Fácil, Dislexia y Foco TDAH: mismas herramientas, nombres y ajustes; solo cambia el orden.
 const ctxPanel = vm.createContext({ console });

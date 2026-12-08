@@ -12,7 +12,8 @@
 //   - la idea no se repite como punto (solapamiento de palabras de contenido < 60 %);
 //   - 0 puntos que empiezan por un conector que necesita la frase anterior;
 //   - ≥ 90 % de los puntos dentro del tope de palabras del perfil (en noticias y reportajes;
-//     Wikipedia y el resto se dan aparte) y ninguno por encima del techo de 30 palabras;
+//     Wikipedia y el resto se dan aparte) y ninguno por encima del techo de 30 palabras (salvo el techo ampliado de 45 de la 0.4.8,
+//     solo cuando faltan puntos);
 //   - TDAH = 3 puntos exactos (o el aviso «Este texto ya es corto»);
 //   - cobertura de cifras y nombres no peor que la 0.4.6;
 //   - ClyarCalidad.revisar sin problemas graves (cada punto frente a su trozo del original) y
@@ -306,7 +307,7 @@ async function main() {
       'Generado por `node tests/resumen.js --md`. No editar a mano: se reescribe en cada ejecución.',
       '',
       `- Corpus: ${textos.length} textos de \`tests/corpus/\` (ver \`tests/corpus/FUENTES.md\`). «Noticias» = noticias y reportajes (\`deportes_\`, \`general_\`, \`reportaje_\`).`,
-      `- Topes de palabras por punto: Lectura Fácil ${TOPES_PLAN.lectura}, Dislexia ${TOPES_PLAN.dislexia}, Foco TDAH ${TOPES_PLAN.tdah}; techo de ${TECHO} en todos.`,
+      `- Topes de palabras por punto: Lectura Fácil ${TOPES_PLAN.lectura}, Dislexia ${TOPES_PLAN.dislexia}, Foco TDAH ${TOPES_PLAN.tdah}; techo de ${TECHO} en todos; desde la 0.4.8, si salen menos puntos que el mínimo del perfil, los puntos se eligen con el techo ampliado de 45 (la columna «> 30 palabras» los cuenta).`,
       '- «Idea repetida»: un punto comparte ≥ 60 % de las palabras de contenido de la idea.',
       '- «Conector suelto»: el punto empieza por «Pues», «De ahí que», «Por lo que», «Lo que», «Sino», «Mientras que», o por «Aunque / Porque / Ya que / Puesto que / Dado que» sin principal tras una coma.',
       '- «Graves revisar()»: cada punto y la idea frente a su trozo del original (1-3 frases seguidas); un dato que falta no cuenta si está en «Datos importantes».',

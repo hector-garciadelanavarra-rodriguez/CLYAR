@@ -57,7 +57,7 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 
 ## Resumen extractivo y mismo panel en los 3 perfiles de lectura (versión 0.4.7)
 - **El resumen solo copia frases del texto**: no escribe frases nuevas ni cambia palabras. Como mucho quita un paréntesis o un inciso inicial («Nacido en Pamplona (22-6-1996), …, Mikel Merino ha construido…» → «Mikel Merino ha construido…»); lo quitado que tenga cifras o nombres pasa a **«Datos importantes»**. Nunca quita negaciones.
-- **Cada perfil da lo que promete**: Lectura Fácil, idea principal y de 3 a 5 puntos de hasta unas 18 palabras; Dislexia, de 3 a 5 de hasta 20 (a igual valor, la frase con palabras más cortas); Foco TDAH, **3 puntos**. La idea principal no se repite como punto. Ninguna frase de más de 30 palabras entra en el resumen.
+- **Cada perfil da lo que promete**: Lectura Fácil, idea principal y de 3 a 5 puntos de hasta unas 18 palabras; Dislexia, de 3 a 5 de hasta 20 (a igual valor, la frase con palabras más cortas); Foco TDAH, **3 puntos**. La idea principal no se repite como punto. Ninguna frase de más de 30 palabras entra en el resumen, salvo (desde la 0.4.8) cuando así no se llega al mínimo de puntos del perfil: entonces el límite sube a 45 solo para los puntos.
 - **«Este texto ya es corto»**: si el texto tiene pocas frases (las del resumen más una), no se resume.
 - **«Ir al texto ›»** en la idea y en cada punto del resumen de la página: lleva al párrafo de donde sale.
 - Al resumir una página se dejan fuera los bloques que son casi todo enlaces (titulares de otras noticias, «Ofertas. …»).
