@@ -2,9 +2,9 @@
 
 > **Aviso importante.** Esto es una **autoevaluación previa del equipo**, hecha para preparar la evaluación. **No sustituye a la evaluación heurística de los 3 evaluadores expertos** que exige la Práctica 3. Esos evaluadores deben trabajar por separado, sin ver este documento, y sus resultados se juntan después.
 
-- **Versión revisada**: 0.4.7 (tag `p3-evaluacion-2`, que se crea tras la comprobación en Chrome). La autoevaluación de la 0.4.5 (tag `p3-evaluacion`) se puede ver en ese tag.
+- **Versión revisada**: 0.4.8 (tag `p3-evaluacion-2`, que se crea tras la comprobación en Chrome). La autoevaluación de la 0.4.5 (tag `p3-evaluacion`) se puede ver en ese tag.
 - **Tareas**: T1 Resumir un texto seleccionado (README, tarea 1), T2 Simplificar una página web completa (README, tarea 3) y T3 Personalizar los colores y el contraste (README, tarea 5). Los pasos y los mensajes están en [`flujos.md`](flujos.md).
-- **Método**: se recorre cada tarea con las 10 heurísticas de Nielsen (1994). Cada problema se basa en el código o en el comportamiento de la versión 0.4.7 (la 0.4.6 más el resumen y el panel nuevos). Donde solo se ha visto en el código, se indica.
+- **Método**: se recorre cada tarea con las 10 heurísticas de Nielsen (1994). Cada problema se basa en el código o en el comportamiento de la versión 0.4.8 (la 0.4.6 más el resumen y el panel de la 0.4.7 y los ajustes de la 0.4.8). Donde solo se ha visto en el código, se indica.
 - **Severidades**: todas son **propuestas del equipo**. Las marcadas como **PROPUESTA (severidad sin decidir)** las decide el responsable del equipo.
 
 **Escala de severidad (Nielsen)**
@@ -16,6 +16,14 @@
 | 2 | Menor: prioridad baja |
 | 3 | Mayor: prioridad alta |
 | 4 | Catastrófico: hay que arreglarlo antes de entregar |
+
+## Qué cambió en la 0.4.8 (desde la 0.4.7)
+- **Perfil en una fila**: con un perfil elegido, arriba solo queda «Perfil: 📖 Lectura Fácil» y el botón «Cambiar ▾», que despliega las 4 tarjetas (al elegir otra, la lista se pliega y el foco vuelve a «Cambiar»; Escape también la pliega). Las herramientas suben: en Lectura Fácil, la primera pasa de 405 a 173 px desde arriba (panel de 420 px).
+- **T1 · Resultado arriba**: el resumen sale encima de las herramientas, el panel se desplaza hasta él y el foco va a su título («Resumen de tu selección en «título de la página»»). Se cierra con «✕ Cerrar resultado», arriba a la derecha, y el foco vuelve al botón que lo pidió. «Sin anuncios» y «Cuándo se aplica CLYAR» pasan al final.
+- **T1 · Resultado ligado a su página**: si se cambia de pestaña, el resultado se oculta (vuelve al regresar); si la pestaña navega a otra dirección, se borra; «Ir al texto» no actúa en otra página.
+- **T1 · Techo ampliado**: si con frases de hasta 30 palabras no se llega al mínimo de puntos del perfil, se admiten hasta 45 (ver H1).
+- **Dislexia**: «Resumir toda la página» pasa a las herramientas destacadas.
+- Sin efecto en las tareas: los iconos de Wikipedia dibujados con máscara se ven con los temas de color; «⏸ Pausar» no pinta el anillo de foco tras un clic (sí con el teclado).
 
 ## Qué cambió en la 0.4.7 (desde la 0.4.6)
 - **T1 · Resumen extractivo por perfil**: los puntos son frases copiadas del texto (como mucho sin un paréntesis o un inciso inicial; lo quitado con cifras o nombres pasa a «Datos importantes»). Lectura Fácil y Dislexia dan de 3 a 5 puntos; Foco TDAH, 3. La idea principal ya no se repite como punto y ninguna frase de más de 30 palabras entra. Con pocas frases sale «Este texto ya es corto…» en lugar del resumen, y con frases muy largas, una nota.
@@ -52,7 +60,7 @@
 ## H3 · Control y libertad del usuario
 | Tarea | Observación | Sev. | Recomendación |
 |---|---|:-:|---|
-| T1 | El resultado se puede cerrar. En la página hay «Ver original», pero en el resultado del panel no (la selección sigue a la vista en la página). | 1 | Opcional: un «Ver original» también en el panel. |
+| T1 | El resultado se puede cerrar («✕ Cerrar resultado», arriba, en la 0.4.8; el foco vuelve al botón que lo pidió). En la página hay «Ver original», pero en el resultado del panel no (la selección sigue a la vista en la página). | 1 | Opcional: un «Ver original» también en el panel. |
 | T2 | «Ver original» en cada párrafo, el mismo botón («↺ Quitar simplificación»), «↺ Restablecer vista», «⏸ Pausar» y cerrar el perfil devuelven la página tal cual. | 0 | — |
 | T3 | «↶ Deshacer», paso a paso, y «↺ Restablecer». «Guardar configuración» sustituye sin preguntar el «Mi tema» guardado antes (solo hay uno). | 2 | Avisar antes de sustituir «Mi tema» o permitir varios temas propios. |
 
@@ -87,7 +95,8 @@
 ## H8 · Diseño estético y minimalista
 | Tarea | Observación | Sev. | Recomendación |
 |---|---|:-:|---|
-| T1 | La vista de Lectura Fácil (0.4.7) muestra 5 herramientas arriba y 7 plegadas en «Más ayudas», más «Personalizar la lectura». La 0.4.6 quitó la tarjeta de estado y dejó el pie y la tarjeta de anuncios en lo mínimo. | 1 | Vigilar en la prueba si los participantes encuentran «Resumir selección». |
+| T1 | La vista de Lectura Fácil (0.4.7) muestra 5 herramientas arriba y 7 plegadas en «Más ayudas», más «Personalizar la lectura». La 0.4.6 quitó la tarjeta de estado y dejó el pie y la tarjeta de anuncios en lo mínimo. En la 0.4.8 el perfil ocupa una fila y las herramientas quedan a la vista sin desplazarse. | 1 | Vigilar en la prueba si los participantes encuentran «Resumir selección». |
+| T1-T3 | (0.4.8) Para cambiar de perfil hay que pulsar «Cambiar ▾»: las 4 tarjetas ya no están a la vista con un perfil elegido. Lo mismo para cerrar el perfil (pulsar el activo, dentro de la lista). | 1 | Vigilar si alguien busca las tarjetas; el botón dice «Cambiar» y anuncia si está desplegado. |
 | T2 | La tarjeta «Idea clave» y el botón «Ver original» se añaden al texto sin taparlo. | 0 | — |
 | T3 | La sección 1 junta muchas cosas: plantillas, HEX, comprobación, aviso de ajuste, vista previa, paleta de acento y dos interruptores. | 2 | Llevar la paleta y los interruptores a un apartado «Más opciones». |
 
@@ -105,13 +114,13 @@
 
 ---
 
-## Resumen por severidad (0.4.7)
+## Resumen por severidad (0.4.8)
 | Severidad | Nº | Problemas |
 |---|:-:|---|
 | 4 | 0 | — |
 | 3 | 0 | — |
 | 2 | 4 | H3-T3 «Mi tema» sustituido sin aviso; H4-T1 mensaje «simplificarlo» y mínimos distintos; H8-T3 sección 1 muy cargada; H9-T3 error de HEX temporal |
-| 1 | 11 | H1-T2 sin señal de fin; H1 cabecera con la acción y no el estado; H2-T3; H3-T1; H4-T2; H4-T3; H5-T3; H6-T1; H8-T1; H9-T2 motivo de «No disponible» poco visible; H10 guía en el menú del icono |
+| 1 | 12 | H1-T2 sin señal de fin; H1 cabecera con la acción y no el estado; H2-T3; H3-T1; H4-T2; H4-T3; H5-T3; H6-T1; H8-T1; H8 perfiles plegados tras «Cambiar ▾» (0.4.8); H9-T2 motivo de «No disponible» poco visible; H10 guía en el menú del icono |
 | Sin decidir | 2 | **H6-T2 (PROPUESTA)**: encontrar «Simplificar página» ahora que el perfil no simplifica solo; **H1-T1 (PROPUESTA, 0.4.7)**: «Este texto ya es corto» con un solo párrafo |
 | Resueltas en la 0.4.8 | 1 | H1-T1 resumen del apartado sin las frases largas que cuentan los cambios (en parte: entran 2 de las 3) |
 | Desaparecen | 2 | H1-T2 (contador que no se actualizaba) y H2-T2 (nombre «ARASAAC» en la tarjeta de estado), de la 0.4.5: la tarjeta ya no existe |

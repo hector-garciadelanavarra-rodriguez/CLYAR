@@ -19,7 +19,7 @@ Los escenarios se abren **siempre por HTTP local** (`http://localhost:8080/…`)
 1. **Quitar CLYAR**: en `chrome://extensions` (perfil «Pruebas CLYAR»), en la tarjeta de CLYAR, pulsa **Quitar** y confírmalo.
    - Al quitarla, Chrome borra todo lo que CLYAR tenía guardado: ajustes, «Mi tema», guías vistas, último perfil, historial y sitios fijados.
    - Con el primer participante de la sesión, si CLYAR aún no está cargada, empieza en el paso 2.
-2. **Volver a cargarla**: pulsa **Cargar descomprimida** y elige la carpeta del proyecto, la que tiene `manifest.json`. Debe ser la versión del tag `p3-evaluacion-2` (0.4.7). El tag `p3-evaluacion` (0.4.5) es solo un registro.
+2. **Volver a cargarla**: pulsa **Cargar descomprimida** y elige la carpeta del proyecto, la que tiene `manifest.json`. Debe ser la versión del tag `p3-evaluacion-2` (0.4.8). El tag `p3-evaluacion` (0.4.5) es solo un registro.
    - Como la carpeta es la misma, el identificador de la extensión no cambia.
 3. **Fijar el icono**: menú de extensiones (pieza de puzle) → chincheta 📌 junto a CLYAR.
 4. **Comprobar el atajo** (solo si se usa en la prueba): `chrome://extensions/shortcuts` debe mostrar Alt+Mayús+L para CLYAR.
@@ -38,7 +38,7 @@ Si una tarea deja la página muy cambiada y quieres que la siguiente empiece lim
 Esto **no** borra «Mi tema», las guías vistas ni el último perfil: por eso, entre participantes, se quita la extensión.
 
 ## Qué se comprobó (CDP, Chrome for Testing, 03/12/2026)
-- **Con las versiones 0.4.6 y 0.4.7**: los 3 pasos «entre tareas» dejan la página del escenario 2 idéntica a como era antes de usar CLYAR y la pestaña sin aplicar.
+- **Con las versiones 0.4.6, 0.4.7 y 0.4.8**: los 3 pasos «entre tareas» dejan la página del escenario 2 idéntica a como era antes de usar CLYAR y la pestaña sin aplicar.
 
 Con la versión 0.4.5:
 - **Quitar y volver a cargar**: con «Mi tema», las guías vistas y el último perfil guardados, después de quitar la extensión y volver a cargarla el almacenamiento de CLYAR quedó vacío y el identificador era el mismo.

@@ -1,8 +1,8 @@
 # CLYAR · Alcance de la versión que se evalúa (Práctica 3)
 
-- **Versión**: 0.4.7 (`manifest.json`).
+- **Versión**: 0.4.8 (`manifest.json`).
 - **Tag de git `p3-evaluacion-2`**: las sesiones con participantes se hacen con la extensión de ese tag. Para volver a ella: `git checkout p3-evaluacion-2`.
-  - El tag se crea cuando el equipo haya comprobado la versión final en su Chrome (cabecera, pie, «Sin anuncios», ajustes guardados de antes, letras capitulares, y de la 0.4.7 el resumen por perfil y el panel común). Hasta entonces, la versión es la de `main` en el commit «0.4.7 · 5».
+  - El tag se crea cuando el equipo haya comprobado la versión final en su Chrome (cabecera, pie, «Sin anuncios», ajustes guardados de antes, letras capitulares, de la 0.4.7 el resumen por perfil y el panel común, y de la 0.4.8 la fila «Perfil: … Cambiar ▾», el resultado arriba y ligado a su página y los iconos de Wikipedia). Hasta entonces, la versión es la de `main` en el commit «0.4.8 · cierre».
   - **`p3-evaluacion` queda como registro de la 0.4.5** y no se mueve. Sus materiales (flujos y autoevaluación de la 0.4.5) se pueden ver en ese tag.
   - **Si algún participante usara otra versión**, el informe indica la versión de cada uno (ver `usabilidad/plantilla-informe.md`).
   - La Etapa 3 (0.5.0) se hará en una rama aparte, `etapa-3`, y no toca ni `main` ni los tags.
@@ -18,7 +18,8 @@
   - Lectura Fácil, Dislexia y Foco TDAH tienen las mismas 12 herramientas con los mismos nombres: arriba, las de cada perfil («Herramientas»); el resto, plegado en «Más ayudas»; y «Personalizar la lectura», igual en los 3. Alto Contraste es solo visual.
   - Cada perfil tiene su vista y una guía de 4 pasos con «Saltar tutorial». La guía se vuelve a ver con «Ver guía de CLYAR» (botón derecho sobre el icono de CLYAR).
   - Pie: «↺ Restablecer vista» y «🔒 En tu equipo» (en Alto Contraste, «↺ Restablecer» y «↶ Deshacer» van en el cuerpo).
-  - Pulsar otra vez la tarjeta del perfil lo cierra.
+  - (0.4.8) Con un perfil elegido, arriba queda una fila «Perfil: <nombre>» con «Cambiar ▾», que despliega las 4 tarjetas; pulsar la del perfil activo lo cierra.
+  - (0.4.8) Los resultados salen arriba de las herramientas, con «✕ Cerrar resultado»; cada resultado recuerda su página (se oculta en otra pestaña y se borra si la pestaña navega). «Sin anuncios» y «Cuándo se aplica CLYAR» van al final.
 - **A petición, y nada se hace solo**: CLYAR no cambia ninguna página hasta que se pide en esa pestaña, desde el panel, el menú contextual o el atajo Alt+Mayús+L. Elegir un perfil solo cambia el aspecto; simplificar, resumir o marcar palabras se hace al pulsar su botón, y el mismo botón lo quita. Quitar CLYAR deja la página como estaba.
 - **T1 · Resumir la selección**, desde el panel o con el menú contextual:
   - resumen extractivo con la idea principal, los puntos y los datos importantes: solo frases del texto (como mucho sin un paréntesis o un inciso inicial), de 3 a 5 puntos en Lectura Fácil y Dislexia y 3 en Foco TDAH, sin repetir la idea y sin frases de más de 30 palabras (45 desde la 0.4.8 si con 30 no se llega al mínimo de puntos);
@@ -56,6 +57,10 @@
   - la guía solo se vuelve a ver desde el menú del icono;
   - **a observar** (severidad sin decidir): si los participantes encuentran «Simplificar página», ahora que el perfil no simplifica solo; y en T1 (0.4.7), si entienden «Este texto ya es corto» y si el resumen del apartado, sin sus frases más largas, les basta.
 - **Ya no aplican** (eran de la 0.4.5): el contador «Párrafos adaptados» que no se actualizaba y el nombre «Estado del análisis ARASAAC» de la tarjeta de estado. La tarjeta ya no existe.
+
+## Comprobado antes de congelar (08/12/2026, versión 0.4.8)
+- `node tests/unit.js`: 41 de 41 (techo ampliado, estructura del panel, 0 palabras prohibidas y 0 datos personales); `contrastes.js` sin fallos; `colores.js` 13 de 13.
+- Con CDP (Chrome for Testing), versión 0.4.8: las 3 tareas en los escenarios con 0 fallos (30 comprobaciones); fila de perfil, resultado arriba y foco con teclado en los 4 perfiles a 320 y 420 px (85 comprobaciones); resultado ligado a su página (12); iconos de máscara en la demo y en Wikipedia; estilos calculados de las demos iguales a la 0.4.7 salvo los 3 iconos de máscara nuevos de la demo (21 casos, 1533 elementos).
 
 ## Comprobado antes de congelar (08/12/2026, versión 0.4.7)
 - `node tests/unit.js`: 39 de 39 (compresión del resumen, paridad del panel, 0 palabras prohibidas y 0 datos personales).
