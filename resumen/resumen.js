@@ -10,6 +10,7 @@
   const $ = (id) => document.getElementById(id);
   const NO_APTA = 'Esta página no se puede resumir (páginas internas de Chrome, PDF o pestañas vacías). Abre una noticia o un artículo.';
   const MSG_CORTO = 'Este texto ya es corto: se entiende mejor leyéndolo entero.';
+  const MSG_POCAS = 'Este texto tiene pocas frases: el «📰 Resumen corto» del panel ya recoge sus ideas.';
 
   let ajustes = await ClyarStorage.leerAjustes();
   let origen = null; // { tabId, windowId, url sin «#», titulo }
@@ -183,14 +184,15 @@
     $('indice-lista').innerHTML = '';
     $('datos').innerHTML = '';
     if (res.corto) {
-      $('idea').textContent = MSG_CORTO;
+      $('idea').textContent = res.motivo === 'pocas' ? MSG_POCAS : MSG_CORTO;
       $('minutos').textContent = '';
       $('indice').hidden = true;
       $('datos-sec').hidden = true;
       return;
     }
     $('idea').textContent = res.idea;
-    $('minutos').textContent = `Lectura de ${res.minutos.resumen} min en lugar de ${res.minutos.original} min.`;
+    // con textos de 1-2 minutos los minutos no dicen nada («1 min en lugar de 1 min»): se dan las palabras
+    $('minutos').textContent = res.minutos.original > res.minutos.resumen ? `Lectura de ${res.minutos.resumen} min en lugar de ${res.minutos.original} min.` : `${res.palabras.resumen} palabras en lugar de ${res.palabras.original}.`;
     const conTitulos = res.apartados.some((a) => a.titulo);
     $('indice').hidden = !conTitulos || res.apartados.length < 2;
     const tdah = perfil() === 'tdah';

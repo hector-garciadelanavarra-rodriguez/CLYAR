@@ -225,6 +225,27 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
     - 0 errores en el panel y en el service worker.
     - Capturas `p6-<perfil>-<ancho>.png` en `capturas/` del scratchpad.
   - **No verificado**: el panel lateral real (se probó como ventana) y la ventana emergente sobre el panel en el Chrome del usuario.
+- **Punto 7 · pruebas y medidas** (commit «0.4.9 · 7»; **`manifest.json` 0.4.9**, relevo de versiones por el `content.js` del punto 5; `ClyarConfig.version` 11 y huella nueva):
+  - **Cambios que salieron de las medidas**:
+    - `lib/calidad.js` → `NEGACIONES` ya no cuenta «no obstante» (es un conector adversativo). En el resumen completo del 32, «No obstante, el mismo día…» sin el conector salía como `negacion_perdida`. Prueba en `unit.js`: quitar «No obstante,» no es negación perdida; quitar un «no», sí.
+    - `resumirCompleto`: con menos de `resumen.completo.minFrasesTexto` (12) frases devuelve `{ corto: true, motivo: 'pocas' }`. En esos textos (5-9 frases) el completo era la idea + 1 frase, más corto que el resumen corto (30-61 % del texto). La ventana dice: «Este texto tiene pocas frases: el «📰 Resumen corto» del panel ya recoge sus ideas.» (`motivo: 'corto'` es el «ya es corto» de siempre). También le pasa a `demo/articulo.html` (10 frases).
+    - La ventana y el .html guardado dan las palabras en vez de los minutos cuando los minutos coinciden («72 palabras en lugar de 246.»; antes salía «1 min en lugar de 1 min»).
+  - `tests/resumen.js` → `RESUMEN.md`:
+    - columnas nuevas en el corto: «Citas o notas» y «Cortes en abreviatura» (idea o puntos que acaban en «Sr.», «art.», «p.» o una inicial sola). El código actual da 0 y 0 en los 3 perfiles; **la 0.4.6 de referencia da 5 cortes**, lo que prueba el arreglo del punto 2;
+    - tabla nueva del resumen completo (solo el código actual), en los 3 perfiles: 5 textos resumidos y 29 «ya es corto» o «pocas»; apartados principales cubiertos 14/14; en orden 5/5; anáforas sin su anterior 0; palabras añadidas 0; graves 0; citas 0; cortes 0; longitud media 16,6 % (11,8-23,1); **en el 10-20 %, 4 de 5** (el 24, Wikipedia de 14 frases, queda en 23,1 %);
+    - el resumen corto no cambia con el arreglo de `calidad.js`; la 0.4.6 de referencia pasa de 18 a 17 graves, porque el instrumento ya no cuenta «no obstante».
+  - `RESULTADOS.md` regenerado: solo cambian «Problemas revisar()» (26 → 25 en LF, en la base y en el código actual, por el instrumento) y los tiempos.
+  - `tests/REVISION_MANUAL.md` (nuevo): los 5 resúmenes completos (32, 33, 31, 26 y 24, perfil LF) con casillas del 1 al 5 para «Se entiende» y «Tiene todas las ideas». Lo puntúa el usuario. Se generó con `revision-manual.js` (scratchpad); no se regenera solo.
+  - **Hallazgos sin cambiar**:
+    - la idea del 26 («No debemos olvidar el enorme flujo de datos…») es floja: la elige el resumen corto, con las reglas de la 0.4.8;
+    - en el 26, «estos indicadores» a mitad de frase remite a una frase que no entra;
+    - en el 31, «Desde entonces no ha salido del once.» va justo después de la frase del debut (se entiende), pero no está entre las anáforas que se vigilan.
+  - **CDP**:
+    - `r-perf.mjs` (artículo de 5.000 palabras de la 0.4.5 y Wikipedia Courtois, 3 rondas): **0 tareas de más de 50 ms en la página** al pedir el resumen completo. En la ventana, una tarea de 198-245 ms (artículo) y 110-117 ms (Wikipedia), que es el cálculo, en su propio proceso, con «Resumiendo la página en tu equipo…» a la vista. Listo en 0,4-0,9 s; artículo de 25 → 4 min, Courtois de 14 → 2 min;
+    - `r-ventana.mjs` y `p6-panel.mjs`: 0 fallos.
+  - **Regresiones, todas sin fallos**: `unit.js` 48/48, `contrastes.js` y `colores.js` 13/13, `test-c` 67, `d-check` 38, `a-check` 19, `b-check` 14, `f-check f2,f3` 58, `b-origen` 12, `c-panel` 85, `p3-escenarios` 30, `p4-panel` 29, `w-check` 34. En los registros, algunos salen duplicados.
+    - `test-igual.mjs` (modo `046F`) frente a la 0.4.8 (worktree temporal de 4fde85e): **21 casos, 1.533 elementos, 0 diferencias**, 0 errores. Worktree quitado.
+  - **No verificado**: la voz, la descarga y el portapapeles de la ventana; el panel lateral real; nada en el Chrome del usuario.
 
 ## Versión 0.4.8 (08/12/2026, `manifest.json` 0.4.8) · pendientes de la Fase 1 y fallos vistos en Wikipedia
 - **Estado**: puntos 1, 2, 3, A, B y C, cierre, «ya es corto» y decisiones hechos (commits «0.4.8 · 1/2/3/A/B/C/cierre/ya es corto/decisiones»). Revisada por el usuario; **pendiente de su comprobación en Chrome**; sin tag `p3-evaluacion-2` hasta que lo diga.

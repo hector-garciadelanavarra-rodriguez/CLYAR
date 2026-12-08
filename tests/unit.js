@@ -684,6 +684,13 @@ prueba('resumen completo: todos los apartados, en orden, extractivo y sin anáfo
   igual(R.resumirCompleto(apartadosDe(txt), { perfil: 'lectura', apartados: titulos }).apartados, R.resumirCompleto(txt, { perfil: 'lectura' }).apartados, 'array con apartado y títulos = texto con «##»');
   // Texto corto: también corto para el completo
   cierto(R.resumirCompleto('Una frase corta con verbo. Otra frase más.', { perfil: 'lectura' }).corto, 'texto corto → corto');
+  // Con menos de 12 frases el completo sería la idea y una frase: «pocas» (el corto ya lo recoge)
+  const ficha = R.resumirCompleto(leer('tests/corpus/19_ficha_auriculares.txt'), { perfil: 'lectura' });
+  cierto(ficha.corto && ficha.motivo === 'pocas', `texto de 5 frases → pocas (${ficha.motivo})`);
+  // «No obstante» no es una negación: quitarlo no es «negación perdida»; quitar un «no», sí
+  const C = ctx.ClyarCalidad;
+  cierto(!C.revisar('No obstante, el club fichó al portero en 2011.', 'El club fichó al portero en 2011.', 'lectura').problemas.some((p) => p.tipo === 'negacion_perdida'), '«No obstante» no cuenta como negación');
+  cierto(C.revisar('El club no fichó al portero en 2011.', 'El club fichó al portero en 2011.', 'lectura').problemas.some((p) => p.tipo === 'negacion_perdida'), 'un «no» quitado sí es negación perdida');
 });
 
 // ------------------------------------------------------------------ informe

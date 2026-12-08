@@ -164,6 +164,12 @@ function demo(id, archivo) {
 
 const textoPunto = (p) => (typeof p === 'string' ? p : p && p.texto) || '';
 
+// (0.4.9) Restos de referencias y notas («Consultado el…», «↑», «[1]», «[editar]», «Archivado desde»)
+const CITA = /Consultado el|Archivado desde|↑|\[\d+\]|\[editar\]/;
+// (0.4.9) Frase que acaba en una abreviatura o en una inicial sola: posible corte en mal sitio
+// («… del Real Madrid C.»). Algunas son finales de frase de verdad («la vitamina C.»): se listan.
+const CORTE_ABREV = /(^|[^\p{L}])(Sr|Sra|Srta|Dr|Dra|Dña|Ud|Uds|Vd|art|pág|págs|vol|aprox|núm|cap|fig|tel|ej|p|\p{Lu})\.$/u;
+
 // ------------------------------------------------------------- medir
 function medirUno(t, r, perfil, tope) {
   const corto = !!(r && r.corto);
@@ -198,6 +204,8 @@ function medirUno(t, r, perfil, tope) {
     enOrden: !!(r && r.origen && r.origen.puntos.every((p, i, a) => i === 0 || a[i - 1] <= p)),
     apartadosTexto: t.apartados || 0,
     apartadosPuntos: t.apartados && r && r.origen ? new Set(r.origen.puntos.map((p) => t.entrada[p].apartado)).size : 0,
+    citas: [idea, ...puntos].filter((p) => CITA.test(p)).length,
+    cortes: [idea, ...puntos].filter((p) => CORTE_ABREV.test(p.trim())),
     salida: { idea, puntos, datos: (r && r.datos) || [] }
   };
 }
@@ -252,7 +260,69 @@ function agregar(filas, perfil, base) {
     'Palabras añadidas': String(sumar(filas, (f) => f.anadidas.length)),
     // (0.4.9) Solo tiene sentido en el código actual (la 0.4.6 no da el origen de los puntos)
     'Puntos en orden': con.some((f) => f.conOrigen) ? `${con.filter((f) => f.enOrden).length}/${con.length}` : '—',
-    'Puntos de ≥ 3 apartados': con.some((f) => f.conOrigen) ? `${con.filter((f) => f.apartadosTexto >= 3 && f.apartadosPuntos >= 3).length}/${con.filter((f) => f.apartadosTexto >= 3).length}` : '—'
+    'Puntos de ≥ 3 apartados': con.some((f) => f.conOrigen) ? `${con.filter((f) => f.apartadosTexto >= 3 && f.apartadosPuntos >= 3).length}/${con.filter((f) => f.apartadosTexto >= 3).length}` : '—',
+    'Citas o notas': String(sumar(con, (f) => f.citas)),
+    'Cortes en abreviatura': String(sumar(con, (f) => f.cortes.length))
+  };
+}
+
+// ------------------------------------------------------------- resumen completo (0.4.9)
+// Cada texto con el resumen completo del código actual: apartados principales cubiertos (los de
+// ≥ 3 frases), orden, anáforas sin su anterior, palabras que no están en su párrafo, graves de
+// revisar() frente a las frases del original, citas, cortes en abreviatura y longitud.
+const ANAFORA_C = /^[«"“]?(esto|esta|este|estos|estas|eso|esa|ese|dicho|dicha|él|ella|ellos|ellas|su|sus|aquel|aquella)(?![\p{L}])/iu;
+function medirCompleto(t, r, perfil) {
+  const entrada = t.entrada || t.texto.split(/\n+/).filter((l) => l.trim()).map((texto) => ({ texto }));
+  const parrafo = (p) => (typeof entrada[p] === 'string' ? entrada[p] : entrada[p].texto);
+  if (!r || r.corto) return { corto: true };
+  // apartados principales del texto (sin títulos: no se mide la cobertura)
+  let principales = null;
+  if (t.apartados) {
+    const n = new Map();
+    entrada.forEach((e) => n.set(e.apartado ?? -1, (n.get(e.apartado ?? -1) || 0) + frasesNLP(e.texto).length));
+    principales = [...n].filter(([, k]) => k >= 3).map(([a]) => a);
+  }
+  const cubiertos = new Set(r.apartados.map((a) => a.apartado));
+  const frases = r.apartados.flatMap((a) => a.frases.map((f, j) => ({ ...f, ant: j > 0 ? a.frases[j - 1] : null })));
+  const ps = frases.map((f) => f.p);
+  const fo = frasesNLP(t.texto);
+  const anadidas = frases.flatMap((f) => {
+    const orig = new Set(tokens(parrafo(f.p)));
+    return tokens(f.texto).filter((w) => !orig.has(w));
+  });
+  const textos = [r.idea, ...frases.map((f) => f.texto)];
+  return {
+    corto: false,
+    principales: principales ? principales.length : 0,
+    cubiertos: principales ? principales.filter((a) => cubiertos.has(a)).length : 0,
+    enOrden: ps.every((p, i) => i === 0 || ps[i - 1] <= p),
+    anaforas: frases.filter((f) => ANAFORA_C.test(f.texto) && !(f.ant && f.ant.p === f.p)).length,
+    anadidas,
+    graves: textos.flatMap((p) => revisarPunto(p, fo, r.datos, perfil)),
+    citas: textos.filter((p) => CITA.test(p)).length,
+    cortes: textos.filter((p) => CORTE_ABREV.test(p.trim())),
+    pct: (100 * r.palabras.resumen) / r.palabras.original,
+    minutos: r.minutos,
+    apartados: r.apartados.length
+  };
+}
+function agregarCompleto(filas) {
+  const con = filas.filter((f) => !f.corto);
+  const conAp = con.filter((f) => f.principales);
+  const pcts = con.map((f) => f.pct);
+  return {
+    'Textos resumidos': String(con.length),
+    '«Ya es corto»': String(filas.length - con.length),
+    'Apartados principales cubiertos': conAp.length ? `${sumar(conAp, (f) => f.cubiertos)}/${sumar(conAp, (f) => f.principales)}` : '—',
+    'En orden': `${con.filter((f) => f.enOrden).length}/${con.length}`,
+    'Anáforas sin su anterior': String(sumar(con, (f) => f.anaforas)),
+    'Palabras añadidas': String(sumar(con, (f) => f.anadidas.length)),
+    'Graves revisar()': String(sumar(con, (f) => f.graves.length)),
+    'Citas o notas': String(sumar(con, (f) => f.citas)),
+    'Cortes en abreviatura': String(sumar(con, (f) => f.cortes.length)),
+    'Longitud media %': (sumar(con, (f) => f.pct) / Math.max(1, con.length)).toFixed(1),
+    'Longitud mín.-máx. %': pcts.length ? `${Math.min(...pcts).toFixed(1)}-${Math.max(...pcts).toFixed(1)}` : '—',
+    'En 10-20 %': `${pcts.filter((p) => p >= 10 && p <= 20).length}/${con.length}`
   };
 }
 
@@ -288,6 +358,28 @@ async function main() {
   }
   console.log(`\n== Resumen por perfil · ${textos.length} textos (noticias y reportajes: ${textos.filter((t) => t.tipo === 'noticia').length}, Wikipedia: ${textos.filter((t) => t.tipo === 'wiki').length}, otros: ${textos.filter((t) => t.tipo === 'otros').length})`);
   console.table(Object.fromEntries(filas.map(({ c, perfil, a }) => [`${c.id}·${perfil}`, a])));
+
+  // (0.4.9) Resumen completo, solo con el código actual
+  const actual = CONFIGURACIONES.find((c) => c.id === 'actual');
+  const ctxC = nuevoContexto(actual.scripts);
+  const filasC = [];
+  const detalleC = {};
+  for (const perfil of PERFILES) {
+    const medidas = [];
+    for (const t of textos) {
+      const r = (await ctxC.ClyarMotor.resumirCompleto(t.entrada || t.texto, { perfil })).resultado;
+      const m = medirCompleto(t, r, perfil);
+      medidas.push(m);
+      if (!m.corto) detalleC[`${perfil}·${t.id}`] = m;
+    }
+    filasC.push({ c: actual, perfil, a: agregarCompleto(medidas) });
+  }
+  console.log('\n== Resumen completo (código actual)');
+  console.table(Object.fromEntries(filasC.map(({ perfil, a }) => [perfil, a])));
+  const avisos = Object.entries(detalleC).filter(([, m]) => m.cortes.length || m.anadidas.length || m.graves.length || m.anaforas || m.citas);
+  for (const [k, m] of avisos) console.log(`  ${k}: cortes ${m.cortes.join(' / ')} · añadidas ${m.anadidas.join(' ')} · graves ${m.graves.map((g) => g.tipo).join(', ')} · anáforas ${m.anaforas} · citas ${m.citas}`);
+  for (const { c, r } of resultados.filter((x) => x.c.id === 'actual'))
+    for (const perfil of PERFILES) for (const f of r[perfil]) if (f.cortes && f.cortes.length) console.log(`  corto ${perfil}·${f.id}: posible corte: ${f.cortes.join(' / ')}`);
 
   // Detalle de lo que falla en la configuración actual
   const act = resultados.find((x) => x.c.id === 'actual');
@@ -337,9 +429,11 @@ async function main() {
       '- «Palabras añadidas»: palabras del resumen que no están en el original (un resumen extractivo debe dar 0).',
       '- (0.4.9) «Puntos en orden»: textos resumidos cuyos puntos van en el orden del texto. «Puntos de ≥ 3 apartados»: de los textos con 3 o más apartados (líneas «## Título» en el corpus), cuántos tienen puntos de al menos 3 apartados distintos.',
       '- La cobertura de cifras y nombres («Cobertura»: solo idea y puntos; «Cob. con datos»: además «Datos importantes», como la nota «Se conservan X de Y» del panel) se mide siempre con las entidades de la 0.4.6 y solo en los textos que se resumen; «Cobertura 0.4.6 %» es la de la 0.4.6 en esos mismos textos.',
+      '- (0.4.9) «Citas o notas»: idea o puntos con «Consultado el», «Archivado desde», «↑», «[1]» o «[editar]». «Cortes en abreviatura»: idea o puntos que acaban en una abreviatura («Sr.», «art.», «p.») o una inicial sola («C.»); algunas son finales de verdad.',
+      '- (0.4.9) Resumen completo (`ClyarResumen.resumirCompleto`, solo el código actual): «Apartados principales cubiertos» = apartados con ≥ 3 frases que tienen párrafo en el resumen (textos con «## Título»); «Anáforas sin su anterior» = frases que empiezan por «Este», «Su», «Él»… sin la frase anterior de su párrafo delante; «Palabras añadidas» = palabras de una frase que no están en su párrafo; «Graves revisar()» = idea y cada frase frente al original; longitud = palabras del resumen (idea + apartados) / palabras del texto.',
       ''
     ];
-    fs.writeFileSync(destino, [...cab, tablaMd('Resumen (idea + puntos) por perfil', filas)].join('\n'), 'utf8');
+    fs.writeFileSync(destino, [...cab, tablaMd('Resumen (idea + puntos) por perfil', filas), tablaMd('Resumen completo por perfil', filasC)].join('\n'), 'utf8');
     console.log('\nEscrito', path.relative(RAIZ, destino));
   }
 }
