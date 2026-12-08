@@ -22,7 +22,7 @@
   - (0.4.8) Los resultados salen arriba de las herramientas, con «✕ Cerrar resultado»; cada resultado recuerda su página (se oculta en otra pestaña y se borra si la pestaña navega). «Sin anuncios» y «Cuándo se aplica CLYAR» van al final.
 - **A petición, y nada se hace solo**: CLYAR no cambia ninguna página hasta que se pide en esa pestaña, desde el panel, el menú contextual o el atajo Alt+Mayús+L. Elegir un perfil solo cambia el aspecto; simplificar, resumir o marcar palabras se hace al pulsar su botón, y el mismo botón lo quita. Quitar CLYAR deja la página como estaba.
 - **T1 · Resumir la selección**, desde el panel o con el menú contextual:
-  - resumen extractivo con la idea principal, los puntos y los datos importantes: solo frases del texto (como mucho sin un paréntesis o un inciso inicial), de 3 a 5 puntos en Lectura Fácil y Dislexia y 3 en Foco TDAH, sin repetir la idea y sin frases de más de 30 palabras (45 desde la 0.4.8 si con 30 no se llega al mínimo de puntos);
+  - resumen extractivo con la idea principal, los puntos y los datos importantes: solo frases del texto (como mucho sin un paréntesis o un inciso inicial), de 3 a 5 puntos en Lectura Fácil y Dislexia y 3 en Foco TDAH, sin repetir la idea y sin frases de más de 30 palabras, con una excepción (0.4.8): si con ese límite no se llega al mínimo de puntos del perfil, sube a 45 solo para los puntos;
   - «Este texto ya es corto…» si el texto tiene pocas frases (desde la 0.4.8, sin contar los rótulos como «Artículo 1.»), y una nota si tiene frases muy largas;
   - nota de cuántas cifras y nombres del original se conservan;
   - aviso si la selección es muy corta o si falta.
@@ -55,6 +55,8 @@
   - la sección 1 de Alto Contraste está muy cargada;
   - sin la tarjeta de estado, no hay señal de cuándo está adaptada toda la página, y el motivo de «— No disponible» solo se lee al pulsar;
   - la guía solo se vuelve a ver desde el menú del icono;
+  - (0.4.8) con un perfil elegido, las tarjetas de perfil quedan plegadas tras «Cambiar ▾» (severidad 1);
+  - **límite conocido de T1** (0.4.8): en el escenario 1, con el apartado entero de «Préstamo digital», la frase de los audiolibros y revistas (36 palabras) no entra en el resumen: no tiene cifras ni nombres y vale menos que las otras. Se deja así (decisión del 08/12/2026);
   - **a observar** (severidad sin decidir): si los participantes encuentran «Simplificar página», ahora que el perfil no simplifica solo; y en T1 (0.4.7), si entienden «Este texto ya es corto» y si el resumen del apartado, sin sus frases más largas, les basta.
 - **Ya no aplican** (eran de la 0.4.5): el contador «Párrafos adaptados» que no se actualizaba y el nombre «Estado del análisis ARASAAC» de la tarjeta de estado. La tarjeta ya no existe.
 
