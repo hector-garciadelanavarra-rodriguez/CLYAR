@@ -1,0 +1,303 @@
+#!/usr/bin/env node
+// CLYAR - criterios del resumen por perfil (0.4.7) sobre el corpus (tests/corpus).
+// Sin dependencias: solo módulos de Node (fs, path, vm).
+//
+// Uso:
+//   node tests/resumen.js                  -> tabla por configuración y perfil
+//   node tests/resumen.js --md             -> además reescribe tests/RESUMEN.md
+//   node tests/resumen.js --detalle 26,31  -> salida de esos textos con cada perfil
+//   node tests/resumen.js --solo actual    -> solo esas configuraciones
+//
+// Criterios (plan de la Fase 1):
+//   - la idea no se repite como punto (solapamiento de palabras de contenido < 60 %);
+//   - 0 puntos que empiezan por un conector que necesita la frase anterior;
+//   - ≥ 90 % de los puntos dentro del tope de palabras del perfil (en noticias y reportajes;
+//     Wikipedia y el resto se dan aparte) y ninguno por encima del techo de 30 palabras;
+//   - TDAH = 3 puntos exactos (o el aviso «Este texto ya es corto»);
+//   - cobertura de cifras y nombres no peor que la 0.4.6;
+//   - ClyarCalidad.revisar sin problemas graves (cada punto frente a su trozo del original) y
+//     0 palabras que no estén en el original.
+// El instrumento de medida es siempre el mismo (entidades y cobertura de la 0.4.6, lib/nlp.js y
+// lib/calidad.js), para que las configuraciones se comparen con la misma vara.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const RAIZ = path.join(__dirname, '..');
+const leer = (p) => fs.readFileSync(path.join(RAIZ, p), 'utf8');
+
+// Perfiles y topes del plan. Si lib/config.js ya trae resumen.perfiles, mandan sus valores.
+const PERFILES = ['lectura', 'dislexia', 'tdah'];
+const TOPES_PLAN = { lectura: 18, dislexia: 20, tdah: 18 };
+const TECHO = 30;
+
+// Scripts de lib/ que se inyectan en la página (misma lista que la extensión: background.js)
+function scriptsDeLaExtension() {
+  const m = /const ARCHIVOS_JS = (\[[^\]]*\])/.exec(leer('background.js'));
+  if (!m) throw new Error('No se encuentra ARCHIVOS_JS en background.js');
+  return JSON.parse(m[1].replace(/'/g, '"')).filter((s) => s.startsWith('lib/'));
+}
+
+const CONFIGURACIONES = [
+  {
+    id: 'base046',
+    nombre: 'Resumen 0.4.6',
+    scripts: ['lib/config.js', 'tests/baseline/mock-0.4.6.js'],
+    // En la 0.4.6 el motor no pasaba las opciones: el perfil no cambiaba nada
+    resumir: async (ctx, texto) => ctx.ClyarMock.resumirCompleto(texto)
+  },
+  {
+    id: 'actual',
+    nombre: 'Código actual',
+    scripts: scriptsDeLaExtension(),
+    // Como el panel: el texto de la página con un párrafo por línea, a través del motor
+    resumir: async (ctx, texto, perfil) => (await ctx.ClyarMotor.resumir(texto, { perfil })).resultado
+  }
+];
+
+function nuevoContexto(scripts) {
+  const ctx = vm.createContext({ console, performance, structuredClone, setTimeout, clearTimeout });
+  for (const s of scripts) vm.runInContext(leer(s), ctx, { filename: s });
+  return ctx;
+}
+
+// ---------------------------------------------------------- instrumento
+const INST = nuevoContexto(['lib/config.js', 'tests/baseline/mock-0.4.6.js', 'lib/nlp.js', 'lib/calidad.js']);
+const cobertura = (o, s) => INST.ClyarMock.cobertura(o, s);
+const frasesNLP = (t) => INST.ClyarNLP.frases(t);
+const normal = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+// Un resumen deja fuera, por definición, datos y negaciones de las frases que no elige: por eso
+// cada punto se revisa frente a SU trozo del original (1 a 3 frases seguidas que más lo cubren).
+// Un dato que falta en el punto no cuenta si está en «Datos importantes».
+function fuenteDe(punto, frasesOriginal) {
+  const tp = tokens(punto);
+  if (!tp.length) return '';
+  let mejor = { cob: -1, n: 9, ventana: '' };
+  for (let i = 0; i < frasesOriginal.length; i++) {
+    for (let n = 1; n <= 3 && i + n <= frasesOriginal.length; n++) {
+      const ventana = frasesOriginal.slice(i, i + n).join(' ');
+      const tv = new Set(tokens(ventana));
+      const cob = tp.filter((w) => tv.has(w)).length / tp.length;
+      // gana la que más cubre; a igual cobertura, la más corta
+      if (cob > mejor.cob + 1e-9 || (Math.abs(cob - mejor.cob) <= 1e-9 && n < mejor.n)) mejor = { cob, n, ventana };
+    }
+  }
+  return mejor.ventana;
+}
+function revisarPunto(punto, frasesOriginal, datos, perfil) {
+  const fuente = fuenteDe(punto, frasesOriginal);
+  if (!fuente) return [];
+  const enDatos = new Set(datos.map(normal));
+  return INST.ClyarCalidad.revisar(fuente, punto, perfil).problemas.filter((p) => {
+    if (!p.grave) return false;
+    if (p.tipo !== 'datos_perdidos') return true;
+    return INST.ClyarMock.cobertura(fuente, punto).faltan.some((e) => !enDatos.has(normal(e)));
+  });
+}
+
+const tokens = (s) => (String(s).toLowerCase().match(/[\p{L}]+|\d+/gu) || []);
+const contarPalabras = (s) => String(s).split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w)).length;
+const VACIAS = new Set('para pero porque como cuando donde desde hasta entre sobre tras según durante mientras aunque este esta estos estas ese esa esos esas aquel aquella todo todos toda todas otro otra otros otras sido había habían están está tiene tienen hace hacer puede pueden también además muy más menos solo sólo cada unos unas'.split(' '));
+const contenido = (s) => new Set(tokens(s).filter((w) => w.length >= 4 && !VACIAS.has(w)));
+function solapamiento(a, b) {
+  const A = contenido(a);
+  const B = contenido(b);
+  if (!A.size || !B.size) return 0;
+  let comunes = 0;
+  for (const w of A) if (B.has(w)) comunes++;
+  return comunes / Math.min(A.size, B.size);
+}
+
+// Conectores que dejan la frase sin su principal si se lee sola.
+//  - Siempre dependientes: «Pues…», «De ahí que…», «Por lo que…», «Lo que…», «Sino…», «Mientras que…».
+//  - «Aunque / Porque / Ya que / Puesto que / Dado que» al principio solo dependen de la anterior
+//    si la frase no trae su propia principal tras una coma («Aunque nunca pensó en dejarlo, sí dudó…»
+//    es una frase completa).
+const SIEMPRE_DEP = /^[«"“]?(pues|de ahí que|por lo que|lo que|lo cual|sino|mientras que)(?![\p{L}])/iu;
+const DEP_SIN_PRINCIPAL = /^[«"“]?(aunque|porque|ya que|puesto que|dado que)(?![\p{L}])/iu;
+const conectorSuelto = (p) => SIEMPRE_DEP.test(p) || (DEP_SIN_PRINCIPAL.test(p) && !p.includes(','));
+// Anáforas (informativo): «Esto…», «Su padre…», «Él…»
+const ANAFORA = /^[«"“]?(esto|esta|este|estos|estas|eso|esa|ese|dicho|dicha|él|ella|ellos|ellas|su|sus)(?![\p{L}])/iu;
+
+const tipoDe = (archivo) => (/_(deportes|general|reportaje)_/.test(archivo) ? 'noticia' : /_wiki_/.test(archivo) ? 'wiki' : 'otros');
+
+function corpus() {
+  const dir = path.join(RAIZ, 'tests', 'corpus');
+  return fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith('.txt'))
+    .sort()
+    .map((f) => ({ id: f.slice(0, 2), archivo: f, tipo: tipoDe(f), texto: fs.readFileSync(path.join(dir, f), 'utf8').trim() }));
+}
+
+const textoPunto = (p) => (typeof p === 'string' ? p : p && p.texto) || '';
+
+// ------------------------------------------------------------- medir
+function medirUno(t, r, perfil, tope) {
+  const corto = !!(r && r.corto);
+  const idea = (r && r.idea) || '';
+  const puntos = ((r && r.puntos) || []).map(textoPunto);
+  const salida = [idea, ...puntos].filter(Boolean).join('\n');
+  const original = new Set(tokens(t.texto));
+  const anadidas = tokens(salida).filter((w) => !original.has(w));
+  const cob = cobertura(t.texto, salida);
+  const fo = frasesNLP(t.texto);
+  const datos = (r && r.datos) || [];
+  const graves = [idea, ...puntos].filter(Boolean).flatMap((p) => revisarPunto(p, fo, datos, perfil));
+  const largos = puntos.map(contarPalabras);
+  return {
+    corto,
+    puntos: puntos.length,
+    ideaRepetida: puntos.some((p) => solapamiento(idea, p) >= 0.6),
+    conectores: puntos.filter(conectorSuelto).length + (conectorSuelto(idea) ? 1 : 0),
+    anaforas: puntos.filter((p) => ANAFORA.test(p)).length,
+    dentro: largos.filter((n) => n <= tope).length,
+    sobreTecho: largos.filter((n) => n > TECHO).length + (contarPalabras(idea) > TECHO ? 1 : 0),
+    palabrasPunto: largos,
+    ideaPalabras: contarPalabras(idea),
+    cobP: cob.presentes,
+    cobT: cob.total,
+    graves,
+    anadidas,
+    salida: { idea, puntos, datos: (r && r.datos) || [] }
+  };
+}
+
+async function ejecutar(conf, textos) {
+  const ctx = nuevoContexto(conf.scripts);
+  const topes = (ctx.ClyarConfig && ctx.ClyarConfig.resumen && ctx.ClyarConfig.resumen.perfiles) || null;
+  const out = {};
+  for (const perfil of PERFILES) {
+    const tope = (topes && topes[perfil] && topes[perfil].maxPalabras) || TOPES_PLAN[perfil];
+    out[perfil] = [];
+    for (const t of textos) {
+      const r = await conf.resumir(ctx, t.texto, perfil);
+      out[perfil].push({ id: t.id, tipo: t.tipo, ...medirUno(t, r, perfil, tope), tope });
+    }
+  }
+  return out;
+}
+
+// ------------------------------------------------------------- tablas
+const pct = (a, b) => (b ? ((100 * a) / b).toFixed(1) : '—');
+const sumar = (xs, f) => xs.reduce((a, x) => a + f(x), 0);
+
+function agregar(filas, perfil, base) {
+  const con = filas.filter((f) => !f.corto);
+  const grupo = (tipo) => {
+    const g = con.filter((f) => f.tipo === tipo);
+    return pct(sumar(g, (f) => f.dentro), sumar(g, (f) => f.puntos));
+  };
+  const peores = base ? filas.filter((f, i) => f.cobP < base[i].cobP).map((f) => f.id) : [];
+  return {
+    'Textos resumidos': String(con.length),
+    '«Ya es corto»': String(filas.length - con.length),
+    'Puntos (media)': (sumar(con, (f) => f.puntos) / Math.max(1, con.length)).toFixed(1),
+    'TDAH ≠ 3 puntos': perfil === 'tdah' ? String(con.filter((f) => f.puntos !== 3).length) : '—',
+    'Idea repetida': String(con.filter((f) => f.ideaRepetida).length),
+    'Conector suelto': String(sumar(con, (f) => f.conectores)),
+    'Anáforas (info)': String(sumar(con, (f) => f.anaforas)),
+    '% en tope · noticias': grupo('noticia'),
+    '% en tope · wiki': grupo('wiki'),
+    '% en tope · otros': grupo('otros'),
+    '> 30 palabras': String(sumar(con, (f) => f.sobreTecho)),
+    'Cobertura %': pct(sumar(filas, (f) => f.cobP), sumar(filas, (f) => f.cobT)),
+    'Peor cobertura que 0.4.6': peores.length ? peores.join(', ') : '0',
+    'Graves revisar()': String(sumar(filas, (f) => f.graves.length)),
+    'Palabras añadidas': String(sumar(filas, (f) => f.anadidas.length))
+  };
+}
+
+function tablaMd(titulo, filas) {
+  const cab = ['Configuración', 'Perfil', ...Object.keys(filas[0].a)];
+  return [
+    `### ${titulo}`,
+    '',
+    `| ${cab.join(' | ')} |`,
+    `|${cab.map(() => '---').join('|')}|`,
+    ...filas.map(({ c, perfil, a }) => `| ${[c.nombre, perfil, ...Object.values(a)].join(' | ')} |`),
+    ''
+  ].join('\n');
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const valor = (k) => {
+    const i = args.indexOf(k);
+    return i >= 0 ? args[i + 1] : null;
+  };
+  const solo = valor('--solo') ? valor('--solo').split(',') : null;
+  const confs = CONFIGURACIONES.filter((c) => !solo || solo.includes(c.id) || c.id === 'base046');
+  const textos = corpus();
+  const resultados = [];
+  for (const c of confs) resultados.push({ c, r: await ejecutar(c, textos) });
+  const base = resultados.find((x) => x.c.id === 'base046');
+
+  const filas = [];
+  for (const { c, r } of resultados) {
+    if (solo && !solo.includes(c.id)) continue;
+    for (const perfil of PERFILES) filas.push({ c, perfil, a: agregar(r[perfil], perfil, base && base.r[perfil]) });
+  }
+  console.log(`\n== Resumen por perfil · ${textos.length} textos (noticias y reportajes: ${textos.filter((t) => t.tipo === 'noticia').length}, Wikipedia: ${textos.filter((t) => t.tipo === 'wiki').length}, otros: ${textos.filter((t) => t.tipo === 'otros').length})`);
+  console.table(Object.fromEntries(filas.map(({ c, perfil, a }) => [`${c.id}·${perfil}`, a])));
+
+  // Detalle de lo que falla en la configuración actual
+  const act = resultados.find((x) => x.c.id === 'actual');
+  if (act && args.includes('--fallos')) {
+    for (const perfil of PERFILES) {
+      for (const f of act.r[perfil]) {
+        const motivos = [];
+        if (f.graves.length) motivos.push('graves: ' + f.graves.map((g) => g.tipo).join(', '));
+        if (f.anadidas.length) motivos.push('añadidas: ' + f.anadidas.join(' '));
+        if (f.conectores) motivos.push('conector suelto');
+        if (!f.corto && f.ideaRepetida) motivos.push('idea repetida');
+        if (motivos.length) console.log(`  ${perfil} ${f.id}: ${motivos.join(' · ')}`);
+      }
+    }
+  }
+
+  const detalle = valor('--detalle');
+  if (detalle) {
+    for (const id of detalle.split(',')) {
+      const t = textos.find((x) => x.id === id.padStart(2, '0'));
+      if (!t) continue;
+      console.log(`\n================ ${t.archivo}`);
+      for (const { c, r } of resultados) {
+        for (const perfil of PERFILES) {
+          const f = r[perfil].find((x) => x.id === t.id);
+          console.log(`\n--- ${c.nombre} · ${perfil}${f.corto ? ' · «Este texto ya es corto»' : ''}`);
+          console.log(`IDEA (${f.ideaPalabras}): ${f.salida.idea}`);
+          f.salida.puntos.forEach((p, i) => console.log(`  ${i + 1} (${f.palabrasPunto[i]}): ${p}`));
+          if (f.salida.datos.length) console.log(`  datos: ${f.salida.datos.join(' | ')}`);
+        }
+      }
+    }
+  }
+
+  if (args.includes('--md')) {
+    const destino = path.join(RAIZ, 'tests', 'RESUMEN.md');
+    const cab = [
+      '# CLYAR · Criterios del resumen por perfil',
+      '',
+      'Generado por `node tests/resumen.js --md`. No editar a mano: se reescribe en cada ejecución.',
+      '',
+      `- Corpus: ${textos.length} textos de \`tests/corpus/\` (ver \`tests/corpus/FUENTES.md\`). «Noticias» = noticias y reportajes (\`deportes_\`, \`general_\`, \`reportaje_\`).`,
+      `- Topes de palabras por punto: Lectura Fácil ${TOPES_PLAN.lectura}, Dislexia ${TOPES_PLAN.dislexia}, Foco TDAH ${TOPES_PLAN.tdah}; techo de ${TECHO} en todos.`,
+      '- «Idea repetida»: un punto comparte ≥ 60 % de las palabras de contenido de la idea.',
+      '- «Conector suelto»: el punto empieza por «Pues», «De ahí que», «Por lo que», «Lo que», «Sino», «Mientras que», o por «Aunque / Porque / Ya que / Puesto que / Dado que» sin principal tras una coma.',
+      '- «Graves revisar()»: cada punto y la idea frente a su trozo del original (1-3 frases seguidas); un dato que falta no cuenta si está en «Datos importantes».',
+      '- «Palabras añadidas»: palabras del resumen que no están en el original (un resumen extractivo debe dar 0).',
+      '- La cobertura de cifras y nombres se mide siempre con las entidades de la 0.4.6.',
+      ''
+    ];
+    fs.writeFileSync(destino, [...cab, tablaMd('Resumen (idea + puntos) por perfil', filas)].join('\n'), 'utf8');
+    console.log('\nEscrito', path.relative(RAIZ, destino));
+  }
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

@@ -102,6 +102,36 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - **Etapa 3: no empezar hasta que el usuario lo diga.** Entonces, en una **rama `etapa-3`**: `main` y el tag `p3-evaluacion` quedan intactos, y las pruebas con usuarios se hacen con la versión del tag. Los commits de `main` posteriores al tag solo tocan documentación y herramientas (los archivos de la extensión son idénticos); el tag no se mueve.
 - **No verificado**: el perfil de Chrome aparte; los clics de «Quitar» y «Cargar descomprimida»; nada en el Chrome del usuario.
 
+## Versión 0.4.7 (en curso, 08/12/2026) · resumen extractivo por perfil y paridad del panel
+- **Pedido del usuario** (08/12/2026): resúmenes consistentes y las mismas funciones en Lectura Fácil, Dislexia y Foco TDAH. Regla: **solo resumen extractivo** (sin frases nuevas, sin modelos, 100 % local). Fase 1 = 0.4.7 en `main`; Fase 2 = Etapa 3 (0.5.0, rama `etapa-3`, **no empezar sin su OK**); Fase 3 = solo propuestas (sin Bionic Reading).
+- Plan aprobado (con el diagnóstico del Paso 0 y los 5 ajustes del usuario): `C:UsersAdministrador.claudeplanspasted-content-id-77d6-sesi-n-generic-kettle-of-be6a09fa-394e-4e48-9546-fed5d96b80ae.md`.
+- **Paso 0 · diagnóstico** (Node con el corpus y CDP con `getPageData` real en `demo/articulo.html` y marca.com, sin cambiar código):
+  - (a) `lib/motor.js:18` descarta las opciones: el perfil no cuenta y TDAH «Resumen en 3 puntos» da hasta 7 (misma acción `resumir-pagina` que LF).
+  - (b) la idea es la frase mejor puntuada, fuera del MMR, y se repite como punto en 31 de 31 textos; `acortar` rompe comillas.
+  - (c) puntos de 23-70 palabras (91 % > 18); `partirFrase` actúa a partir de 23.
+  - (d) `DEPENDIENTES` sin porque/pues/ya que…: cierto en el código, sin casos en el corpus de 30. Matiz: «Aunque/Porque/Ya que X, Y» al principio es una frase completa; solo depende si no trae principal tras la coma.
+  - (e) posición fija (+0,2 frase 1, +0,1 frases 2-3), densidad de datos que premia `li` sin verbo (idea de la demo: el podio), raíz de 5 letras.
+  - (f) `getPageData`: no entran pies de foto ni firmas; **sí** titulares de enlaces relacionados (marca.com: «Ideas. …», «Ofertas. …», otros titulares) y un resto de subtítulo «: AliExpress…».
+  - (g, nuevo) los párrafos se unen con `
+` y `frases()` los pega: en marca.com la idea son dos párrafos pegados.
+  - (h, nuevo) **el resumen no era extractivo**: los puntos pasaban por `simplificar()` (diccionario y «Así,/Además,» añadidos) en 8 de 30 textos.
+- **Decisiones del usuario (08/12/2026)**:
+  - la 0.4.7 va **antes** de las sesiones con usuarios: al final, `docs/p3` al día (T1 y T2) y el tag `p3-evaluacion-2` **sobre la 0.4.7** tras su comprobación en Chrome;
+  - **extractivo puro**: idea y puntos sin `simplificar()`; solo frase original + borrados seguros;
+  - filtro simple de enlaces en la 0.4.7 (solo para resumir): bloques ≥ 80 % enlace, bloques que empiezan por «:» y rótulos «Ideas.», «Ofertas.» seguidos de enlace;
+  - reportaje ficticio en el corpus (`31_reportaje_futbolista.txt`); la frase de Merino solo como caso de `unit.js`;
+  - texto con ≤ max+1 frases → aviso «Este texto ya es corto» sin resumen (TDAH con < 3 frases, igual);
+  - la selección penaliza la longitud y hay un **techo de 30 palabras**; el «≥ 90 % dentro del tope» se mide en noticias y reportajes (Wikipedia aparte);
+  - Dislexia: desempate solo por sílabas (`ClyarNLP`), **sin listas nuevas** (una lista de frecuencias, solo si él la aprueba);
+  - compresión por fases: paréntesis e inciso inicial primero y medir; aposición y relativa final solo si hacen falta, enseñando ejemplos antes;
+  - **boceto de los 3 paneles antes de programar la paridad**.
+- **Punto 0 · corpus y línea base** (commit «0.4.7 · 0»; sin cambios de la extensión):
+  - `tests/corpus/31_reportaje_futbolista.txt` (810 palabras, 44 frases, nombres ficticios) y su fila en `FUENTES.md`; `corpus.js` y `RESULTADOS.md` regenerados.
+  - `tests/baseline/mock-0.4.6.js`: copia literal de `lib/mock.js` de `f4d70cf`.
+  - `tests/resumen.js` → `tests/RESUMEN.md`: criterios por perfil frente a la 0.4.6, con el instrumento fijo (entidades de la 0.4.6, `nlp.js`, `calidad.js`). `revisar()` se aplica a cada punto frente a su trozo del original (1-3 frases seguidas), porque un resumen deja fuera por definición datos y negaciones de lo que no elige; un dato que falta no cuenta si está en «Datos importantes».
+  - **Línea base 0.4.6** (igual en los 3 perfiles): 31 textos resumidos, 2,4 puntos de media, idea repetida 31/31, conectores sueltos 0, puntos dentro del tope en noticias 3,7 % (Wikipedia 4,8 %, Dislexia 9,5 %; otros 18,5 %), 40 por encima de 30 palabras, cobertura 74,3 %, 13 graves, 36 palabras añadidas, TDAH ≠ 3 puntos en 29.
+  - **Ojo**: las noticias del corpus tienen 3-4 frases; con el aviso «Este texto ya es corto» quedarán sin resumen y el criterio de noticias se medirá casi solo con el reportaje (y la demo por CDP).
+
 ## Versión 0.4.6 (en curso, 03/12/2026) · cambios de interfaz (capitular, B, C, D, F) y documentación P3 (E)
 - **Nombres** (decisión del usuario, 03/12/2026): «capitular» = el problema de la letra grande de Marca (antes «punto A»; su commit se llama «0.4.6 · A» y no se reescribe); «test-a» = la prueba de la Etapa 1 (`test-a.mjs`, inyección a petición de la 0.4.4).
 - **Pedido del usuario** (03/12/2026):
@@ -538,6 +568,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
 - **0.4.4** (02/12/2026): arranque a petición, estado por pestaña, sitios fijados, arranque automático opcional, anuncios independientes del perfil, atajo e indicador, sin burbuja, colores leídos antes del tema. Ver «Versión 0.4.4».
 - **P3** (03/12/2026): materiales de evaluación de usabilidad sobre la 0.4.5, sin cambios de la extensión. Tag `p3-evaluacion`. Ver «Bloque P3».
 - **0.4.5** (03/12/2026): motor de texto solo de algoritmos (`lib/motor.js`, textos largos en el service worker), «🔒 En tu equipo», voz solo local, ARASAAC con palabras sueltas y sin conexión, huella del motor y buscador de palabras prohibidas. Ver «Versión actual».
+- **0.4.7** (en curso, 08/12/2026): resumen extractivo por perfil (opciones del motor, idea sin repetir, compresión por borrado seguro, filtro de enlaces) y paridad del panel en LF, Dislexia y TDAH. Ver «Versión 0.4.7».
 - **0.4.6** (en curso, 03/12/2026): cabecera mínima (C), letra ajustada al ancho (B), letras capitulares visibles con los temas (capitular) y nada se marca ni se analiza solo, con migración de ajustes (D) y panel minimalista (F: sin tarjeta de estado, anuncios con solo el interruptor y limpieza siempre con `content/anuncios.js`, pie mínimo y «Ver guía de CLYAR») y documentación P3 al día (E; tag `p3-evaluacion-2` pendiente de la comprobación del usuario en Chrome). Ver «Versión 0.4.6».
 
 ## Plan 0.5.0 anterior «Resumen y Lectura Fácil naturales y fieles» (24/11/2026) · **sustituido el 02/12/2026**
@@ -614,7 +645,8 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - «Mantener en este sitio» en marca.com y www.marca.com.
 - **Comprobación del usuario en su Chrome de la 0.4.5** (↻ en `chrome://extensions`): ver la lista en «Versión actual» → «No verificado» y el resumen de la sesión del 03/12/2026 (etiqueta «🔒 En tu equipo», «Escuchar» con una voz Microsoft, pictogramas sin conexión).
 - **Bloque P3**: hecho (tag `p3-evaluacion`, 0.4.5). Para la 0.4.6, materiales al día (E) y **tag `p3-evaluacion-2` pendiente** de que el usuario compruebe la versión final en su Chrome. La prueba con participantes, los 3 evaluadores expertos y el informe los hace el equipo.
-- **0.4.6 en curso** (ver «Versión 0.4.6»; `manifest.json` ya en 0.4.6): C, B, capitular, D, F y E hechos. Falta: la comprobación del usuario en su Chrome (cabecera, pie, «Ver guía de CLYAR», «Sin anuncios» y su menú «Permitir», migración de ajustes desde la 0.4.5 y capitular en Marca) y, tras ella, el tag `p3-evaluacion-2`. **Después, esperar**: ni Etapa 3 ni 0.4.7 sin que lo diga.
+- **0.4.6 en curso** (ver «Versión 0.4.6»; `manifest.json` ya en 0.4.6): C, B, capitular, D, F y E hechos. Falta la comprobación del usuario en su Chrome (cabecera, pie, «Ver guía de CLYAR», «Sin anuncios» y su menú «Permitir», migración de ajustes desde la 0.4.5 y capitular en Marca), que se hará ya con la 0.4.7.
+- **0.4.7 en curso** (decisión del 08/12/2026: antes de las sesiones; ver «Versión 0.4.7»): hecho el punto 0 (corpus y línea base). Siguen 1 opciones y párrafos, 2 montaje y filtro de enlaces, 3 compresión (paréntesis e inciso inicial primero), 4 **boceto de los 3 paneles y parar**, 5 pruebas, `docs/p3` y versión. Después, tag `p3-evaluacion-2` sobre la 0.4.7 tras su comprobación en Chrome. Etapa 3 solo con su OK.
 - **Etapa 3 (0.5.0)**: **esperar a que el usuario lo diga**. Se hará en la rama `etapa-3` (no en `main`), con plan y OK.
 - **Comprobación del usuario en su Chrome de la 0.4.3** (recargar la extensión): tarjeta de Marca enmarcada, logo de Marca visible, rojo de Marca y colores de error/correcto, selector de paleta y los dos interruptores del panel.
 - **Tarjetas y colores de la web en otras webs**: solo probados en marca.com, elmundo.es (portada: nada enmarcado) y Wikipedia. Los umbrales de la detección genérica de tarjetas no se han probado en otra maquetación.

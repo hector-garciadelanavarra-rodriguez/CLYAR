@@ -1,6 +1,6 @@
 # Corpus de evaluación de CLYAR
 
-30 textos en español para medir la calidad del resumen y de la adaptación a Lectura Fácil (`tests/evaluar.js`).
+31 textos en español para medir la calidad del resumen y de la adaptación a Lectura Fácil (`tests/evaluar.js`) y los criterios del resumen por perfil (`tests/resumen.js`).
 
 - **Formato**: un archivo `.txt` en UTF-8 por texto, con un párrafo por línea.
 - **Referencias**: `tests/referencias/` tiene, para 10 textos, una adaptación a Lectura Fácil escrita a mano. Sirve para comparar, no es la única respuesta buena.
@@ -42,3 +42,4 @@
 | `28_legal_ce_art43.txt` | Texto legal | 69 |  | Constitución Española, artículo 43. BOE, texto consolidado BOE-A-1978-31229, https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229. Dominio público (art. 13 de la Ley de Propiedad Intelectual). |
 | `29_legal_ce_art47.txt` | Texto legal | 62 |  | Constitución Española, artículo 47. BOE, texto consolidado BOE-A-1978-31229, https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229. Dominio público (art. 13 de la Ley de Propiedad Intelectual). |
 | `30_legal_lopd_art5.txt` | Texto legal | 91 |  | Ley Orgánica 3/2018 (LOPDGDD), artículo 5. BOE, texto consolidado BOE-A-2018-16673, https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673. Dominio público (art. 13 de la Ley de Propiedad Intelectual). |
+| `31_reportaje_futbolista.txt` | Reportaje con entrevista | 810 |  | Redactado por el equipo (0.4.7) imitando un reportaje deportivo real: incisos iniciales, paréntesis con fechas, aposiciones, citas, preguntas y frases que empiezan por «Aunque», «Porque», «Ya que», «Pues» o «De ahí que». Nombres, clubes y cifras ficticios. |

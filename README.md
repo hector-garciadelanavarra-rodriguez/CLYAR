@@ -209,13 +209,14 @@ Solo actúan con un tema de color puesto («Aplicar colores a la página»).
 Lo que se cambia en **Alto Contraste** (colores, letra, bordes, puntero, brillo) se guarda solo, en `personal` dentro de `chrome.storage.local`. Se aplica también a Lectura Fácil, Dislexia y Foco TDAH, en la página y en el propio panel. "Restablecer" desde Alto Contraste borra esa personalización.
 
 ## Evaluar el motor de texto (`tests/`)
-- `tests/corpus/`: 30 textos en español (noticias, legal, privacidad, errores, recetas y fichas). Las fuentes y licencias están en `tests/corpus/FUENTES.md`.
+- `tests/corpus/`: 31 textos en español (noticias, un reportaje con entrevista, legal, privacidad, errores, recetas y fichas). Las fuentes y licencias están en `tests/corpus/FUENTES.md`.
 - `tests/referencias/`: 10 adaptaciones a Lectura Fácil escritas a mano.
 - `node tests/evaluar.js --md`:
   - compara la línea base 0.4.1 con el código actual;
   - mide frases, palabras por frase, frases cortas, repeticiones y cobertura de datos (cifras, fechas y nombres);
   - escribe la tabla en `tests/RESULTADOS.md`.
 - `node tests/evaluar.js --detalle 01,02` muestra el original y las salidas de esos textos.
+- `node tests/resumen.js --md` → `tests/RESUMEN.md`: criterios del resumen con cada perfil (Lectura Fácil, Dislexia, Foco TDAH) frente al resumen de la 0.4.6 (`tests/baseline/mock-0.4.6.js`): idea repetida como punto, conectores sueltos, puntos dentro del tope de palabras, número de puntos, cobertura de cifras y nombres, problemas graves y palabras que no están en el original. `--detalle 26,31` muestra las salidas; `--fallos`, qué falla en cada texto.
 - `node tests/unit.js`: pruebas unitarias (sílabas, INFLESZ, detector de verbos, revisor y reparación, caso MARCA Leyenda, motor y su caché, voz local, búsqueda de palabras que no deben aparecer en el proyecto y comprobación de que no hay datos personales en los materiales de la evaluación).
   - **Huella del motor** (`tests/huella-motor.json`): si cambias `lib/mock.js`, `lib/motor.js` o la configuración del motor, la prueba falla hasta que subas `version` en `lib/config.js` (así la caché no devuelve resultados antiguos). Después: `node tests/unit.js --actualizar-huella`.
 - `node tests/informe-verbos.js` → `tests/INFORME_VERBOS.md`: qué frases marca el detector como «sin verbo» o «dudosas».
