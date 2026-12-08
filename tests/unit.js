@@ -234,13 +234,14 @@ prueba('motor: caché LRU de 200 como mucho', async () => {
 // Si cambia algo que afecta al resultado del motor (lib/mock.js, lib/motor.js o la configuración que
 // usan), hay que subir ClyarConfig.version para que la caché no devuelva resultados antiguos.
 // tests/huella-motor.json guarda { version, huella }. Excluidos de la huella: version, debug, estilos
-// (colores de la página) y motor.largoSegundoPlano (dónde se calcula, no qué sale).
+// (colores de la página), vistas (orden del panel) y motor.largoSegundoPlano (dónde se calcula, no qué sale).
 const ARCHIVOS_MOTOR = ['lib/mock.js', 'lib/motor.js', 'lib/resumen.js', 'lib/nlp.js', 'lib/calidad.js'];
 function huellaMotor(textos, config) {
   const c = JSON.parse(JSON.stringify(config));
   delete c.version;
   delete c.debug;
   delete c.estilos;
+  delete c.vistas;
   if (c.motor) delete c.motor.largoSegundoPlano;
   const h = crypto.createHash('sha256');
   for (const t of textos) h.update(t.replace(/\r\n/g, '\n'));
@@ -403,6 +404,64 @@ prueba('privacidad: 0 datos personales en usabilidad/, docs/p3/ y demo/usabilida
   cierto(lista.some((f) => f.startsWith('usabilidad')) && lista.some((f) => f.startsWith(path.join('docs', 'p3'))), 'faltan las carpetas de la evaluación');
   const malas = lista.flatMap((f) => buscarDatosPersonales(leer(f)).map((m) => `${f}:${m}`));
   if (malas.length) throw new Error(`${malas.length} posibles datos personales:\n      ${malas.slice(0, 30).join('\n      ')}`);
+});
+
+// ------------------------------------------------- compresión del resumen (0.4.7)
+// Solo borra partes que sobran; nunca negaciones ni cifras sin pasarlas a «Datos importantes».
+prueba('compresión: el ejemplo de Merino (paréntesis e inciso inicial)', () => {
+  const r = ctx.ClyarResumen.comprimir('Nacido en Pamplona (22-6-1996), en una casa en la que el fútbol era conversación cotidiana por la huella de su padre, Mikel Merino ha construido una carrera que parece escrita con la estructura clásica de los héroes que tanto admira.', 'lectura');
+  igual(r.texto, 'Mikel Merino ha construido una carrera que parece escrita con la estructura clásica de los héroes que tanto admira.');
+  cierto(r.datos.includes('Pamplona') && r.datos.includes('22-6-1996'), `Pamplona y la fecha deben ir a «Datos importantes»: ${r.datos}`);
+});
+prueba('compresión: un paréntesis con una cifra la pasa a «Datos importantes»', () => {
+  const r = ctx.ClyarResumen.comprimir('El presupuesto (12 millones de euros) se aprobó ayer en el pleno.', 'lectura');
+  igual(r.texto, 'El presupuesto se aprobó ayer en el pleno.');
+  igual(r.datos, ['12 millones de euros']);
+});
+prueba('compresión: no toca negaciones, cifras en incisos ni frases sin nada que quitar', () => {
+  for (const s of [
+    'El equipo no ganó ningún partido (ni siquiera en casa) durante la temporada pasada.',
+    'Sin dinero, la asociación cerró el local que tenía en el barrio desde 2004.',
+    'Cansado de esperar, en 2019, el jugador pidió salir del club tras siete años.',
+    'El alcalde inauguró ayer la nueva biblioteca municipal del barrio.'
+  ]) {
+    const r = ctx.ClyarResumen.comprimir(s, 'lectura');
+    igual(r.texto, s, 'no debía cambiar');
+    igual(r.datos, []);
+  }
+});
+
+// ------------------------------------------------------ paridad del panel (0.4.7)
+// Lectura Fácil, Dislexia y Foco TDAH: mismas herramientas, nombres y ajustes; solo cambia el orden.
+const ctxPanel = vm.createContext({ console });
+for (const s of ['lib/config.js', 'lib/colores.js', 'lib/profiles.js', 'sidepanel/vistas.js']) vm.runInContext(leer(s), ctxPanel, { filename: s });
+const controles = (html) => {
+  const set = (re) => [...new Set([...html.matchAll(re)].map((m) => m[1]))].sort();
+  return { acciones: set(/data-accion="([^"]+)"/g), ajustes: set(/data-set="([^"]+)"/g), alternos: set(/data-accion-toggle="([^"]+)"/g) };
+};
+const NOMBRES = ['Resumir selección', 'Resumir toda la página', 'Dividir en partes', 'Simplificar selección', 'Simplificar página', 'Palabras difíciles', 'Resaltar ideas clave', 'Comparar con el original', 'Escuchar la página', 'Pictogramas', 'Leer y resumir archivos', 'Guardar resúmenes', 'Personalizar la lectura', 'Más ayudas'];
+prueba('paridad: los 3 perfiles de lectura tienen los mismos controles y nombres', () => {
+  const V = ctxPanel.ClyarVistas;
+  const vistas = { lectura: V.lectura({}).main, dislexia: V.dislexia({}).main, tdah: V.tdah({}).main };
+  const base = controles(vistas.lectura);
+  for (const [id, html] of Object.entries(vistas)) {
+    igual(controles(html), base, `${id} frente a lectura`);
+    for (const n of NOMBRES) cierto(html.includes(n), `${id}: falta «${n}»`);
+  }
+  for (const a of ['resumir', 'resumir-pagina', 'esquema', 'simplificar-seleccion', 'simplificar', 'vocab', 'comparar', 'voz', 'abrir-pictos', 'elegir-archivo', 'guardar']) cierto(base.acciones.includes(a), `falta la acción ${a}`);
+  for (const a of ['typo.size', 'typo.font', 'typo.lineHeight', 'typo.spacing', 'typo.boldKeywords', 'typo.align', 'ruler', 'filtro.antirreflejo', 'focus', 'hideDistractions', 'pausas']) cierto(base.ajustes.includes(a), `falta el ajuste ${a}`);
+  igual(base.alternos, ['resaltar']);
+});
+prueba('paridad: cada perfil destaca lo suyo y Alto Contraste sigue siendo solo visual', () => {
+  const V = ctxPanel.ClyarVistas;
+  const primera = (html) => (html.split('Herramientas</span>')[1].match(/data-accion="([^"]+)"|<details class="acordeon" id="[a-z]+-([a-z-]+)"/) || []).slice(1).find(Boolean);
+  igual(primera(V.lectura({}).main), 'simplificar');
+  igual(primera(V.dislexia({}).main), 'escuchar');
+  igual(primera(V.tdah({}).main), 'resumir-pagina');
+  cierto(V.tdah({}).main.includes('Idea principal y 3 puntos'), 'TDAH: «Idea principal y 3 puntos»');
+  cierto(V.lectura({}).main.includes('Idea principal y de 3 a 5 puntos'), 'LF: «de 3 a 5 puntos»');
+  const ac = controles(V.contraste({ temasPropios: {} }).main);
+  for (const a of ['resumir', 'resumir-pagina', 'simplificar', 'vocab', 'voz', 'abrir-pictos']) cierto(!ac.acciones.includes(a), `Alto Contraste no debe tener ${a}`);
 });
 
 // ------------------------------------------------------------------ informe

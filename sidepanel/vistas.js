@@ -116,15 +116,6 @@
   // Ajuste al ancho (0.4.6): el aumento de letra se recorta en ventanas estrechas
   const ajusteAncho = () => toggle('typo.ajusteAncho', 'Ajustar el tamaño al ancho de la ventana', 'En ventanas estrechas aumenta menos, para que quepan más palabras por línea');
 
-  const tipografia = (fuentes) => `
-    ${toggle('typo.enabled', 'Aplicar a la página')}
-    ${seg('typo.size', [[100, '100%'], [115, '115%'], [130, '130%'], [160, '160%'], [200, '200%']], 'Tamaño de letra', { num: true })}
-    ${ajusteAncho()}
-    ${seg('typo.font', fuentes, 'Tipo de letra')}
-    ${rango('typo.lineHeight', 1.2, 2.4, 0.1, 'Interlineado', 'x')}
-    ${toggle('typo.spacing', 'Espaciado de letras amplio', 'Letras y palabras más separadas')}
-    ${toggle('typo.boldKeywords', 'Negrita en palabras clave')}`;
-
   // Los pictogramas ya no van dentro del texto: se consultan en su propia ventana
   const pictogramas = () => `
     <p class="nota">Los pictogramas de las palabras clave se muestran en una <strong>ventana aparte</strong>, para que el texto quede limpio. Pulsa un pictograma y la página te lleva a esa palabra.</p>
@@ -166,6 +157,87 @@
   const pieInfo = () => `
     <div class="pie-info"><span id="en-equipo" role="note" aria-label="Procesado en tu equipo" title="El texto se procesa en tu ordenador con el motor de CLYAR. No sale de tu equipo."><span aria-hidden="true">🔒</span> En tu equipo</span></div>`;
 
+  // ================================================================ NÚCLEO COMÚN (0.4.7)
+  // Lectura Fácil, Dislexia y Foco TDAH tienen las MISMAS herramientas, con los mismos nombres y
+  // acciones. El perfil solo decide cuáles se ven arriba (lib/config.js → vistas.orden); el resto va
+  // plegado en «Más ayudas», en el orden común (vistas.todas).
+  const VISTAS = () => (globalThis.ClyarConfig && ClyarConfig.vistas) || { todas: [], orden: {} };
+
+  // «Idea principal y 3 puntos» / «… y de 3 a 5 puntos», según la tabla del resumen de cada perfil
+  function puntosDe(perfil) {
+    const r = globalThis.ClyarConfig && ClyarConfig.resumen && ClyarConfig.resumen.perfiles[perfil];
+    if (!r) return 'Idea principal y los puntos más importantes';
+    return `Idea principal y ${r.min === r.max ? r.min : `de ${r.min} a ${r.max}`} puntos`;
+  }
+
+  const resaltar = () => `
+    <div class="fila fila-switch">
+      <span class="ico ico-rojo" aria-hidden="true">🖍️</span>
+      ${interruptor('data-accion-toggle="resaltar"', 'Resaltar ideas clave', 'Marca las palabras importantes de la página')}
+    </div>
+    <div class="botones"><button type="button" class="btn-link" data-accion="reanalizar">Volver a analizar</button></div>`;
+
+  // tipo «fila»: un botón; «acordeon»: abre su contenido; «propio»: HTML propio
+  const HERRAMIENTAS = {
+    'resumir-seleccion': { fila: ['resumir', '📝', 'azul', 'Resumir selección', 'Selecciona un texto en la página y pulsa aquí'] },
+    'resumir-pagina': { fila: ['resumir-pagina', '📰', 'azul', 'Resumir toda la página', (p) => puntosDe(p)] },
+    partes: { fila: ['esquema', '🗂️', 'morado', 'Dividir en partes', 'Las partes del texto, cada una con su título'] },
+    'simplificar-seleccion': { fila: ['simplificar-seleccion', '✂️', 'verde', 'Simplificar selección', 'Pasa a Lectura Fácil el texto seleccionado'] },
+    'simplificar-pagina': { fila: ['simplificar', '✨', 'verde', 'Simplificar página', 'Adapta cada párrafo según lo vas leyendo'] },
+    palabras: { fila: ['vocab', '📚', 'naranja', 'Palabras difíciles', 'Las subraya; pasa el ratón para ver qué significan'] },
+    resaltar: { propio: resaltar },
+    comparar: { fila: ['comparar', '⇆', 'verde', 'Comparar con el original', 'El texto original y el adaptado, lado a lado'] },
+    escuchar: { acordeon: ['🔊', 'morado', 'Escuchar la página', escuchar] },
+    pictogramas: { acordeon: ['🧩', 'azul', 'Pictogramas', pictogramas] },
+    archivos: { acordeon: ['📄', 'morado', 'Leer y resumir archivos', zona] },
+    guardar: { acordeon: ['💾', 'rosa', 'Guardar resúmenes', historial] }
+  };
+
+  function herramienta(id, pref, perfil, { destacada = false, grupo = '' } = {}) {
+    const h = HERRAMIENTAS[id];
+    if (!h) return '';
+    if (h.propio) return h.propio();
+    if (h.fila) {
+      const [accion, ico, col, tit, sub] = h.fila;
+      return fila(accion, ico, col, tit, typeof sub === 'function' ? sub(perfil) : sub, `data-herramienta="${id}"`);
+    }
+    const [ico, col, tit, cuerpo] = h.acordeon;
+    // Destacada: abierta y fuera del grupo exclusivo (se ve su contenido sin pulsar)
+    return acordeon(`${pref}-${id}`, ico, col, tit, cuerpo(), destacada ? { open: true } : { grupo });
+  }
+
+  // «Personalizar la lectura»: lo mismo en los 3 perfiles (cada perfil trae sus valores al elegirlo)
+  const personalizar = (pref, abierto) =>
+    acordeon(`${pref}-personalizar`, 'Tт', 'verde', 'Personalizar la lectura', `
+      ${toggle('typo.enabled', 'Aplicar la letra a la página')}
+      ${seg('typo.size', [[100, '100%'], [115, '115%'], [130, '130%'], [160, '160%'], [200, '200%']], 'Tamaño de letra', { num: true })}
+      ${ajusteAncho()}
+      ${seg('typo.font', [['original', 'Original'], ['atkinson', 'Atkinson'], ['opendyslexic', 'OpenDyslexic'], ['verdana', 'Verdana']], 'Tipo de letra')}
+      ${rango('typo.lineHeight', 1.2, 2.4, 0.1, 'Interlineado', 'x')}
+      ${toggle('typo.spacing', 'Espaciado de letras amplio', 'Letras y palabras más separadas')}
+      ${toggle('typo.boldKeywords', 'Negrita en palabras clave', 'Ayuda a leer «en diagonal»')}
+      ${seg('typo.align', [['izquierda', 'Alinear a la izquierda'], ['original', 'Como la página']], 'Alineación', { sub: 'Sin justificar' })}
+      ${toggle('ruler', 'Regla de lectura', 'Una banda de color acompaña la línea')}
+      ${seg('regla.color', [['celeste', '<i class="mues" style="background:#7dd3fc"></i>Celeste'], ['amarillo', '<i class="mues" style="background:#facc15"></i>Amarillo'], ['rosa', '<i class="mues" style="background:#f9a8d4"></i>Rosa'], ['verde', '<i class="mues" style="background:#86efac"></i>Verde']], 'Color de la regla')}
+      ${seg('regla.lineas', [[1, '1 línea'], [2, '2 líneas'], [3, '3 líneas']], 'Altura de la regla', { num: true })}
+      ${toggle('filtro.antirreflejo', 'Fondo cálido antirreflejo', 'Reduce el brillo del blanco puro')}
+      ${toggle('focus', 'Modo Teatro', 'Atenúa el resto del artículo')}
+      ${toggle('hideDistractions', 'Ocultar distracciones', 'Anuncios, barras laterales y vídeos')}
+      ${seg('pausas', [[0, 'No'], [10, '10 min'], [15, '15 min'], [20, '20 min']], 'Aviso para descansar', { num: true })}`, { open: abierto });
+
+  // Herramientas: las destacadas del perfil arriba y el resto en «Más ayudas»
+  function herramientas(perfil, pref) {
+    const v = VISTAS();
+    const o = v.orden[perfil] || { destacadas: [] };
+    const destacadas = o.destacadas.filter((id) => HERRAMIENTAS[id]);
+    const resto = (v.todas.length ? v.todas : Object.keys(HERRAMIENTAS)).filter((id) => HERRAMIENTAS[id] && !destacadas.includes(id));
+    return `
+      ${titulo('Herramientas')}
+      ${destacadas.map((id) => herramienta(id, pref, perfil, { destacada: true })).join('')}
+      ${acordeon(`${pref}-mas`, '➕', 'azul', 'Más ayudas', resto.map((id) => herramienta(id, pref, perfil, { grupo: `${pref}-mas-g` })).join(''), { badge: `<span class="titulo-extra">${resto.length}</span>` })}
+      ${personalizar(pref, !!o.personalizarAbierto)}`;
+  }
+
   // ================================================================ VISTAS
 
   // ---------- Sin perfil: solo las 4 tarjetas. Al pulsar una se abren sus opciones.
@@ -176,9 +248,8 @@
     };
   }
 
-  // ---------- Lectura Fácil (boceto 3): todas las herramientas numeradas
+  // ---------- Lectura Fácil: simplificar primero
   function lectura(ctx) {
-    const g = 'lf';
     return {
       main: `
         ${perfiles('lectura')}
@@ -186,33 +257,12 @@
         ${opciones()}
         ${guia(ctx.guia)}
         ${resultado()}
-        ${titulo('Herramientas de lectura fácil', '<span class="titulo-extra">10 opciones</span>')}
-        ${acordeon('lf-1', '📝', 'azul', 'Resumir o simplificar texto seleccionado', `
-          <p class="nota">Selecciona un texto en la página con el ratón y pulsa un botón (o usa el botón derecho del ratón). También puedes resumir la página entera.</p>
-          <div class="botones">${boton('resumir', 'Resumir selección')}${boton('simplificar-seleccion', 'Simplificar selección')}</div>
-          <div class="botones">${boton('resumir-pagina', 'Resumir toda la página', 'btn-sec')}</div>`, { num: 1, grupo: g })}
-        ${acordeon('lf-2', '📄', 'morado', 'Leer y resumir archivos', zona(), { num: 2, grupo: g, open: true })}
-        ${acordeon('lf-3', '✨', 'verde', 'Simplificar página web completa', `
-          <p class="nota">Reescribe cada párrafo en Lectura Fácil según vas bajando por la página.</p>
-          <div class="botones">${boton('simplificar', 'Simplificar página')}${boton('esquema', 'Dividir en partes', 'btn-sec')}</div>`, { num: 3, grupo: g })}
-        ${acordeon('lf-4', '💾', 'rosa', 'Guardar y recuperar resúmenes', historial(), { num: 4, grupo: g })}
-        ${acordeon('lf-5', 'Tт', 'verde', 'Personalizar texto y tipografía', tipografia([['original', 'Original'], ['atkinson', 'Atkinson'], ['verdana', 'Verdana'], ['arial', 'Arial']]), { num: 5, grupo: g })}
-        ${acordeon('lf-6', '🧩', 'azul', 'Iconos ARASAAC y pictogramas', pictogramas(), { num: 6, grupo: g })}
-        ${acordeon('lf-7', '📚', 'naranja', 'Sinónimos y simplificación', `
-          <p class="nota">Subraya las palabras difíciles. Pasa el ratón por encima para ver su significado con un pictograma.</p>
-          ${boton('vocab', 'Buscar palabras difíciles')}`, { num: 7, grupo: g })}
-        ${acordeon('lf-8', '🖍️', 'rojo', 'Subrayar y resaltar ideas clave', `
-          ${interruptor('data-accion-toggle="resaltar"', 'Resaltar ideas clave')}
-          <button type="button" class="btn-link" data-accion="reanalizar">Volver a analizar</button>`, { num: 8, grupo: g })}
-        ${acordeon('lf-9', '⇆', 'verde', 'Comparar con el original', `
-          <p class="nota">Abre el texto original y el adaptado lado a lado.</p>${boton('comparar', 'Comparar')}`, { num: 9, grupo: g })}
-        ${acordeon('lf-10', '🔊', 'morado', 'Escuchar la página', escuchar(), { num: 10, grupo: g })}`,
-      // (0.4.6 · F3) Pie mínimo: la voz está en la herramienta 10
+        ${herramientas('lectura', 'lf')}`,
       pie: `${restablecer()}${pieInfo()}`
     };
   }
 
-  // ---------- Dislexia (boceto 1): tipografía legible, voz destacada, menos texto
+  // ---------- Dislexia: escuchar primero y la letra a mano
   function dislexia(ctx) {
     return {
       main: `
@@ -224,46 +274,14 @@
           <div class="estado-chips" id="chips-dislexia"></div>
         </section>
         ${guia(ctx.guia)}
-        <section class="tarjeta voz-destacada">
-          <span class="ico ico-morado ico-grande" aria-hidden="true">🔊</span>
-          <div class="fila-txt">Lector por voz asistido<small>Velocidad <strong data-out="voice.rate" data-fmt="x"></strong></small>
-            <input type="range" data-set="voice.rate" min="0.6" max="1.4" step="0.1" aria-label="Velocidad de lectura"></div>
-          ${boton('voz', 'Reproducir', 'btn-pri', 'data-voz')}
-        </section>
         ${resultado()}
-        ${titulo('Bloque de comprensión')}
-        ${fila('resumir', '📝', 'azul', 'Resumir texto seleccionado')}
-        ${fila('simplificar-seleccion', '✂️', 'verde', 'Simplificar texto seleccionado')}
-        ${fila('simplificar', '✨', 'verde', 'Simplificar página web completa')}
-        ${fila('vocab', '📚', 'naranja', 'Sinónimos y vocabulario difícil')}
-        <div class="fila fila-switch">
-          <span class="ico ico-rojo" aria-hidden="true">🖍️</span>
-          ${interruptor('data-accion-toggle="resaltar"', 'Subrayar ideas principales')}
-        </div>
-        ${titulo('Bloque de visualización')}
-        ${acordeon('dx-texto', 'Tт', 'verde', 'Personalizar texto y tipografía', `
-          ${seg('typo.font', [['atkinson', 'Atkinson Hyperlegible'], ['opendyslexic', 'OpenDyslexic'], ['verdana', 'Verdana']], 'Fuente', { sub: 'Diferenciación clara de cada letra' })}
-          ${seg('typo.size', [[100, '100%'], [115, '115%'], [130, '130%'], [160, '160%']], 'Tamaño', { num: true })}
-          ${ajusteAncho()}
-          ${rango('typo.lineHeight', 1.4, 2.4, 0.1, 'Interlineado amplio', 'x')}
-          ${toggle('typo.spacing', 'Espaciado de letras (+15%)', 'Evita apiñamiento y solapamiento')}
-          ${toggle('ruler', 'Regla de región activa', 'Una banda de color acompaña la línea')}
-          ${seg('regla.color', [['celeste', '<i class="mues" style="background:#7dd3fc"></i>Celeste'], ['amarillo', '<i class="mues" style="background:#facc15"></i>Amarillo'], ['rosa', '<i class="mues" style="background:#f9a8d4"></i>Rosa'], ['verde', '<i class="mues" style="background:#86efac"></i>Verde']], 'Color de la regla')}
-          ${seg('regla.lineas', [[1, '1 línea'], [2, '2 líneas'], [3, '3 líneas']], 'Altura de la regla', { num: true })}
-          ${seg('typo.align', [['izquierda', 'Alinear a la izquierda'], ['original', 'Como la página']], 'Alineación', { sub: 'Sin justificar ni cursivas' })}
-          ${toggle('filtro.antirreflejo', 'Fondo cálido antirreflejo', 'Reduce el brillo del blanco puro')}`, { open: true })}
-        ${acordeon('dx-pictos', '🧩', 'azul', 'Pictogramas y apoyos visuales', pictogramas())}
-        ${fila('comparar', '⇆', 'verde', 'Comparar con texto original')}
-        ${titulo('Bloque de archivos')}
-        ${acordeon('dx-arch', '📄', 'morado', 'Leer y resumir documentos', zona())}
-        ${acordeon('dx-guardar', '💾', 'rosa', 'Guardar y recuperar resúmenes', historial())}`,
+        ${herramientas('dislexia', 'dx')}`,
       pie: `${restablecer()}${pieInfo()}`
     };
   }
 
-  // ---------- TDAH (boceto 2): una cosa cada vez, lo importante primero, progreso visible
+  // ---------- Foco TDAH: lo importante primero (resumen en 3 puntos y partes) y lectura enfocada
   function tdah(ctx) {
-    const g = 'tdah'; // acordeones exclusivos: solo uno abierto a la vez
     return {
       main: `
         ${perfiles('tdah')}
@@ -276,35 +294,8 @@
           <p class="estado-texto" id="foco-texto">Lee párrafo a párrafo, sin distracciones.</p>
           <div id="foco-botones"></div>
         </section>
-        <section class="tarjeta">
-          <strong>⚡ Lo importante primero</strong>
-          <p class="nota">Antes de leer, mira de qué va el texto.</p>
-          <div class="botones">${boton('resumir-pagina', 'Resumen en 3 puntos')}${boton('esquema', 'Ver partes del texto', 'btn-sec')}</div>
-        </section>
         ${resultado()}
-        ${titulo('Bloque de comprensión', '<span class="titulo-extra">4 herramientas</span>')}
-        ${fila('resumir', '📝', 'azul', 'Resumir texto seleccionado')}
-        ${fila('simplificar-seleccion', '✂️', 'verde', 'Simplificar texto seleccionado')}
-        ${acordeon('td-arch', '📄', 'morado', 'Leer y resumir archivos', zona(), { grupo: g })}
-        ${fila('simplificar', '✨', 'verde', 'Simplificar página web completa')}
-        ${acordeon('td-voz', '🔊', 'morado', 'Escuchar la página', escuchar(), { grupo: g })}
-        ${acordeon('td-guardar', '💾', 'rosa', 'Guardar y recuperar resúmenes', historial(), { grupo: g })}
-        ${titulo('Bloque de visualización', '<span class="titulo-extra titulo-ok">Adaptación activa</span>')}
-        ${acordeon('td-texto', 'Tт', 'verde', 'Personalizar texto y tipografía', `
-          ${seg('typo.size', [[100, '100%'], [115, '115%'], [130, '130%'], [160, '160%']], 'Tamaño', { num: true })}
-          ${ajusteAncho()}
-          ${seg('typo.font', [['original', 'Original'], ['atkinson', 'Atkinson'], ['verdana', 'Verdana']], 'Tipo de letra')}
-          ${toggle('typo.boldKeywords', 'Negrita en palabras clave', 'Ayuda a leer «en diagonal»')}`, { grupo: g })}
-        ${acordeon('td-pictos', '🧩', 'azul', 'Iconos ARASAAC y pictogramas', pictogramas(), { grupo: g })}
-        ${acordeon('td-vocab', '📚', 'naranja', 'Sinónimos y simplificación', `
-          <p class="nota">Subraya las palabras difíciles para no perder el hilo.</p>${boton('vocab', 'Buscar palabras difíciles')}`, { grupo: g })}
-        ${acordeon('td-foco', '🖍️', 'rojo', 'Resaltar ideas clave', `
-          ${toggle('focus', 'Modo Teatro', 'Atenúa el resto del artículo')}
-          ${toggle('hideDistractions', 'Ocultar distracciones', 'Anuncios, barras laterales y vídeos')}
-          ${interruptor('data-accion-toggle="resaltar"', 'Resaltar ideas clave', 'Marca las palabras importantes')}
-          ${seg('pausas', [[0, 'No'], [10, '10 min'], [15, '15 min'], [20, '20 min']], 'Aviso para descansar', { num: true })}`, { grupo: g, open: true })}
-        ${fila('comparar', '⇆', 'verde', 'Comparar con el original')}`,
-      // (0.4.6 · F3) Pie mínimo: el panel se cierra con el botón de panel lateral de Chrome
+        ${herramientas('tdah', 'td')}`,
       pie: `${restablecer()}${pieInfo()}`
     };
   }

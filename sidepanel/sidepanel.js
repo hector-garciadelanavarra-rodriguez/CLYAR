@@ -114,22 +114,22 @@
   // ------------------------------------------------------------- tutorial
   const GUIAS = {
     lectura: [
-      'Elige una herramienta de la lista numerada. Solo se abre una a la vez.',
+      'Arriba tienes las herramientas de Lectura Fácil; el resto está en «Más ayudas». Son las mismas en los 3 perfiles.',
       'Selecciona un texto en la página y pulsa «Resumir selección» o «Simplificar selección» aquí, o usa el botón derecho del ratón.',
-      'Para ver los pictogramas ARASAAC en una ventana aparte, abre la herramienta 6.',
+      'Para ver los pictogramas ARASAAC en una ventana aparte, abre «Pictogramas» en «Más ayudas».',
       '«↺ Restablecer vista» deja la página como estaba.'
     ],
     dislexia: [
       'Pulsa «Reproducir» para escuchar el texto mientras lo lees.',
-      'En «Personalizar texto» puedes cambiar la fuente, el tamaño y el espacio.',
+      'En «Personalizar la lectura» puedes cambiar la fuente, el tamaño y el espacio.',
       'Ahí mismo puedes encender la regla de lectura: una banda de color que acompaña cada línea.',
       '«↺ Restablecer vista» deja la página como estaba.'
     ],
     tdah: [
       'Pulsa «▶ Empezar lectura enfocada» para leer párrafo a párrafo con las flechas ↑ ↓.',
-      'Empieza por «Resumen en 3 puntos» para saber de qué va el texto.',
-      'Solo se abre un menú a la vez, para no distraerte.',
-      'Si quieres un aviso para descansar, actívalo en «Resaltar ideas clave».'
+      'Empieza por «Resumir toda la página» (idea principal y 3 puntos) para saber de qué va el texto.',
+      'Lo demás está plegado en «Más ayudas», para no distraerte.',
+      'Si quieres un aviso para descansar, actívalo en «Personalizar la lectura».'
     ],
     contraste: [
       'Ajusta colores, grosor y tamaño en vivo. Los cambios se ven al momento.',

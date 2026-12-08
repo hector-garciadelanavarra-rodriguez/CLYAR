@@ -53,7 +53,15 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 - **Pie mínimo**: en Lectura Fácil, Dislexia y Foco TDAH, solo «↺ Restablecer vista» y «🔒 En tu equipo»; en Alto Contraste y sin perfil, solo «🔒 En tu equipo». Fuera «Compatibilidad WCAG AAA», «🔊 Escuchar» (la voz está en «Escuchar la página» de cada vista), «Colapsar panel» y «Ayuda y soporte».
 - **«Ver guía de CLYAR»**: botón derecho sobre el icono de CLYAR. Abre el panel y vuelve a mostrar la guía del perfil abierto desde el paso 1 (sin perfil, recuerda que hay que elegir uno).
 - **Tarjeta «Sin anuncios»**: solo el título y el interruptor. Los huecos se limpian siempre que está encendido (ver «Sin anuncios»); «Permitir anuncios en esta web» está en el menú del botón derecho.
-- **Sin tarjeta de estado**: Lectura Fácil y Foco TDAH ya no tienen la tarjeta «Estado del análisis ARASAAC» (nivel, párrafos adaptados, botón de pictogramas). Al simplificar, el panel avisa «Simplificando la página: los párrafos se adaptan según los lees.» y el botón pasa a «↺ Quitar simplificación». La ventana de pictogramas se abre desde la herramienta 6 («Iconos ARASAAC y pictogramas»).
+- **Sin tarjeta de estado**: Lectura Fácil y Foco TDAH ya no tienen la tarjeta «Estado del análisis ARASAAC» (nivel, párrafos adaptados, botón de pictogramas). Al simplificar, el panel avisa «Simplificando la página: los párrafos se adaptan según los lees.» y el botón pasa a «↺ Quitar simplificación». La ventana de pictogramas se abre desde «Pictogramas» (desde la 0.4.7, en «Más ayudas»).
+
+## Resumen extractivo y mismo panel en los 3 perfiles de lectura (versión 0.4.7)
+- **El resumen solo copia frases del texto**: no escribe frases nuevas ni cambia palabras. Como mucho quita un paréntesis o un inciso inicial («Nacido en Pamplona (22-6-1996), …, Mikel Merino ha construido…» → «Mikel Merino ha construido…»); lo quitado que tenga cifras o nombres pasa a **«Datos importantes»**. Nunca quita negaciones.
+- **Cada perfil da lo que promete**: Lectura Fácil, idea principal y de 3 a 5 puntos de hasta unas 18 palabras; Dislexia, de 3 a 5 de hasta 20 (a igual valor, la frase con palabras más cortas); Foco TDAH, **3 puntos**. La idea principal no se repite como punto. Ninguna frase de más de 30 palabras entra en el resumen.
+- **«Este texto ya es corto»**: si el texto tiene pocas frases (las del resumen más una), no se resume.
+- **«Ir al texto ›»** en la idea y en cada punto del resumen de la página: lleva al párrafo de donde sale.
+- Al resumir una página se dejan fuera los bloques que son casi todo enlaces (titulares de otras noticias, «Ofertas. …»).
+- **Mismo panel en Lectura Fácil, Dislexia y Foco TDAH**: las mismas 12 herramientas con los mismos nombres (Resumir selección, Resumir toda la página, Dividir en partes, Simplificar selección, Simplificar página, Palabras difíciles, Resaltar ideas clave, Comparar con el original, Escuchar la página, Pictogramas, Leer y resumir archivos, Guardar resúmenes) y la misma sección **«Personalizar la lectura»** (letra, interlineado, espaciado, negritas, alineación, regla de lectura, fondo antirreflejo, Modo Teatro, Ocultar distracciones y aviso de descanso). Cada perfil pone arriba las suyas (Lectura Fácil: simplificar; Dislexia: escuchar; Foco TDAH: resumen en 3 puntos y partes) y el resto queda plegado en **«Más ayudas»**. El orden está en `lib/config.js` → `vistas`. Alto Contraste no cambia (solo visual).
 
 ## Qué hace cada parte
 | Archivo | Qué hace |
@@ -90,7 +98,7 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 | 2 | Leer archivos | Panel → *Leer y resumir documentos* → arrastra un PDF o TXT | Sube un `.docx` o `.exe` → aviso con formatos válidos |
 | 3 | Simplificar web | Panel → *Simplificar página web completa* → *Simplificar página* (se adapta al bajar; el mismo botón pasa a *↺ Quitar simplificación*) | Ábrelo en `chrome://settings` → "página no apta" |
 | 4 | Guardar resumen | Panel → *Guardar resumen de esta página* (historial + descarga .html) | Almacenamiento lleno → aviso |
-| 5 | Personalizar configuración | Panel → *Personalizar texto y tipografía* / *Color y contraste* | El contraste insuficiente se marca en rojo |
+| 5 | Personalizar configuración | Panel → *Personalizar la lectura* / *Color y contraste* | El contraste insuficiente se marca en rojo |
 | 6 | Personalizar fuente actual | Cambia tamaño o fuente: se aplica al momento en la página y en el visor | — |
 | 7 | Perfil inicial | Pulsa uno de los 4 perfiles del panel; pulsarlo otra vez lo cierra | Sin perfil elegido → la página no cambia |
 | 8 | Comparar | Panel → *Comparar con el texto original* | — |
