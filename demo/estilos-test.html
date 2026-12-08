@@ -64,6 +64,13 @@
   #capitular-roja::first-letter { color: #c00; }
   #capitular-degradado::first-letter { background: linear-gradient(90deg, #e00, #00e); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
   #primera-linea::first-line { color: #111; font-weight: 700; }
+  /* 0.4.8 · iconos dibujados con máscara (patrón de Wikipedia, Vector 2022): el color del icono es el
+     background-color del propio elemento y la forma, mask-image */
+  .boton-icono { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid #a2a9b1; border-radius: 2px; background: #fff; }
+  .icono-mascara { display: inline-block; width: 20px; height: 20px; background-color: #404244; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M1 3h18v2H1zm0 6h18v2H1zm0 6h18v2H1z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M1 3h18v2H1zm0 6h18v2H1zm0 6h18v2H1z'/%3E%3C/svg%3E"); -webkit-mask-size: 100%; mask-size: 100%; }
+  .icono-mascara.lupa { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M12.2 13.6a7 7 0 1 1 1.4-1.4l5.4 5.4-1.4 1.4zM3 8a5 5 0 1 0 10 0A5 5 0 0 0 3 8'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M12.2 13.6a7 7 0 1 1 1.4-1.4l5.4 5.4-1.4 1.4zM3 8a5 5 0 1 0 10 0A5 5 0 0 0 3 8'/%3E%3C/svg%3E"); }
+  .icono-mascara.progresivo { background-color: #36c; }
+  #icono-antes::before { content: ''; display: inline-block; width: 20px; height: 20px; background-color: currentColor; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M1 3h18v2H1zm0 6h18v2H1zm0 6h18v2H1z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M1 3h18v2H1zm0 6h18v2H1zm0 6h18v2H1z'/%3E%3C/svg%3E"); -webkit-mask-size: 100%; mask-size: 100%; }
 </style>
 </head>
 <body>
@@ -124,6 +131,14 @@
 
     <!-- 0.4.6 · Letras capitulares: el tema no pintaba el ::first-letter y la letra negra desaparecía
          sobre un tema oscuro (dejando su hueco de 3 líneas), como en marca.com -->
+    <section id="iconos-mascara">
+      <h2>Iconos con máscara</h2>
+      <p>Botones con un icono dibujado con mask-image, como los de la cabecera de Wikipedia.</p>
+      <button type="button" class="boton-icono" id="boton-menu" aria-label="Menú"><span class="icono-mascara" id="icono-mascara"></span></button>
+      <button type="button" class="boton-icono" id="boton-lupa" aria-label="Buscar"><span class="icono-mascara lupa" id="icono-lupa"></span></button>
+      <a href="#iconos-mascara" id="enlace-idiomas"><span class="icono-mascara progresivo" id="icono-idiomas"></span> 82 idiomas</a>
+      <button type="button" class="boton-icono" id="icono-antes" aria-label="Menú (máscara en ::before)"></button>
+    </section>
     <section id="capitulares">
       <h2>Letras capitulares</h2>
       <p id="capitular-negra" class="capitular"><span class="capital-letter">E</span>n el minuto 90 el equipo local empató el partido con un gol de cabeza tras un saque de esquina. La afición, que ya se marchaba del estadio, volvió a sus asientos para celebrarlo. El entrenador dijo después que el equipo nunca se rinde.</p>

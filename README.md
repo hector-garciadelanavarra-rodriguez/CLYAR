@@ -197,6 +197,7 @@ Desde la 0.4.6, los emojis (🇪🇸…) y las imágenes pequeñas que la web po
   - con «Subrayar enlaces» (Alto Contraste, apagado por defecto desde la 0.4.6) se subrayan todos, con línea fina fuera del texto; apagado, los enlaces dentro del texto siguen subrayados (WCAG 1.4.1: no se distinguen solo por el color);
   - las negritas son las de la web.
 - **Logos**: si un logo transparente no se vería sobre el tema (por ejemplo, el de El Mundo, negro sobre el tema oscuro), lleva detrás una placa clara u oscura. No se usa `filter: invert`, que estropea las fotos.
+- **Iconos dibujados con máscara** (0.4.8): algunas webs (Wikipedia, por ejemplo) dibujan los iconos del menú, la búsqueda o los idiomas con `mask-image`, y su color es el fondo del propio elemento. El tema les ponía su fondo y el icono desaparecía (solo quedaba el borde del botón). Ahora esos iconos toman el color del texto del tema. Interruptor en `lib/config.js` → `estilos.iconosMascara`.
 - **Sin huecos** (apagado por defecto): oculta el contenedor que queda vacío al quitar un anuncio.
 - **Interruptores**: todo esto se apaga punto por punto en `lib/config.js` (`estilos`).
 - **Prueba**: `demo/estilos-test.html` reúne los casos (capa sobre foto, logos oscuros y claros, carga diferida, titulares, botones sociales, hueco de anuncio).

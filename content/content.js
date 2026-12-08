@@ -536,7 +536,11 @@
       estiloOriginal.delete(e);
       normalizador = normalizador || document.createElement('div');
       normalizador.setAttribute('style', r.orig || '');
-      if (e.style.cssText === normalizador.style.cssText) {
+      // (0.4.8) Mismas declaraciones aunque en otro orden: al devolver el tamaño de letra en línea,
+      // font-size pasa al final y cssText ya no coincidía (Wikipedia: «text-align:left;font-size: 92%;
+      // width: 37%» volvía reescrito al desactivar)
+      const firma = (st) => [...st].map((p) => `${p}:${st.getPropertyValue(p)}!${st.getPropertyPriority(p)}`).sort().join(';');
+      if (firma(e.style) === firma(normalizador.style)) {
         if (r.orig === null) e.removeAttribute('style');
         else e.setAttribute('style', r.orig);
         return;
@@ -685,6 +689,7 @@
           // capas sobre fotos: se mira desde la tarjeta (la capa puede llegar antes o después que la foto)
           marcarCapas(n.parentElement && n.parentElement !== document.body ? n.parentElement : n);
           marcarLogos(n);
+          marcarIconosMascara(n);
           marcarVelos(n);
           marcarPasantes(n);
           marcarTarjetas(n.parentElement && n.parentElement !== document.body ? n.parentElement : n);
@@ -702,6 +707,7 @@
     quitarClase('clyar-capa');
     quitarClase('clyar-velo-web');
     quitarClase('clyar-pasante');
+    quitarClase('clyar-icono-mascara');
     quitarPlacas();
     quitarTarjetas();
     quitarColoresWeb();
@@ -1383,6 +1389,28 @@
       evaluarLogo(e);
     }
   }
+  // (0.4.8) Iconos dibujados con una máscara: el elemento (vacío) se pinta con background-color y la
+  // forma del icono la da mask-image (Wikipedia, Vector 2022: menú, lupa, idiomas…). Si el tema les
+  // pone su fondo, el icono queda del color del fondo y solo se ve el borde del botón. Se marcan con
+  // .clyar-icono-mascara: el tema les pone el color del texto en lugar de la superficie.
+  const MAX_ICONO = 64;
+  function marcarIconosMascara(raizBusqueda) {
+    if (!opcion('iconosMascara') || !tokensActuales || !raizBusqueda || !raizBusqueda.querySelectorAll) return;
+    const lista = [...raizBusqueda.querySelectorAll('*')];
+    if (raizBusqueda.nodeType === 1 && raizBusqueda !== document.body) lista.push(raizBusqueda);
+    for (const e of lista) {
+      // solo elementos vacíos (sin hijos ni texto): un icono, no un bloque con contenido
+      if (e.firstElementChild || e.classList.contains('clyar-icono-mascara') || (e.textContent && e.textContent.trim())) continue;
+      if (e instanceof SVGElement || /^(IMG|VIDEO|CANVAS|IFRAME|PICTURE|INPUT|TEXTAREA|SELECT|BR|HR|SCRIPT|STYLE|LINK|META)$/.test(e.tagName)) continue;
+      const cs = getComputedStyle(e);
+      if (cs.maskImage === 'none' && cs.webkitMaskImage === 'none') continue;
+      if (e.closest('.clyar-ui, .clyar-capa, .clyar-medio')) continue;
+      const r = e.getBoundingClientRect();
+      if (r.width > MAX_ICONO || r.height > MAX_ICONO) continue;
+      e.classList.add('clyar-icono-mascara');
+    }
+  }
+
   function quitarPlacas() {
     document.querySelectorAll('[data-clyar-placa]').forEach((e) => {
       e.classList.remove('clyar-placa-clara', 'clyar-placa-oscura');
@@ -1419,6 +1447,7 @@
     marcarEnlacesTexto();
     vigilarMedios();
     enEspera(() => tokensActuales === k && marcarLogos(document.body));
+    enEspera(() => tokensActuales === k && marcarIconosMascara(document.body));
     enEspera(() => tokensActuales === k && marcarTarjetas(document.body));
     // (0.4.4) La primera vez que se pone el tema, los colores de la web se leen ANTES de escribir su
     // hoja, aunque «Adaptar colores» esté apagado: si luego se enciende en caliente no hay que
@@ -1452,7 +1481,9 @@
          ${W} .clyar-cw-stroke:not(#clyar-nunca) { stroke: var(--clyar-cw-stroke) !important; }
          ${W} .clyar-cw-fl:not(#clyar-nunca)::first-letter { color: var(--clyar-cw-fl) !important; -webkit-text-fill-color: var(--clyar-cw-fl) !important; }`
       : '';
-    const noPintar = `img, video, svg, picture, canvas, iframe, .clyar-regla, .clyar-velo, .clyar-medio, .clyar-sin-tema${opcion('respetarCapas') ? ', .clyar-capa, .clyar-capa *, .clyar-velo-web' : ''}`;
+    // (0.4.8) Iconos con máscara: la forma la da mask-image y el color, background-color
+    const iconosCss = opcion('iconosMascara') ? 'html.clyar-contraste body .clyar-icono-mascara:not(#clyar-nunca) { background-color: var(--clyar-texto) !important; }' : '';
+    const noPintar = `img, video, svg, picture, canvas, iframe, .clyar-regla, .clyar-velo, .clyar-medio, .clyar-sin-tema${opcion('iconosMascara') ? ', .clyar-icono-mascara' : ''}${opcion('respetarCapas') ? ', .clyar-capa, .clyar-capa *, .clyar-velo-web' : ''}`;
     const A = 'html.clyar-contraste body a:not(.clyar-capa):not(.clyar-sin-tema)';
     const enlaces = limpios
       ? `${A}, ${A} :not(.clyar-sin-tema) { color: var(--clyar-texto) !important; text-decoration-line: none !important; }
@@ -1485,14 +1516,15 @@
        ${enlaces}
        html.clyar-contraste mark.clyar-kw { background: var(--clyar-resalte) !important; color: var(--clyar-texto) !important; border-radius: 3px !important; }
        ${controles}
-       html.clyar-contraste body :is(.clyar-pasante, .clyar-pasante *):not(.clyar-placa-clara, .clyar-placa-oscura, .clyar-tarjeta-noticia, .clyar-velo-web, #clyar-nunca) { background-color: transparent !important; }
+       html.clyar-contraste body :is(.clyar-pasante, .clyar-pasante *):not(.clyar-placa-clara, .clyar-placa-oscura, .clyar-tarjeta-noticia, .clyar-velo-web, .clyar-icono-mascara, #clyar-nunca) { background-color: transparent !important; }
        html.clyar-contraste .clyar-placa-clara { background-color: var(--clyar-placa-clara) !important; box-shadow: 0 0 0 4px var(--clyar-placa-clara) !important; border-radius: 2px !important; }
        html.clyar-contraste .clyar-placa-oscura { background-color: var(--clyar-placa-oscura) !important; box-shadow: 0 0 0 4px var(--clyar-placa-oscura) !important; border-radius: 2px !important; }
        html.clyar-contraste .clyar-adaptado { border-left-color: var(--clyar-enlace) !important; }
        html.clyar-contraste body :not(.clyar-sin-tema):not(#clyar-nunca)::first-letter,
        html.clyar-contraste body :not(.clyar-sin-tema):not(#clyar-nunca)::first-line { color: inherit !important; -webkit-text-fill-color: currentcolor !important; }
        ${tarjetasCss}
-       ${coloresCss}`
+       ${coloresCss}
+       ${iconosCss}`
     );
   }
 
