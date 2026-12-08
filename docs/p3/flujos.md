@@ -45,7 +45,7 @@ Los mensajes de esta página se han copiado del código de la versión 0.4.8 (se
 |---|---|---|---|
 | Nada seleccionado | Panel | «Primero selecciona con el ratón el texto que quieres resumir en la página.» | `sidepanel/sidepanel.js:794` |
 | Selección de menos de 12 palabras | Panel | «El texto es muy corto para resumirlo («…»). Selecciona al menos un párrafo.» | `sidepanel/sidepanel.js:795` |
-| (0.4.7) Texto con pocas frases (las del resumen más una; en un solo párrafo largo, por ejemplo) | Panel | «Este texto ya es corto: se entiende mejor leyéndolo entero. El resumen solo dejaría fuera una o dos frases.» | `sidepanel/sidepanel.js:709` (`MSG_CORTO`) |
+| (0.4.7) Texto con pocas frases (las del resumen más una, sin contar los rótulos desde la 0.4.8; en un solo párrafo largo, por ejemplo) | Panel | «Este texto ya es corto: se entiende mejor leyéndolo entero. El resumen solo dejaría fuera una o dos frases.» | `sidepanel/sidepanel.js:709` (`MSG_CORTO`) |
 | (0.4.7) Texto con pocas frases | Menú contextual | «Este texto ya es corto: se entiende mejor leyéndolo entero.» | `content/content.js:308` |
 | Selección de menos de 8 palabras | Menú contextual | «⚠️ El texto seleccionado es muy corto para simplificarlo.» + «Has seleccionado: «…». Selecciona al menos una frase completa y vuelve a probar.» | `content/content.js:297-298` (`tarjetaSeleccion`) |
 | Página interna de Chrome | Panel | «Esta página no es apta: CLYAR no puede trabajar en páginas internas de Chrome. Abre una noticia o un artículo.» | `sidepanel/sidepanel.js:56` |

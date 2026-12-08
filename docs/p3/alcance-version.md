@@ -23,7 +23,7 @@
 - **A petición, y nada se hace solo**: CLYAR no cambia ninguna página hasta que se pide en esa pestaña, desde el panel, el menú contextual o el atajo Alt+Mayús+L. Elegir un perfil solo cambia el aspecto; simplificar, resumir o marcar palabras se hace al pulsar su botón, y el mismo botón lo quita. Quitar CLYAR deja la página como estaba.
 - **T1 · Resumir la selección**, desde el panel o con el menú contextual:
   - resumen extractivo con la idea principal, los puntos y los datos importantes: solo frases del texto (como mucho sin un paréntesis o un inciso inicial), de 3 a 5 puntos en Lectura Fácil y Dislexia y 3 en Foco TDAH, sin repetir la idea y sin frases de más de 30 palabras (45 desde la 0.4.8 si con 30 no se llega al mínimo de puntos);
-  - «Este texto ya es corto…» si el texto tiene pocas frases, y una nota si tiene frases muy largas;
+  - «Este texto ya es corto…» si el texto tiene pocas frases (desde la 0.4.8, sin contar los rótulos como «Artículo 1.»), y una nota si tiene frases muy largas;
   - nota de cuántas cifras y nombres del original se conservan;
   - aviso si la selección es muy corta o si falta.
 - **T2 · Simplificar la página** («Simplificar página», la primera de «Herramientas» en Lectura Fácil):

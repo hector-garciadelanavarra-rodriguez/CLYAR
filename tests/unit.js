@@ -461,6 +461,28 @@ prueba('techo ampliado: solo cuando faltan puntos, y la idea no cambia', () => {
   for (const perfil of ['lectura', 'dislexia', 'tdah']) igual(R.resumir(t, { perfil }), sinAmpliar(t, perfil), perfil);
 });
 
+prueba('«ya es corto» se decide sin contar los rótulos', () => {
+  const R = ctx.ClyarResumen;
+  const reales = [
+    'La biblioteca municipal amplía su horario de apertura durante los meses de exámenes.',
+    'Las salas de estudio abrirán de ocho de la mañana a once de la noche todos los días.',
+    'El servicio de préstamo mantiene su horario habitual de lunes a sábado por la tarde.'
+  ];
+  // 3 frases reales y 3 rótulos (6 frases): antes de la 0.4.8 · cierre daba un resumen de 1-2 puntos
+  const conRotulos = ['Artículo 1.', 'Horario de verano.', 'Lo que cambia:', ...reales];
+  for (const perfil of ['lectura', 'dislexia', 'tdah']) igual(R.resumir(conRotulos, { perfil }).corto, true, perfil);
+  // con 3 frases reales más ya no es corto
+  const largo = [...reales,
+    'La cafetería del edificio también ampliará su horario para atender a los estudiantes.',
+    'El ayuntamiento contratará a dos personas más para reforzar la vigilancia de las salas.',
+    'La medida se aplicará desde el uno de mayo y terminará a finales del mes de junio.'];
+  igual(R.resumir(largo, { perfil: 'tdah' }).corto, false);
+  // corpus: Foco TDAH en los textos 11 y 30 (3 frases reales tras los rótulos) da el aviso
+  for (const f of ['11_privacidad_lopd_art1.txt', '30_legal_lopd_art5.txt']) {
+    igual(R.resumir(leer('tests/corpus/' + f).trim(), { perfil: 'tdah' }).corto, true, f);
+  }
+});
+
 // ------------------------------------------------------ paridad del panel (0.4.7)
 // Lectura Fácil, Dislexia y Foco TDAH: mismas herramientas, nombres y ajustes; solo cambia el orden.
 const ctxPanel = vm.createContext({ console });
