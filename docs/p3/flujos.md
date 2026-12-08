@@ -1,6 +1,6 @@
 # CLYAR · Flujos de las 3 tareas críticas (Práctica 3)
 
-Versión evaluada: **0.4.6** (tag `p3-evaluacion-2`). Las tres tareas salen de la tabla «Cómo probar las 9 tareas críticas» del `README.md` y de las «Pantallas de flujo crítico» de `docs/justificacion-pantallas.md`. El equipo las confirmó el 03/12/2026. La versión 0.4.5 (tag `p3-evaluacion`) se queda como registro; qué cambió está en [`autoevaluacion-heuristicas.md`](autoevaluacion-heuristicas.md).
+Versión evaluada: **0.4.7** (tag `p3-evaluacion-2`, que se crea tras la comprobación en Chrome). Las tres tareas salen de la tabla «Cómo probar las 9 tareas críticas» del `README.md` y de las «Pantallas de flujo crítico» de `docs/justificacion-pantallas.md`. El equipo las confirmó el 03/12/2026. La versión 0.4.5 (tag `p3-evaluacion`) se queda como registro; qué cambió está en [`autoevaluacion-heuristicas.md`](autoevaluacion-heuristicas.md).
 
 | P3 | Tarea | Número en el README | Perfil donde se prueba |
 |---|---|---|---|
@@ -8,7 +8,7 @@ Versión evaluada: **0.4.6** (tag `p3-evaluacion-2`). Las tres tareas salen de l
 | **T2** | Simplificar una página web completa | tarea 3 | Lectura Fácil |
 | **T3** | Personalizar los colores y el contraste | tarea 5 | Alto Contraste |
 
-Los mensajes de esta página se han copiado del código de la versión 0.4.6 (se indica dónde). Ninguno es inventado. En el panel, los avisos breves salen en una zona `role="status"` con `aria-live="polite"` (`#toast`): los de éxito duran 3,5 s y los de error, 6 s.
+Los mensajes de esta página se han copiado del código de la versión 0.4.7 (se indica dónde). Ninguno es inventado. En el panel, los avisos breves salen en una zona `role="status"` con `aria-live="polite"` (`#toast`): los de éxito duran 3,5 s y los de error, 6 s.
 
 **Pantallas que comparten las tres tareas**
 - **Panel lateral** (`sidepanel/`):
@@ -17,6 +17,7 @@ Los mensajes de esta página se han copiado del código de la versión 0.4.6 (se
   - pie: en Lectura Fácil, Dislexia y Foco TDAH, «↺ Restablecer vista» y la etiqueta «🔒 En tu equipo»; en Alto Contraste, solo la etiqueta;
   - la primera vez que se abre cada perfil sale una guía de 4 pasos con «Siguiente» y «Saltar tutorial». Se vuelve a ver con «Ver guía de CLYAR» (botón derecho sobre el icono de CLYAR).
 - **Página web**: el artículo que se lee, con lo que CLYAR le añade (párrafos adaptados, tarjetas de resultado).
+- **Mismo panel en Lectura Fácil, Dislexia y Foco TDAH** (0.4.7): las mismas 12 herramientas con los mismos nombres; cada perfil pone arriba las suyas («Herramientas») y el resto va plegado en «Más ayudas». La letra, la regla, el Modo Teatro y el aviso de descanso están en «Personalizar la lectura», igual en los 3.
 - **Nada se hace solo** (0.4.6): elegir un perfil solo cambia el aspecto (letra, espaciado, colores). Simplificar, resumir o marcar palabras se hace siempre al pulsar su botón.
 
 ---
@@ -30,19 +31,21 @@ Los mensajes de esta página se han copiado del código de la versión 0.4.6 (se
    - Mensaje: «Perfil «Lectura Fácil» activado» (`sidepanel/sidepanel.js:457`). La página no se simplifica: solo cambia la letra.
 2. En la página, selecciona con el ratón uno o varios párrafos.
 3. Hay dos caminos:
-   - **Panel**: herramienta **1 · Resumir o simplificar texto seleccionado** → «Resumir selección».
+   - **Panel**: «Herramientas» → **«Resumir selección»** (tercera de Lectura Fácil; en Dislexia y Foco TDAH, también entre las de arriba).
    - **Página**: botón derecho sobre la selección → «Resumir con CLYAR».
 4. Lee el resultado. Desde ahí puede copiarlo, escucharlo, cerrarlo o, en la página, ver el original.
 
 ### Pantallas
-- Panel → vista de Lectura Fácil → acordeón 1 → sección «Resultado» (`#resultado`, `aria-live="polite"`).
+- Panel → vista de Lectura Fácil → «Herramientas» → sección «Resultado» (`#resultado`, `aria-live="polite"`).
 - Página → tarjeta «📝 Resumen» (`role="region"`, `aria-label="Resumen de CLYAR"`), justo debajo del párrafo donde termina la selección.
 
 ### Validación
 | Caso | Camino | Mensaje (literal) | Dónde está |
 |---|---|---|---|
-| Nada seleccionado | Panel | «Primero selecciona con el ratón el texto que quieres resumir en la página.» | `sidepanel/sidepanel.js:687` |
-| Selección de menos de 12 palabras | Panel | «El texto es muy corto para resumirlo («…»). Selecciona al menos un párrafo.» | `sidepanel/sidepanel.js:688` |
+| Nada seleccionado | Panel | «Primero selecciona con el ratón el texto que quieres resumir en la página.» | `sidepanel/sidepanel.js:726` |
+| Selección de menos de 12 palabras | Panel | «El texto es muy corto para resumirlo («…»). Selecciona al menos un párrafo.» | `sidepanel/sidepanel.js:727` |
+| (0.4.7) Texto con pocas frases (las del resumen más una; en un solo párrafo largo, por ejemplo) | Panel | «Este texto ya es corto: se entiende mejor leyéndolo entero. El resumen solo dejaría fuera una o dos frases.» | `sidepanel/sidepanel.js:641` (`MSG_CORTO`) |
+| (0.4.7) Texto con pocas frases | Menú contextual | «Este texto ya es corto: se entiende mejor leyéndolo entero.» | `content/content.js:308` |
 | Selección de menos de 8 palabras | Menú contextual | «⚠️ El texto seleccionado es muy corto para simplificarlo.» + «Has seleccionado: «…». Selecciona al menos una frase completa y vuelve a probar.» | `content/content.js:297-298` (`tarjetaSeleccion`) |
 | Página interna de Chrome | Panel | «Esta página no es apta: CLYAR no puede trabajar en páginas internas de Chrome. Abre una noticia o un artículo.» | `sidepanel/sidepanel.js:53` |
 
@@ -51,7 +54,7 @@ Los errores del panel salen dentro de la propia sección «Resultado», en la mi
 Inconsistencia detectada: con el menú contextual, el aviso de «muy corto» dice «para simplificarlo» aunque se haya pedido resumir. Se recoge en la autoevaluación (`autoevaluacion-heuristicas.md`).
 
 ### Retroalimentación en el éxito
-- **Panel**: título «Resumen del texto seleccionado», «💡 Idea principal», los puntos del resumen, «Datos importantes» (cifras y nombres que no entraron en los puntos) y la nota «✓ Se conservan X de Y cifras y nombres del texto original.». Botones «Copiar» («Copiado al portapapeles ✓»), «🔊 Escuchar» y «Cerrar».
+- **Panel**: título «Resumen del texto seleccionado», «💡 Idea principal», los puntos del resumen (0.4.7: frases copiadas del texto, como mucho sin un paréntesis o un inciso inicial; Lectura Fácil y Dislexia de 3 a 5 puntos, Foco TDAH 3; la idea no se repite como punto), «Datos importantes» (cifras y nombres que no entraron en los puntos o que salían en lo que se quitó) y la nota «✓ Se conservan X de Y cifras y nombres del texto original.». Si el texto tiene frases de más de 30 palabras y no se llega a los puntos del perfil, la nota «Este texto tiene frases muy largas: el resumen solo recoge las que se pueden leer de un vistazo.» (`sidepanel/sidepanel.js:698`). Botones «Copiar» («Copiado al portapapeles ✓»), «🔊 Escuchar» y «Cerrar».
 - **Página**: tarjeta con «Procesando…» y, al terminar, la idea, los puntos y «Datos importantes:». Botones «Ver original» / «Ocultar original», «🔊 Escuchar» y «Cerrar ✕».
 
 ---
@@ -63,13 +66,13 @@ Inconsistencia detectada: con el menú contextual, el aviso de «muy corto» dic
 ### Pasos
 1. Con un artículo abierto, abre el panel y pulsa la tarjeta **Lectura Fácil**.
    - **Desde la 0.4.6 el perfil no simplifica la página al elegirlo**: hay que pedirlo.
-2. Herramienta **3 · Simplificar página web completa** → «Simplificar página».
+2. «Herramientas» → **«Simplificar página»** (0.4.7: la primera de Lectura Fácil; antes, herramienta 3 de 10).
 3. Baja por la página: cada párrafo se adapta cuando lleva 350 ms en pantalla.
 4. Para comparar un párrafo, pulsa «Ver original» a su lado («Ver adaptado» para volver).
 5. Para dejar la página como estaba: el mismo botón, que ahora dice «↺ Quitar simplificación»; o «↺ Restablecer vista» en el pie del panel; o «⏸ Pausar» en la cabecera; o volver a pulsar la tarjeta del perfil para cerrarlo.
 
 ### Pantallas
-- Panel → vista de Lectura Fácil: acordeón 3 y pie con «↺ Restablecer vista». **Ya no hay tarjeta de estado** («Estado del análisis ARASAAC») ni contador de párrafos.
+- Panel → vista de Lectura Fácil: «Herramientas» → «Simplificar página» y pie con «↺ Restablecer vista». **Ya no hay tarjeta de estado** («Estado del análisis ARASAAC») ni contador de párrafos.
 - Página → tarjeta «💡 Idea clave de esta sección (Lectura Fácil)» antes del primer párrafo; párrafos adaptados, cada uno con su botón «Ver original».
 
 ### Validación
@@ -77,16 +80,16 @@ Inconsistencia detectada: con el menú contextual, el aviso de «muy corto» dic
 |---|---|---|
 | Página interna de Chrome (`chrome://…`) | Cabecera «— No disponible» (botón desactivado); al pulsar «Simplificar página», «Esta página no es apta: CLYAR no puede trabajar en páginas internas de Chrome. Abre una noticia o un artículo.» | `sidepanel/sidepanel.js:53, 603` |
 | Página sin párrafos de texto | «Esta página no tiene texto suficiente para adaptarla. Prueba en un artículo o noticia.» | `content/content.js:189` (`simplificarPagina`) |
-| Fallo al simplificar (sin motivo concreto) | «No se pudo simplificar la página.» | `sidepanel/sidepanel.js:732` |
+| Fallo al simplificar (sin motivo concreto) | «No se pudo simplificar la página.» | `sidepanel/sidepanel.js:773` |
 
 Si CLYAR no está aplicado en la pestaña, «Simplificar página» funciona igual: carga CLYAR en ella solo para simplificar, sin cambiar la letra ni los colores. La cabecera sigue diciendo «▶ Activar».
 
 ### Retroalimentación en el éxito
-- Aviso (`aria-live`): «Simplificando la página: los párrafos se adaptan según los lees.» (`sidepanel/sidepanel.js:734`). No da un número: la adaptación se hace al leer, y un «N de M» tomado al pulsar se quedaría viejo.
+- Aviso (`aria-live`): «Simplificando la página: los párrafos se adaptan según los lees.» (`sidepanel/sidepanel.js:775`). No da un número: la adaptación se hace al leer, y un «N de M» tomado al pulsar se quedaría viejo.
 - El botón pasa a «↺ Quitar simplificación».
 - Mientras se calcula, el párrafo lleva la clase `clyar-cargando`. Al terminar, el texto adaptado y «Ver original».
-- Al quitar la simplificación: «Simplificación quitada: los párrafos vuelven a su texto original.» (`sidepanel/sidepanel.js:729`) y el botón vuelve a «Simplificar página».
-- Al restablecer: «Vista restablecida: la página está como al principio ✓» (`sidepanel/sidepanel.js:865`).
+- Al quitar la simplificación: «Simplificación quitada: los párrafos vuelven a su texto original.» (`sidepanel/sidepanel.js:770`) y el botón vuelve a «Simplificar página».
+- Al restablecer: «Vista restablecida: la página está como al principio ✓» (`sidepanel/sidepanel.js:906`).
 - Al cerrar el perfil: «Perfil «Lectura Fácil» cerrado» (`sidepanel/sidepanel.js:471`).
 
 ---
@@ -112,12 +115,12 @@ Si CLYAR no está aplicado en la pestaña, «Simplificar página» funciona igua
 | Código HEX mal escrito (p. ej. «#12345» o «azul») | Aviso de error «Color no válido. Escribe 6 cifras hexadecimales, por ejemplo #1A2B3C.»; el campo queda con `aria-invalid="true"` y el color no cambia | `sidepanel/sidepanel.js:363` |
 | Contraste por debajo de 4,5:1 | Comprobación en rojo: «✗ No cumple WCAG 2.2 · Texto X:1 (insuficiente) · Enlaces Y:1 (…)»; la etiqueta de la sección pasa a «Sin nivel» | `sidepanel/sidepanel.js:294, 309` |
 | Color que la página tiene que corregir para que se lea | «⚙️ Tu color de texto (…) no se leería bien sobre este fondo: en la página se usa … , del mismo tono pero más claro/más oscuro.» | `sidepanel/sidepanel.js:301` |
-| «Deshacer» sin cambios pendientes | «No hay más cambios que deshacer.» | `sidepanel/sidepanel.js:832` |
+| «Deshacer» sin cambios pendientes | «No hay más cambios que deshacer.» | `sidepanel/sidepanel.js:873` |
 
 ### Retroalimentación en el éxito
 - Comprobación en verde: «✓ Cumple WCAG 2.2 · Texto X:1 (AA o AAA) · Enlaces Y:1 (…)», con la etiqueta «WCAG AA» o «WCAG AAA».
 - La vista previa y la página cambian al momento.
-- Guardar: «Configuración guardada en el navegador ✓ Aparece como «Mi tema» en las plantillas.» (`sidepanel/sidepanel.js:829`)
+- Guardar: «Configuración guardada en el navegador ✓ Aparece como «Mi tema» en las plantillas.» (`sidepanel/sidepanel.js:870`)
 - Deshacer: «Último cambio deshecho ↶». Restablecer: «Vista restablecida: la página está como al principio ✓» (o «Ajustes restablecidos ✓» si la página no responde).
 - Los colores elegidos se aplican también a los otros 3 perfiles. El panel lo avisa: «💾 Lo que elijas aquí se guarda solo y se aplica también a Lectura Fácil, Dislexia y Foco TDAH (en la página y en este panel).»
 
@@ -133,3 +136,8 @@ Si CLYAR no está aplicado en la pestaña, «Simplificar página» funciona igua
 - Las 3 tareas en `demo/usabilidad/`, con sus mensajes de éxito y de error (los de esta página), 0 peticiones fuera del servidor local y 0 errores (`p3-escenarios.mjs`, 29 comprobaciones).
 - Elegir Lectura Fácil no adapta ningún párrafo; «Simplificar página» da el aviso de arriba, el botón pasa a «↺ Quitar simplificación», el párrafo de requisitos se adapta y «Ver original» muestra el texto original; el panel no tiene tarjeta de estado ni contador.
 - El reinicio de 3 pasos de `usabilidad/reiniciar.md` deja el escenario 2 idéntico a como era sin CLYAR.
+
+## Comprobado con CDP (Chrome for Testing, 08/12/2026, versión 0.4.7)
+- `p3-escenarios.mjs` adaptado a la 0.4.7: 0 fallos. Las 3 tareas con sus mensajes, 0 peticiones fuera del servidor local, reinicio de 3 pasos con el escenario 2 idéntico.
+- **T1, cambio que hay que observar**: en el escenario 1, seleccionar **solo el primer párrafo** de «Préstamo digital: qué cambia» (4 frases) da ahora «Este texto ya es corto…». Seleccionar **el apartado entero** (2 párrafos) da el resumen, pero con la nota de frases muy largas: las 3 frases que cuentan los cambios tienen 33-44 palabras y pasan del techo de 30, así que el resumen recoge «El cambio más importante afecta al préstamo digital.», las 2 frases del segundo párrafo y, en «Datos importantes», 4.000, 11.000 y 1 de febrero (3 de 3 cifras).
+- T2: «Simplificar página» está la primera en «Herramientas» de Lectura Fácil y alterna con «↺ Quitar simplificación» en la misma fila.

@@ -1949,7 +1949,7 @@
     chrome.runtime.onMessage.removeListener(alMensaje);
     if (window.__clyar === yo) delete window.__clyar;
     delete window.__clyarCargado;
-    ['ClyarConfig', 'ClyarMock', 'ClyarMotor', 'ClyarVoz', 'ClyarColores', 'ClyarPerfiles'].forEach((k) => delete globalThis[k]);
+    ['ClyarConfig', 'ClyarNLP', 'ClyarMock', 'ClyarCalidad', 'ClyarResumen', 'ClyarMotor', 'ClyarVoz', 'ClyarColores', 'ClyarPerfiles'].forEach((k) => delete globalThis[k]);
   }
 
   // ------------------------------------------------------ Aplicar ajustes

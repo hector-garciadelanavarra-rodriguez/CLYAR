@@ -1,8 +1,8 @@
 # CLYAR · Alcance de la versión que se evalúa (Práctica 3)
 
-- **Versión**: 0.4.6 (`manifest.json`).
+- **Versión**: 0.4.7 (`manifest.json`).
 - **Tag de git `p3-evaluacion-2`**: las sesiones con participantes se hacen con la extensión de ese tag. Para volver a ella: `git checkout p3-evaluacion-2`.
-  - El tag se crea cuando el equipo haya comprobado la versión final en su Chrome (cabecera, pie, «Sin anuncios», ajustes guardados de antes y letras capitulares). Hasta entonces, la versión es la de `main` en el commit «0.4.6 · E».
+  - El tag se crea cuando el equipo haya comprobado la versión final en su Chrome (cabecera, pie, «Sin anuncios», ajustes guardados de antes, letras capitulares, y de la 0.4.7 el resumen por perfil y el panel común). Hasta entonces, la versión es la de `main` en el commit «0.4.7 · 5».
   - **`p3-evaluacion` queda como registro de la 0.4.5** y no se mueve. Sus materiales (flujos y autoevaluación de la 0.4.5) se pueden ver en ese tag.
   - **Si algún participante usara otra versión**, el informe indica la versión de cada uno (ver `usabilidad/plantilla-informe.md`).
   - La Etapa 3 (0.5.0) se hará en una rama aparte, `etapa-3`, y no toca ni `main` ni los tags.
@@ -15,15 +15,17 @@
 ## Qué hace esta versión
 - **Panel lateral** con 4 perfiles: Lectura Fácil, Dislexia, Foco TDAH y Alto Contraste.
   - Cabecera con el logo y un solo botón: «▶ Activar» / «⏸ Pausar» CLYAR en la pestaña («— No disponible» donde no puede actuar).
+  - Lectura Fácil, Dislexia y Foco TDAH tienen las mismas 12 herramientas con los mismos nombres: arriba, las de cada perfil («Herramientas»); el resto, plegado en «Más ayudas»; y «Personalizar la lectura», igual en los 3. Alto Contraste es solo visual.
   - Cada perfil tiene su vista y una guía de 4 pasos con «Saltar tutorial». La guía se vuelve a ver con «Ver guía de CLYAR» (botón derecho sobre el icono de CLYAR).
   - Pie: «↺ Restablecer vista» y «🔒 En tu equipo» (en Alto Contraste, «↺ Restablecer» y «↶ Deshacer» van en el cuerpo).
   - Pulsar otra vez la tarjeta del perfil lo cierra.
 - **A petición, y nada se hace solo**: CLYAR no cambia ninguna página hasta que se pide en esa pestaña, desde el panel, el menú contextual o el atajo Alt+Mayús+L. Elegir un perfil solo cambia el aspecto; simplificar, resumir o marcar palabras se hace al pulsar su botón, y el mismo botón lo quita. Quitar CLYAR deja la página como estaba.
 - **T1 · Resumir la selección**, desde el panel o con el menú contextual:
-  - resumen extractivo con la idea principal, los puntos y los datos importantes;
+  - resumen extractivo con la idea principal, los puntos y los datos importantes: solo frases del texto (como mucho sin un paréntesis o un inciso inicial), de 3 a 5 puntos en Lectura Fácil y Dislexia y 3 en Foco TDAH, sin repetir la idea y sin frases de más de 30 palabras;
+  - «Este texto ya es corto…» si el texto tiene pocas frases, y una nota si tiene frases muy largas;
   - nota de cuántas cifras y nombres del original se conservan;
   - aviso si la selección es muy corta o si falta.
-- **T2 · Simplificar la página** (herramienta 3 de Lectura Fácil):
+- **T2 · Simplificar la página** («Simplificar página», la primera de «Herramientas» en Lectura Fácil):
   - adaptación de cada párrafo cuando llega a la pantalla;
   - aviso «Simplificando la página: los párrafos se adaptan según los lees.» y botón «↺ Quitar simplificación»;
   - «Ver original» por párrafo y tarjeta «Idea clave»;
@@ -52,10 +54,14 @@
   - la sección 1 de Alto Contraste está muy cargada;
   - sin la tarjeta de estado, no hay señal de cuándo está adaptada toda la página, y el motivo de «— No disponible» solo se lee al pulsar;
   - la guía solo se vuelve a ver desde el menú del icono;
-  - **a observar** (severidad sin decidir): si los participantes encuentran la herramienta de simplificar, ahora que el perfil no simplifica solo.
+  - **a observar** (severidad sin decidir): si los participantes encuentran «Simplificar página», ahora que el perfil no simplifica solo; y en T1 (0.4.7), si entienden «Este texto ya es corto» y si el resumen del apartado, sin sus frases más largas, les basta.
 - **Ya no aplican** (eran de la 0.4.5): el contador «Párrafos adaptados» que no se actualizaba y el nombre «Estado del análisis ARASAAC» de la tarjeta de estado. La tarjeta ya no existe.
 
-## Comprobado antes de congelar (03/12/2026)
+## Comprobado antes de congelar (08/12/2026, versión 0.4.7)
+- `node tests/unit.js`: 39 de 39 (compresión del resumen, paridad del panel, 0 palabras prohibidas y 0 datos personales).
+- Con CDP (Chrome for Testing), versión 0.4.7: las 3 tareas en los escenarios con 0 fallos (T1 con el apartado entero y con un solo párrafo, que da «Este texto ya es corto»); los 3 perfiles de lectura con las mismas herramientas a 320 y 420 px; estilos calculados de las demos idénticos a la 0.4.6 (21 casos, 1463 elementos).
+
+## Comprobado antes de congelar (03/12/2026, versión 0.4.6)
 - `node tests/unit.js`: 34 de 34 (incluye 0 palabras prohibidas y 0 datos personales en los materiales de evaluación).
 - Con CDP (Chrome for Testing), versión 0.4.6:
   - las 3 tareas en los escenarios, con sus mensajes de éxito y de error; elegir Lectura Fácil no adapta la página;
