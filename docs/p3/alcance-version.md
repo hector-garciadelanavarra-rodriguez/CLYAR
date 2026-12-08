@@ -2,7 +2,7 @@
 
 - **Versión**: 0.4.8 (`manifest.json`).
 - **Tag de git `p3-evaluacion-2`**: las sesiones con participantes se hacen con la extensión de ese tag. Para volver a ella: `git checkout p3-evaluacion-2`.
-  - El tag se crea cuando el equipo haya comprobado la versión final en su Chrome (cabecera, pie, «Sin anuncios», ajustes guardados de antes, letras capitulares, de la 0.4.7 el resumen por perfil y el panel común, y de la 0.4.8 la fila «Perfil: … Cambiar ▾», el resultado arriba y ligado a su página y los iconos de Wikipedia). Hasta entonces, la versión es la de `main` en el commit «0.4.8 · cierre».
+  - El tag se crea cuando el equipo haya comprobado la versión final en su Chrome (cabecera, pie, «Sin anuncios», ajustes guardados de antes, letras capitulares, de la 0.4.7 el resumen por perfil y el panel común, de la 0.4.8 el resultado arriba y ligado a su página y los iconos de Wikipedia). Hasta entonces, la versión es la de `main` en el commit «0.4.8 · cierre».
   - **`p3-evaluacion` queda como registro de la 0.4.5** y no se mueve. Sus materiales (flujos y autoevaluación de la 0.4.5) se pueden ver en ese tag.
   - **Si algún participante usara otra versión**, el informe indica la versión de cada uno (ver `usabilidad/plantilla-informe.md`).
   - La Etapa 3 (0.5.0) se hará en una rama aparte, `etapa-3`, y no toca ni `main` ni los tags.
@@ -18,7 +18,7 @@
   - Lectura Fácil, Dislexia y Foco TDAH tienen las mismas 12 herramientas con los mismos nombres: arriba, las de cada perfil («Herramientas»); el resto, plegado en «Más ayudas»; y «Personalizar la lectura», igual en los 3. Alto Contraste es solo visual.
   - Cada perfil tiene su vista y una guía de 4 pasos con «Saltar tutorial». La guía se vuelve a ver con «Ver guía de CLYAR» (botón derecho sobre el icono de CLYAR).
   - Pie: «↺ Restablecer vista» y «🔒 En tu equipo» (en Alto Contraste, «↺ Restablecer» y «↶ Deshacer» van en el cuerpo).
-  - (0.4.8) Con un perfil elegido, arriba queda una fila «Perfil: <nombre>» con «Cambiar ▾», que despliega las 4 tarjetas; pulsar la del perfil activo lo cierra.
+  - Las 4 tarjetas de perfil están siempre a la vista; pulsar la del perfil activo lo cierra. (La fila «Perfil: … Cambiar ▾» de la 0.4.8 se quitó en la 0.4.9.)
   - (0.4.8) Los resultados salen arriba de las herramientas, con «✕ Cerrar resultado»; cada resultado recuerda su página (se oculta en otra pestaña y se borra si la pestaña navega). «Sin anuncios» y «Cuándo se aplica CLYAR» van al final.
 - **A petición, y nada se hace solo**: CLYAR no cambia ninguna página hasta que se pide en esa pestaña, desde el panel, el menú contextual o el atajo Alt+Mayús+L. Elegir un perfil solo cambia el aspecto; simplificar, resumir o marcar palabras se hace al pulsar su botón, y el mismo botón lo quita. Quitar CLYAR deja la página como estaba.
 - **T1 · Resumir la selección**, desde el panel o con el menú contextual:
@@ -55,7 +55,7 @@
   - la sección 1 de Alto Contraste está muy cargada;
   - sin la tarjeta de estado, no hay señal de cuándo está adaptada toda la página, y el motivo de «— No disponible» solo se lee al pulsar;
   - la guía solo se vuelve a ver desde el menú del icono;
-  - (0.4.8) con un perfil elegido, las tarjetas de perfil quedan plegadas tras «Cambiar ▾» (severidad 1);
+  - ~~(0.4.8) con un perfil elegido, las tarjetas de perfil quedan plegadas tras «Cambiar ▾» (severidad 1)~~: **desaparece en la 0.4.9** (vuelven las 4 tarjetas a la vista);
   - **límite conocido de T1** (0.4.8): en el escenario 1, con el apartado entero de «Préstamo digital», la frase de los audiolibros y revistas (36 palabras) no entra en el resumen: no tiene cifras ni nombres y vale menos que las otras. Se deja así (decisión del 08/12/2026);
   - **a observar** (severidad sin decidir): si los participantes encuentran «Simplificar página», ahora que el perfil no simplifica solo; y en T1 (0.4.7), si entienden «Este texto ya es corto» y si el resumen del apartado, sin sus frases más largas, les basta.
 - **Ya no aplican** (eran de la 0.4.5): el contador «Párrafos adaptados» que no se actualizaba y el nombre «Estado del análisis ARASAAC» de la tarjeta de estado. La tarjeta ya no existe.

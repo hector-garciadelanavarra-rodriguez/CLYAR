@@ -98,21 +98,6 @@ main { padding: 4px 12px 14px; }
 .perfil[aria-checked="true"] { background: var(--acento); border-color: var(--acento); color: #fff; }
 .perfil[aria-checked="true"] small { color: #dbeafe; }
 .perfil[aria-checked="true"] .p-nombre::after { content: '✓'; margin-left: auto; }
-/* (0.4.8) Con un perfil activo: una fila «Perfil: <nombre>» y «Cambiar ▾» (44 px) */
-.perfil-fila {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px;
-  padding: 6px 6px 6px 12px; border-radius: var(--radio); background: var(--tarjeta); border: var(--grosor) solid var(--borde);
-}
-.perfil-nombre { margin: 0; font-weight: 700; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
-.perfil-rotulo { font-weight: 400; color: var(--texto-2); }
-.btn-cambiar {
-  flex: none; min-width: 44px; min-height: 44px; padding: 8px 14px; border-radius: 999px; cursor: pointer;
-  border: 2px solid var(--acento); background: var(--tarjeta); color: var(--acento); font-weight: 700; white-space: nowrap;
-}
-.btn-cambiar:hover, .btn-cambiar[aria-expanded="true"] { background: var(--azul-claro); }
-.perfiles-lista { margin-top: 8px; }
-.perfiles-lista .nota-perfiles { margin: 0 2px 8px; }
-
 /* ---------- Sin anuncios ---------- */
 .tarjeta-anuncios { display: flex; flex-direction: column; gap: 6px; }
 
@@ -216,6 +201,9 @@ button.fila:hover { border-color: #93c5fd; }
 .resultado { margin-top: 12px; padding: 12px; border-radius: var(--radio); background: var(--tarjeta); border: 2px solid var(--azul-2); scroll-margin-top: 76px; }
 .resultado-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
 .resultado-titulo { margin: 0; font-size: 1em; font-weight: 700; align-self: center; min-width: 0; overflow-wrap: anywhere; }
+/* (0.4.9) El título recibe el foco por programa: sin recuadro con el ratón; con anillo si se llegó con el teclado */
+.resultado-titulo:focus { outline: none; }
+html[data-modo="teclado"] .resultado-titulo:focus-visible { outline: 3px solid var(--azul-2); outline-offset: 2px; }
 .btn-cerrar-res {
   flex: none; min-height: 44px; padding: 8px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
   border: var(--grosor) solid var(--borde); background: transparent; color: var(--texto); font-weight: 600;

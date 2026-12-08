@@ -18,7 +18,7 @@
 | 4 | Catastrófico: hay que arreglarlo antes de entregar |
 
 ## Qué cambió en la 0.4.8 (desde la 0.4.7)
-- **Perfil en una fila**: con un perfil elegido, arriba solo queda «Perfil: 📖 Lectura Fácil» y el botón «Cambiar ▾», que despliega las 4 tarjetas (al elegir otra, la lista se pliega y el foco vuelve a «Cambiar»; Escape también la pliega). Las herramientas suben: en Lectura Fácil, la primera pasa de 405 a 173 px desde arriba (panel de 420 px).
+- ~~**Perfil en una fila**~~ (0.4.8): con un perfil elegido, arriba solo quedaba «Perfil: 📖 Lectura Fácil» y el botón «Cambiar ▾». **Se quitó en la 0.4.9**: las 4 tarjetas vuelven a estar siempre a la vista.
 - **T1 · Resultado arriba**: el resumen sale encima de las herramientas, el panel se desplaza hasta él y el foco va a su título («Resumen de tu selección en «título de la página»»). Se cierra con «✕ Cerrar resultado», arriba a la derecha, y el foco vuelve al botón que lo pidió. «Sin anuncios» y «Cuándo se aplica CLYAR» pasan al final.
 - **T1 · Resultado ligado a su página**: si se cambia de pestaña, el resultado se oculta (vuelve al regresar); si la pestaña navega a otra dirección, se borra; «Ir al texto» no actúa en otra página.
 - **T1 · Excepción a la regla de las 30 palabras**: ninguna frase de más de 30 palabras entra, salvo cuando con ese límite no se llega al mínimo de puntos del perfil: entonces sube a 45 solo para los puntos (ver H1).
@@ -96,8 +96,8 @@
 ## H8 · Diseño estético y minimalista
 | Tarea | Observación | Sev. | Recomendación |
 |---|---|:-:|---|
-| T1 | La vista de Lectura Fácil (0.4.7) muestra 5 herramientas arriba y 7 plegadas en «Más ayudas», más «Personalizar la lectura». La 0.4.6 quitó la tarjeta de estado y dejó el pie y la tarjeta de anuncios en lo mínimo. En la 0.4.8 el perfil ocupa una fila y las herramientas quedan a la vista sin desplazarse. | 1 | Vigilar en la prueba si los participantes encuentran «Resumir selección». |
-| T1-T3 | (0.4.8, severidad 1 confirmada por el equipo el 08/12/2026) Para cambiar de perfil hay que pulsar «Cambiar ▾»: las 4 tarjetas ya no están a la vista con un perfil elegido. Lo mismo para cerrar el perfil (pulsar el activo, dentro de la lista). | 1 | Vigilar si alguien busca las tarjetas; el botón dice «Cambiar» y anuncia si está desplegado. |
+| T1 | La vista de Lectura Fácil (0.4.7) muestra 5 herramientas arriba y 7 plegadas en «Más ayudas», más «Personalizar la lectura». La 0.4.6 quitó la tarjeta de estado y dejó el pie y la tarjeta de anuncios en lo mínimo. En la 0.4.9 vuelven las 4 tarjetas de perfil a la vista (la fila de la 0.4.8 se quitó). | 1 | Vigilar en la prueba si los participantes encuentran «Resumir selección». |
+| T1-T3 | ~~(0.4.8, severidad 1) Para cambiar de perfil hay que pulsar «Cambiar ▾»: las 4 tarjetas no están a la vista con un perfil elegido.~~ **Desaparece en la 0.4.9**: las 4 tarjetas vuelven a estar siempre a la vista. | — | — |
 | T2 | La tarjeta «Idea clave» y el botón «Ver original» se añaden al texto sin taparlo. | 0 | — |
 | T3 | La sección 1 junta muchas cosas: plantillas, HEX, comprobación, aviso de ajuste, vista previa, paleta de acento y dos interruptores. | 2 | Llevar la paleta y los interruptores a un apartado «Más opciones». |
 
@@ -121,7 +121,7 @@
 | 4 | 0 | — |
 | 3 | 0 | — |
 | 2 | 4 | H3-T3 «Mi tema» sustituido sin aviso; H4-T1 mensaje «simplificarlo» y mínimos distintos; H8-T3 sección 1 muy cargada; H9-T3 error de HEX temporal |
-| 1 | 12 | H1-T2 sin señal de fin; H1 cabecera con la acción y no el estado; H2-T3; H3-T1; H4-T2; H4-T3; H5-T3; H6-T1; H8-T1; H8 perfiles plegados tras «Cambiar ▾» (0.4.8); H9-T2 motivo de «No disponible» poco visible; H10 guía en el menú del icono |
+| 1 | 11 | H1-T2 sin señal de fin; H1 cabecera con la acción y no el estado; H2-T3; H3-T1; H4-T2; H4-T3; H5-T3; H6-T1; H8-T1; H9-T2 motivo de «No disponible» poco visible; H10 guía en el menú del icono |
 | Sin decidir | 2 | **H6-T2 (PROPUESTA)**: encontrar «Simplificar página» ahora que el perfil no simplifica solo; **H1-T1 (PROPUESTA, 0.4.7)**: «Este texto ya es corto» con un solo párrafo |
 | Resueltas en la 0.4.8 | 1 | H1-T1 resumen del apartado sin las frases largas que cuentan los cambios (en parte: entran 2 de las 3) |
 | Desaparecen | 2 | H1-T2 (contador que no se actualizaba) y H2-T2 (nombre «ARASAAC» en la tarjeta de estado), de la 0.4.5: la tarjeta ya no existe |

@@ -72,30 +72,14 @@
           .join('')}
       </div>`;
 
-  // Sin perfil: las 4 tarjetas. (0.4.8) Con un perfil activo: una fila «Perfil: <nombre>» con
-  // «Cambiar ▾», que despliega las 4 tarjetas (aria-expanded; lo maneja sidepanel.js).
-  const perfiles = (actual, etiqueta = 'Perfil de accesibilidad activo') => {
-    if (!actual || !PERFILES[actual]) {
-      return `
+  // Las 4 tarjetas, siempre a la vista (0.4.9: vuelven como en la 0.4.7; la fila «Cambiar ▾» de la
+  // 0.4.8 se quitó). La activa lleva ✓ «Activo ahora»; pulsarla otra vez cierra el perfil.
+  const perfiles = (actual, etiqueta = 'Perfil de accesibilidad activo') => `
     <section aria-labelledby="t-perfil">
       ${titulo(`<span id="t-perfil">${etiqueta}</span>`)}
-      <p class="nota nota-perfiles">Pulsa un perfil para ver sus opciones.</p>
-      ${tarjetasPerfil(null, 'aria-labelledby="t-perfil"')}
+      <p class="nota nota-perfiles">${actual ? 'Pulsa otra vez el perfil activo para cerrar sus opciones.' : 'Pulsa un perfil para ver sus opciones.'}</p>
+      ${tarjetasPerfil(actual, 'aria-labelledby="t-perfil"')}
     </section>`;
-    }
-    const p = PERFILES[actual];
-    return `
-    <section class="perfil-actual" aria-label="Perfil de accesibilidad">
-      <div class="perfil-fila">
-        <p class="perfil-nombre" id="t-perfil"><span class="perfil-rotulo">Perfil:</span> <span aria-hidden="true">${p.icono}</span> ${p.nombre}</p>
-        <button type="button" class="btn-cambiar" id="perfil-cambiar" data-accion="perfil-cambiar" aria-expanded="false" aria-controls="perfiles-lista" aria-label="Cambiar de perfil (ahora: ${esc(p.nombre)})">Cambiar <span aria-hidden="true" class="flecha-cambiar">▾</span></button>
-      </div>
-      <div id="perfiles-lista" class="perfiles-lista" hidden>
-        <p class="nota nota-perfiles">Pulsa otro perfil para cambiar, o el activo (✓) para cerrarlo.</p>
-        ${tarjetasPerfil(actual, 'aria-label="Perfiles de accesibilidad"')}
-      </div>
-    </section>`;
-  };
 
   const guia = (g) =>
     g

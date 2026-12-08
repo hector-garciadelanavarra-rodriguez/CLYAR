@@ -523,17 +523,17 @@ prueba('paridad: cada perfil destaca lo suyo y Alto Contraste sigue siendo solo 
   for (const a of ['resumir', 'resumir-pagina', 'simplificar', 'vocab', 'voz', 'abrir-pictos']) cierto(!ac.acciones.includes(a), `Alto Contraste no debe tener ${a}`);
 });
 
-// ------------------------------------------------------ panel más corto (0.4.8 · C)
-prueba('panel 0.4.8: fila «Perfil: … Cambiar», resultado arriba y anuncios al final', () => {
+// ------------------------------------------------------ panel (0.4.8 · C, 0.4.9 · 1)
+prueba('panel 0.4.9: las 4 tarjetas a la vista, resultado arriba y anuncios al final', () => {
   const V = ctxPanel.ClyarVistas;
   const vistas = { lectura: V.lectura({}).main, dislexia: V.dislexia({}).main, tdah: V.tdah({}).main, contraste: V.contraste({ temasPropios: {} }).main };
   for (const [id, html] of Object.entries(vistas)) {
-    cierto(/id="perfil-cambiar"[^>]*aria-expanded="false"[^>]*aria-controls="perfiles-lista"/.test(html), `${id}: botón «Cambiar» plegado`);
-    cierto(/id="perfiles-lista" class="perfiles-lista" hidden/.test(html), `${id}: lista de perfiles oculta`);
-    cierto(html.includes('<span class="perfil-rotulo">Perfil:</span>'), `${id}: rótulo «Perfil:»`);
-    igual((html.match(/data-perfil="/g) || []).length, 4, `${id}: las 4 tarjetas siguen en la lista`);
+    // (0.4.9) Sin la fila «Perfil: … Cambiar ▾»: las 4 tarjetas, siempre a la vista
+    cierto(!html.includes('perfil-cambiar') && !html.includes('perfiles-lista') && !/hidden[^>]*role="radiogroup"/.test(html), `${id}: sin «Cambiar» ni lista plegada`);
+    igual((html.match(/data-perfil="/g) || []).length, 4, `${id}: las 4 tarjetas`);
+    cierto(new RegExp(`data-perfil="${id}" aria-checked="true"`).test(html) && html.includes('Activo ahora'), `${id}: tarjeta activa con «Activo ahora»`);
     const k = (t) => html.indexOf(t);
-    cierto(k('tarjeta-anuncios') > k('id="perfil-cambiar"') && k('id="opciones-arranque"') > k('tarjeta-anuncios'), `${id}: anuncios y «Cuándo se aplica» después`);
+    cierto(k('tarjeta-anuncios') > k('role="radiogroup"') && k('id="opciones-arranque"') > k('tarjeta-anuncios'), `${id}: anuncios y «Cuándo se aplica» después`);
     if (id !== 'contraste') {
       cierto(k('id="resultado"') < k('Herramientas</span>'), `${id}: resultado antes de las herramientas`);
       cierto(k('tarjeta-anuncios') > k(`-personalizar"`), `${id}: anuncios después de «Personalizar la lectura»`);

@@ -13,7 +13,7 @@ Los mensajes de esta página se han copiado del código de la versión 0.4.8 (se
 **Pantallas que comparten las tres tareas**
 - **Panel lateral** (`sidepanel/`):
   - cabecera con el logo y un solo botón que dice lo que hará al pulsarlo: «▶ Activar» (CLYAR no está aplicado en la pestaña), «⏸ Pausar» (aplicado) o «— No disponible» (página no apta, botón desactivado); su `aria-label` es «Activar CLYAR en esta pestaña», «Pausar CLYAR en esta pestaña» o «No disponible: CLYAR no se puede usar en esta página» (`sidepanel/sidepanel.js:634-638`);
-  - debajo, sin perfil elegido, las 4 tarjetas de perfil; (0.4.8) con un perfil elegido, una fila «Perfil: <nombre>» con el botón «Cambiar ▾» (`aria-expanded`), que despliega las 4 tarjetas (al elegir otra se pliega y el foco vuelve a «Cambiar»; Escape la pliega); después, la vista del perfil abierto y, al final, la tarjeta «🚫 Sin anuncios» (solo el interruptor) y «Cuándo se aplica CLYAR»;
+  - debajo, las 4 tarjetas de perfil, siempre a la vista (la activa con ✓ «Activo ahora»; al elegir otra, el foco va a su tarjeta; 0.4.9: se quitó la fila «Perfil: … Cambiar ▾» de la 0.4.8); después, la vista del perfil abierto y, al final, la tarjeta «🚫 Sin anuncios» (solo el interruptor) y «Cuándo se aplica CLYAR»;
   - (0.4.8) los resultados (resumen, Lectura Fácil de la selección, partes) salen arriba de las herramientas: el panel se desplaza hasta ellos, el foco va a su título y «✕ Cerrar resultado» (arriba a la derecha) los cierra y devuelve el foco al botón que los pidió;
   - pie: en Lectura Fácil, Dislexia y Foco TDAH, «↺ Restablecer vista» y la etiqueta «🔒 En tu equipo»; en Alto Contraste, solo la etiqueta;
   - la primera vez que se abre cada perfil sale una guía de 4 pasos con «Siguiente» y «Saltar tutorial». Se vuelve a ver con «Ver guía de CLYAR» (botón derecho sobre el icono de CLYAR).
@@ -28,7 +28,7 @@ Los mensajes de esta página se han copiado del código de la versión 0.4.8 (se
 **Objetivo del usuario**: entender de qué trata un fragmento largo sin leerlo entero.
 
 ### Pasos
-1. Abre el panel de CLYAR (icono de la barra o Alt+Mayús+L) y pulsa la tarjeta **Lectura Fácil** (si ya hay otro perfil elegido: «Cambiar ▾» y luego la tarjeta).
+1. Abre el panel de CLYAR (icono de la barra o Alt+Mayús+L) y pulsa la tarjeta **Lectura Fácil**.
    - Mensaje: «Perfil «Lectura Fácil» activado» (`sidepanel/sidepanel.js:489`). La página no se simplifica: solo cambia la letra.
 2. En la página, selecciona con el ratón uno o varios párrafos.
 3. Hay dos caminos:
@@ -65,12 +65,12 @@ Inconsistencia detectada: con el menú contextual, el aviso de «muy corto» dic
 **Objetivo del usuario**: leer un artículo entero con frases más cortas y palabras más sencillas, y poder volver al texto original.
 
 ### Pasos
-1. Con un artículo abierto, abre el panel y pulsa la tarjeta **Lectura Fácil** (o «Cambiar ▾» y la tarjeta).
+1. Con un artículo abierto, abre el panel y pulsa la tarjeta **Lectura Fácil**.
    - **Desde la 0.4.6 el perfil no simplifica la página al elegirlo**: hay que pedirlo.
 2. «Herramientas» → **«Simplificar página»** (0.4.7: la primera de Lectura Fácil; antes, herramienta 3 de 10).
 3. Baja por la página: cada párrafo se adapta cuando lleva 350 ms en pantalla.
 4. Para comparar un párrafo, pulsa «Ver original» a su lado («Ver adaptado» para volver).
-5. Para dejar la página como estaba: el mismo botón, que ahora dice «↺ Quitar simplificación»; o «↺ Restablecer vista» en el pie del panel; o «⏸ Pausar» en la cabecera; o «Cambiar ▾» y volver a pulsar la tarjeta del perfil para cerrarlo.
+5. Para dejar la página como estaba: el mismo botón, que ahora dice «↺ Quitar simplificación»; o «↺ Restablecer vista» en el pie del panel; o «⏸ Pausar» en la cabecera; o volver a pulsar la tarjeta del perfil para cerrarlo.
 
 ### Pantallas
 - Panel → vista de Lectura Fácil: «Herramientas» → «Simplificar página» y pie con «↺ Restablecer vista». **Ya no hay tarjeta de estado** («Estado del análisis ARASAAC») ni contador de párrafos.
@@ -128,7 +128,7 @@ Si CLYAR no está aplicado en la pestaña, «Simplificar página» funciona igua
 ---
 
 ## Salidas comunes (control y libertad)
-- Volver a pulsar la tarjeta del perfil (0.4.8: dentro de «Cambiar ▾») lo cierra: la pestaña vuelve a su aspecto original («Perfil «…» cerrado»).
+- Volver a pulsar la tarjeta del perfil lo cierra: la pestaña vuelve a su aspecto original («Perfil «…» cerrado»).
 - El botón de la cabecera, «⏸ Pausar», quita CLYAR de la pestaña: «CLYAR quitado de esta pestaña: la página vuelve a su aspecto original» (`sidepanel/sidepanel.js:536`). El foco se queda en el botón, que pasa a «▶ Activar».
 - Cada ayuda se quita con el mismo botón que la puso («↺ Quitar simplificación», «↺ Quitar palabras difíciles», «✕ Cerrar ventana de pictogramas»).
 - «Ver guía de CLYAR» (botón derecho sobre el icono de CLYAR) vuelve a mostrar la guía del perfil abierto desde el paso 1.

@@ -56,11 +56,11 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 - **Sin tarjeta de estado**: Lectura Fácil y Foco TDAH ya no tienen la tarjeta «Estado del análisis ARASAAC» (nivel, párrafos adaptados, botón de pictogramas). Al simplificar, el panel avisa «Simplificando la página: los párrafos se adaptan según los lees.» y el botón pasa a «↺ Quitar simplificación». La ventana de pictogramas se abre desde «Pictogramas» (desde la 0.4.7, en «Más ayudas»).
 
 ## Panel más corto (versión 0.4.8)
-- **Perfil en una fila**: con un perfil activo, las 4 tarjetas se reducen a «Perfil: <nombre>» y el botón **«Cambiar ▾»**, que las despliega (y Escape las pliega). Al elegir otro perfil, la lista se pliega y el foco vuelve a «Cambiar». Sin perfil, las 4 tarjetas siguen a la vista.
+- ~~Perfil en una fila~~: la fila «Perfil: <nombre> · Cambiar ▾» de la 0.4.8 se quitó en la 0.4.9; las 4 tarjetas vuelven a estar siempre a la vista.
 - **Resultados arriba**: el resumen y los demás resultados salen encima de las herramientas, con **«✕ Cerrar resultado»**. Al generarse, el panel se desplaza hasta él y el foco va a su título; al cerrarlo, el foco vuelve al botón que lo pidió.
 - **«Sin anuncios» y «Cuándo se aplica CLYAR»** pasan al final, debajo de las herramientas (en Alto Contraste, tras sus 5 secciones). La primera herramienta sube unos 230-270 px.
 - **Anillo de foco de «Pausar»**: solo al llegar con el teclado (Tab), no al hacer clic.
-- Botones nuevos de 44 px de alto como mínimo; nada depende solo del color (la fila dice «Perfil:» y «Cambiar» tiene ▾/▴ y `aria-expanded`).
+- Botones nuevos de 44 px de alto como mínimo; nada depende solo del color (la tarjeta activa dice «Activo ahora» y lleva ✓).
 
 ## Resultados ligados a su página (versión 0.4.8)
 - Cada resumen, simplificación de una selección o «Dividir en partes» del panel recuerda la página de la que sale (pestaña, dirección y título) y lo dice en el título: «Resumen de «título de la página»».
