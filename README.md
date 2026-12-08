@@ -55,6 +55,10 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 - **Tarjeta «Sin anuncios»**: solo el título y el interruptor. Los huecos se limpian siempre que está encendido (ver «Sin anuncios»); «Permitir anuncios en esta web» está en el menú del botón derecho.
 - **Sin tarjeta de estado**: Lectura Fácil y Foco TDAH ya no tienen la tarjeta «Estado del análisis ARASAAC» (nivel, párrafos adaptados, botón de pictogramas). Al simplificar, el panel avisa «Simplificando la página: los párrafos se adaptan según los lees.» y el botón pasa a «↺ Quitar simplificación». La ventana de pictogramas se abre desde «Pictogramas» (desde la 0.4.7, en «Más ayudas»).
 
+## Resultados ligados a su página (versión 0.4.8)
+- Cada resumen, simplificación de una selección o «Dividir en partes» del panel recuerda la página de la que sale (pestaña, dirección y título) y lo dice en el título: «Resumen de «título de la página»».
+- Si cambias a otra pestaña, el resultado se oculta; al volver, se ve otra vez. Si esa pestaña va a otra dirección, se borra. «Ir al texto ›» solo actúa en la página de origen; desde otra, avisa «Este resultado es de otra página».
+
 ## Resumen extractivo y mismo panel en los 3 perfiles de lectura (versión 0.4.7)
 - **El resumen solo copia frases del texto**: no escribe frases nuevas ni cambia palabras. Como mucho quita un paréntesis o un inciso inicial («Nacido en Pamplona (22-6-1996), …, Mikel Merino ha construido…» → «Mikel Merino ha construido…»); lo quitado que tenga cifras o nombres pasa a **«Datos importantes»**. Nunca quita negaciones.
 - **Cada perfil da lo que promete**: Lectura Fácil, idea principal y de 3 a 5 puntos de hasta unas 18 palabras; Dislexia, de 3 a 5 de hasta 20 (a igual valor, la frase con palabras más cortas); Foco TDAH, **3 puntos**. La idea principal no se repite como punto. Ninguna frase de más de 30 palabras entra en el resumen, salvo (desde la 0.4.8) cuando así no se llega al mínimo de puntos del perfil: entonces el límite sube a 45 solo para los puntos.

@@ -44,8 +44,11 @@
   // Pestaña sobre la que actúa el panel: la activa de su ventana. (Solo para las pruebas
   // automáticas, con el panel abierto como pestaña: ?pestana=<id> fija otra.)
   const PESTANA_PRUEBA = Number(new URLSearchParams(location.search).get('pestana')) || 0;
+  // (0.4.8, solo pruebas) ?ventana=<id>: la pestaña activa de esa ventana, como el panel de verdad
+  const VENTANA_PRUEBA = Number(new URLSearchParams(location.search).get('ventana')) || 0;
   async function pestana() {
     if (PESTANA_PRUEBA) return chrome.tabs.get(PESTANA_PRUEBA).catch(() => null);
+    if (VENTANA_PRUEBA) return (await chrome.tabs.query({ active: true, windowId: VENTANA_PRUEBA }))[0];
     const [t] = await chrome.tabs.query({ active: true, currentWindow: true });
     return t;
   }
@@ -103,6 +106,7 @@
     const v = ClyarVistas[id]({ ajustes, temasPropios, guia: guiaActual(id) });
     vista.innerHTML = v.main;
     pie.innerHTML = v.pie;
+    origenResultado = null; // la vista nueva no trae el resultado anterior
     pintarControles();
     pintarHistorial();
     pintarEstado();
@@ -614,9 +618,37 @@
 
   // ============================================================== resultados
   const opcionesMotor = () => ({ perfil: ajustes.profile });
-  function abrirResultado(titulo) {
+
+  // (0.4.8) Cada resultado recuerda la página de la que sale (pestaña, dirección sin «#» y título).
+  // Si la pestaña activa es otra, se oculta; si se vuelve a ella, se ve otra vez; si esa pestaña
+  // navega a otra dirección, se borra. «Ir al texto» solo actúa en la página de origen.
+  let origenResultado = null;
+  const sinAncla = (u) => String(u || '').split('#')[0];
+  const recortar = (s, n = 60) => (s.length > n ? `${s.slice(0, n - 1).trim()}…` : s);
+  async function origenActual() {
+    const t = await pestana();
+    if (!t) return null;
+    return { tabId: t.id, url: sinAncla(t.url), titulo: recortar((t.title || t.url || '').trim()) };
+  }
+  const esOrigen = (t) => !!(t && origenResultado && t.id === origenResultado.tabId && sinAncla(t.url) === origenResultado.url);
+  async function comprobarOrigen() {
+    const r = $('resultado');
+    if (!r || !origenResultado) return;
+    r.hidden = !esOrigen(await pestana());
+  }
+  function borrarResultado() {
+    origenResultado = null;
+    const r = $('resultado');
+    if (!r) return;
+    r.hidden = true;
+    $('resultado-cuerpo').innerHTML = '';
+  }
+
+  // origen: { tabId, url, titulo } de la página (null: el resultado no depende de una página)
+  function abrirResultado(titulo, origen = null) {
     const r = $('resultado');
     if (!r) return null;
+    origenResultado = origen;
     r.hidden = false;
     $('resultado-titulo').textContent = titulo;
     const c = $('resultado-cuerpo');
@@ -631,8 +663,8 @@
     return n;
   };
 
-  function mostrarError(titulo, texto) {
-    const c = abrirResultado(titulo);
+  function mostrarError(titulo, texto, origen = null) {
+    const c = abrirResultado(titulo, origen);
     if (c) c.append(nodo('p', 'error', texto));
     else toast(texto, 'error');
   }
@@ -662,8 +694,8 @@
   }
 
   // indices (solo al resumir la página): posición en la página de cada párrafo resumido
-  function mostrarResumen(res, original, titulo, indices) {
-    const c = abrirResultado(titulo);
+  function mostrarResumen(res, original, titulo, indices, origen = null) {
+    const c = abrirResultado(titulo, origen);
     if (!c) return;
     if (res.corto) {
       c.append(nodo('p', 'nota', MSG_CORTO));
@@ -698,8 +730,8 @@
     if (res.incompleto) c.append(nodo('p', 'nota', 'Este texto tiene frases muy largas: el resumen solo recoge las que se pueden leer de un vistazo.'));
   }
 
-  function mostrarEsquema(partes) {
-    const c = abrirResultado('El texto, dividido en partes');
+  function mostrarEsquema(partes, origen = null) {
+    const c = abrirResultado(origen ? `Partes de «${origen.titulo}»` : 'El texto, dividido en partes', origen);
     if (!c) return;
     const ol = nodo('ol', 'esquema');
     partes.forEach((p) => {
@@ -725,8 +757,9 @@
         const texto = (r && r.text) || '';
         if (!texto) return mostrarError('Resumen', 'Primero selecciona con el ratón el texto que quieres resumir en la página.');
         if (texto.split(/\s+/).length < 12) return mostrarError('Resumen', `El texto es muy corto para resumirlo («${texto}»). Selecciona al menos un párrafo.`);
+        const origen = await origenActual();
         const res = await Motor.resumir(texto, opcionesMotor());
-        mostrarResumen(res.resultado, texto, 'Resumen del texto seleccionado');
+        mostrarResumen(res.resultado, texto, origen ? `Resumen de tu selección en «${origen.titulo}»` : 'Resumen del texto seleccionado', undefined, origen);
       }),
 
     // Simplificar solo el texto seleccionado (sustituye al botón flotante de la página)
@@ -735,8 +768,9 @@
         const r = await enviar({ type: 'getSelection' });
         const texto = (r && r.text) || '';
         if (!texto) return mostrarError('Lectura Fácil', 'Primero selecciona con el ratón el texto que quieres simplificar en la página.');
+        const origen = await origenActual();
         const res = await Motor.simplificar(texto, opcionesMotor());
-        const c = abrirResultado('Texto seleccionado en Lectura Fácil');
+        const c = abrirResultado(origen ? `Lectura Fácil de tu selección en «${origen.titulo}»` : 'Texto seleccionado en Lectura Fácil', origen);
         if (c) c.append(nodo('p', '', res.resultado));
         else toast(res.resultado, 'ok');
       }),
@@ -748,19 +782,25 @@
         // (0.4.7) Sin los bloques de enlaces; cada punto recuerda su párrafo para «Ir al texto»
         const { textos, indices } = textosParaResumir(d.parrafos);
         if (!textos.length) throw new Error('Esta página no tiene texto suficiente para resumirla.');
+        const origen = await origenActual();
         const res = await Motor.resumir(textos, opcionesMotor());
-        mostrarResumen(res.resultado, textos.map((t) => (typeof t === 'string' ? t : t.texto)).join('\n'), 'Resumen de la página', indices);
+        mostrarResumen(res.resultado, textos.map((t) => (typeof t === 'string' ? t : t.texto)).join('\n'), origen ? `Resumen de «${origen.titulo}»` : 'Resumen de la página', indices, origen);
       }),
 
     esquema: (b) =>
       conEspera(b, async () => {
         const d = await enviar({ type: 'getPageData' });
         if (!d || !d.parrafos || d.parrafos.length < 2) throw new Error('El texto es demasiado corto para dividirlo en partes.');
+        const origen = await origenActual();
         const r = await Motor.esquema(d.parrafos.map((p) => p.original), opcionesMotor());
-        mostrarEsquema(r.resultado);
+        mostrarEsquema(r.resultado, origen);
       }),
 
-    'ir-parte': (b) => enviar({ type: 'irAParrafo', i: Number(b.dataset.i) }, { inyectar: false }).catch((e) => toast(e.message, 'error')),
+    // (0.4.8) Solo en la página de la que sale el resultado
+    'ir-parte': async (b) => {
+      if (origenResultado && !esOrigen(await pestana())) return toast(`Este resultado es de otra página («${origenResultado.titulo}»).`, 'error');
+      return enviar({ type: 'irAParrafo', i: Number(b.dataset.i) }, { inyectar: false }).catch((e) => toast(e.message, 'error'));
+    },
 
     // (0.4.6) El mismo botón pone y quita la simplificación de la página
     simplificar: (b) =>
@@ -816,7 +856,7 @@
         pintarControles();
       }),
 
-    'res-cerrar': () => ($('resultado').hidden = true),
+    'res-cerrar': () => borrarResultado(),
     'res-copiar': async () => {
       await navigator.clipboard.writeText($('resultado-cuerpo').innerText);
       toast('Copiado al portapapeles ✓', 'ok');
@@ -1245,6 +1285,7 @@
 
   // ======================================================== cambios externos
   chrome.tabs.onActivated.addListener(() => {
+    comprobarOrigen();
     pintarOpciones();
     resaltando = false;
     hablando = false;
@@ -1252,6 +1293,8 @@
     pintarEstado();
   });
   chrome.tabs.onUpdated.addListener((id, info, tab) => {
+    // (0.4.8) La pestaña de origen del resultado ha ido a otra dirección: el resultado ya no vale
+    if (origenResultado && id === origenResultado.tabId && info.url && sinAncla(info.url) !== origenResultado.url) borrarResultado();
     if (info.status === 'complete' && tab.active) {
       pintarEstado();
       pintarOpciones();
