@@ -79,9 +79,11 @@ function ejecutar(conf, textos, inst) {
       .join('\n');
     const msLf = performance.now() - t0;
     t0 = performance.now();
-    const r = M.resumirCompleto(t.texto);
+    // (0.4.7) Como la extensión: el resumen por perfil (Lectura Fácil). Si el texto es tan corto que
+    // no se resume («Este texto ya es corto»), se lee entero: se mide el original.
+    const r = ctx.ClyarResumen ? ctx.ClyarResumen.resumir(t.texto, { perfil: 'lectura' }) : M.resumirCompleto(t.texto);
     const msRes = performance.now() - t0;
-    const resumen = [r.idea, ...r.puntos].join('\n');
+    const resumen = r.corto ? t.texto : [r.idea, ...r.puntos].join('\n');
     return {
       id: t.id,
       lf: { salida: lf, ms: msLf, ...inst.medir(t.texto, lf) },

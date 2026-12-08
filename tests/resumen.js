@@ -143,6 +143,7 @@ function medirUno(t, r, perfil, tope) {
   const original = new Set(tokens(t.texto));
   const anadidas = tokens(salida).filter((w) => !original.has(w));
   const cob = cobertura(t.texto, salida);
+  const cobD = cobertura(t.texto, [salida, ...((r && r.datos) || [])].join(' '));
   const fo = frasesNLP(t.texto);
   const datos = (r && r.datos) || [];
   const graves = [idea, ...puntos].filter(Boolean).flatMap((p) => revisarPunto(p, fo, datos, perfil));
@@ -159,6 +160,7 @@ function medirUno(t, r, perfil, tope) {
     ideaPalabras: contarPalabras(idea),
     cobP: cob.presentes,
     cobT: cob.total,
+    cobDP: cobD.presentes,
     graves,
     anadidas,
     salida: { idea, puntos, datos: (r && r.datos) || [] }
@@ -190,7 +192,10 @@ function agregar(filas, perfil, base) {
     const g = con.filter((f) => f.tipo === tipo);
     return pct(sumar(g, (f) => f.dentro), sumar(g, (f) => f.puntos));
   };
-  const peores = base ? filas.filter((f, i) => f.cobP < base[i].cobP).map((f) => f.id) : [];
+  // La cobertura solo se compara en los textos que se resumen: con «Este texto ya es corto» se lee el
+  // texto entero y no se pierde nada
+  const resumidos = filas.map((f, i) => [f, base ? base[i] : null]).filter(([f]) => !f.corto);
+  const peores = base ? resumidos.filter(([f, b]) => f.cobP < b.cobP).map(([f]) => f.id) : [];
   return {
     'Textos resumidos': String(con.length),
     '«Ya es corto»': String(filas.length - con.length),
@@ -203,7 +208,10 @@ function agregar(filas, perfil, base) {
     '% en tope · wiki': grupo('wiki'),
     '% en tope · otros': grupo('otros'),
     '> 30 palabras': String(sumar(con, (f) => f.sobreTecho)),
-    'Cobertura %': pct(sumar(filas, (f) => f.cobP), sumar(filas, (f) => f.cobT)),
+    'Cobertura %': pct(sumar(con, (f) => f.cobP), sumar(con, (f) => f.cobT)),
+    'Cobertura 0.4.6 %': base ? pct(sumar(resumidos, ([, b]) => b.cobP), sumar(resumidos, ([, b]) => b.cobT)) : '—',
+    'Cob. con datos %': pct(sumar(con, (f) => f.cobDP), sumar(con, (f) => f.cobT)),
+    'Cob. con datos 0.4.6 %': base ? pct(sumar(resumidos, ([, b]) => b.cobDP), sumar(resumidos, ([, b]) => b.cobT)) : '—',
     'Peor cobertura que 0.4.6': peores.length ? peores.join(', ') : '0',
     'Graves revisar()': String(sumar(filas, (f) => f.graves.length)),
     'Palabras añadidas': String(sumar(filas, (f) => f.anadidas.length))
@@ -289,7 +297,7 @@ async function main() {
       '- «Conector suelto»: el punto empieza por «Pues», «De ahí que», «Por lo que», «Lo que», «Sino», «Mientras que», o por «Aunque / Porque / Ya que / Puesto que / Dado que» sin principal tras una coma.',
       '- «Graves revisar()»: cada punto y la idea frente a su trozo del original (1-3 frases seguidas); un dato que falta no cuenta si está en «Datos importantes».',
       '- «Palabras añadidas»: palabras del resumen que no están en el original (un resumen extractivo debe dar 0).',
-      '- La cobertura de cifras y nombres se mide siempre con las entidades de la 0.4.6.',
+      '- La cobertura de cifras y nombres («Cobertura»: solo idea y puntos; «Cob. con datos»: además «Datos importantes», como la nota «Se conservan X de Y» del panel) se mide siempre con las entidades de la 0.4.6 y solo en los textos que se resumen; «Cobertura 0.4.6 %» es la de la 0.4.6 en esos mismos textos.',
       ''
     ];
     fs.writeFileSync(destino, [...cab, tablaMd('Resumen (idea + puntos) por perfil', filas)].join('\n'), 'utf8');

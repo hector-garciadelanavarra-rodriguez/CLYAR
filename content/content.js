@@ -304,7 +304,8 @@
       const resultado = r.resultado;
       cuerpo.innerHTML = '';
       if (resultado && typeof resultado === 'object') {
-        // resumen: idea + puntos + datos importantes
+        // resumen: idea + puntos + datos importantes (0.4.7: o el aviso de texto corto)
+        if (resultado.corto) cuerpo.append(el('p', '', 'Este texto ya es corto: se entiende mejor leyéndolo entero.'));
         if (resultado.idea) cuerpo.append(el('p', 'clyar-res-idea', `💡 ${resultado.idea}`));
         const ul = el('ul');
         (resultado.puntos || []).forEach((x) => ul.append(el('li', '', x)));

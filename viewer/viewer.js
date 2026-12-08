@@ -56,7 +56,7 @@
 
     if (modo === 'resumen') {
       main.innerHTML = `<article class="papel">${cabecera()}
-        ${e.idea ? `<div class="idea"><span aria-hidden="true">💡</span><div><b>Idea clave (Lectura Fácil)</b>${esc(e.idea)}</div></div>` : ''}
+        ${e.idea ? `<div class="idea"><span aria-hidden="true">💡</span><div><b>Idea principal</b>${esc(e.idea)}</div></div>` : ''}
         ${e.resumen && e.resumen.length ? `<h2>Resumen en puntos</h2><ul>${e.resumen.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
         ${e.datos && e.datos.length ? `<h2>Datos importantes</h2><div class="datos">${e.datos.map((d) => `<span>${esc(d)}</span>`).join('')}</div>` : ''}
         <h2>Texto en Lectura Fácil</h2>

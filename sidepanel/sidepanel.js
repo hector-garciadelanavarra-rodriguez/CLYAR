@@ -637,9 +637,15 @@
     else toast(texto, 'error');
   }
 
+  // (0.4.7) Mensaje cuando el texto tiene tan pocas frases que el resumen sería casi el texto entero
+  const MSG_CORTO = 'Este texto ya es corto: se entiende mejor leyéndolo entero. El resumen solo dejaría fuera una o dos frases.';
   function mostrarResumen(res, original, titulo) {
     const c = abrirResultado(titulo);
     if (!c) return;
+    if (res.corto) {
+      c.append(nodo('p', 'nota', MSG_CORTO));
+      return;
+    }
     if (res.idea) {
       const idea = nodo('div', 'res-idea');
       idea.append(nodo('strong', '', '💡 Idea principal'), nodo('p', '', res.idea));

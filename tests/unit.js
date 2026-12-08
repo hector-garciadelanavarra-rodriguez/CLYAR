@@ -17,7 +17,7 @@ class SpeechSynthesisUtterance {
   }
 }
 const ctx = vm.createContext({ console, performance, structuredClone, setTimeout, clearTimeout, SpeechSynthesisUtterance });
-for (const s of ['lib/config.js', 'lib/mock.js', 'lib/motor.js', 'lib/voz.js', 'lib/nlp.js', 'lib/calidad.js']) {
+for (const s of ['lib/config.js', 'lib/nlp.js', 'lib/mock.js', 'lib/resumen.js', 'lib/motor.js', 'lib/voz.js', 'lib/calidad.js']) {
   if (fs.existsSync(path.join(RAIZ, s))) vm.runInContext(leer(s), ctx, { filename: s });
 }
 const { ClyarNLP: N, ClyarCalidad: Q } = ctx;
@@ -189,7 +189,7 @@ prueba('motor: devuelve { resultado, motor: "clyar" } con el mismo resultado que
   const largo = leer('tests/corpus/26_wiki_cambio_climatico.txt').trim();
   const casos = [
     ['simplificar', MARCA, Mock.simplificar(MARCA)],
-    ['resumir', largo, Mock.resumirCompleto(largo)],
+    ['resumir', largo, ctx.ClyarResumen.resumir(largo, { perfil: 'lectura' })],
     ['ideaPrincipal', largo, Mock.ideaPrincipal(largo)],
     ['ideasClave', largo, Mock.ideasClave(largo)],
     ['vocabulario', largo, Mock.vocabulario(largo)],
@@ -209,7 +209,7 @@ prueba('motor: la caché da el mismo resultado, no crece y devuelve copias', asy
   const b = await M.resumir(t, { perfil: 'tdah' });
   igual(M._tamCache(), n, 'tamaño');
   cierto(!b.resultado.puntos.includes('cambiado fuera'), 'la caché devolvió el mismo objeto');
-  igual(b.resultado, Mock.resumirCompleto(t));
+  igual(b.resultado, ctx.ClyarResumen.resumir(t, { perfil: 'tdah' }));
 });
 prueba('motor: la clave cambia con la versión de la configuración, el perfil, la longitud y el texto', () => {
   const k = (t, o) => M._clave('resumir', t, o);
@@ -235,7 +235,7 @@ prueba('motor: caché LRU de 200 como mucho', async () => {
 // usan), hay que subir ClyarConfig.version para que la caché no devuelva resultados antiguos.
 // tests/huella-motor.json guarda { version, huella }. Excluidos de la huella: version, debug, estilos
 // (colores de la página) y motor.largoSegundoPlano (dónde se calcula, no qué sale).
-const ARCHIVOS_MOTOR = ['lib/mock.js', 'lib/motor.js'];
+const ARCHIVOS_MOTOR = ['lib/mock.js', 'lib/motor.js', 'lib/resumen.js', 'lib/nlp.js'];
 function huellaMotor(textos, config) {
   const c = JSON.parse(JSON.stringify(config));
   delete c.version;
