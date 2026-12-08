@@ -639,20 +639,51 @@
 
   // (0.4.7) Mensaje cuando el texto tiene tan pocas frases que el resumen sería casi el texto entero
   const MSG_CORTO = 'Este texto ya es corto: se entiende mejor leyéndolo entero. El resumen solo dejaría fuera una o dos frases.';
-  function mostrarResumen(res, original, titulo) {
+  // Párrafos que entran en el resumen (sin los bloques de enlaces) y su posición en la página
+  function textosParaResumir(parrafos) {
+    const textos = [];
+    const indices = [];
+    parrafos.forEach((p, i) => {
+      if (p.enlaces) return;
+      textos.push(p.original);
+      indices.push(i);
+    });
+    return { textos, indices };
+  }
+
+  // Botón «Ir al texto»: lleva al párrafo de la página de donde sale el punto
+  function botonIrAlTexto(i) {
+    const b = nodo('button', 'btn-link', 'Ir al texto ›');
+    b.type = 'button';
+    b.dataset.accion = 'ir-parte';
+    b.dataset.i = i;
+    b.setAttribute('aria-label', 'Ir al texto de este punto en la página');
+    return b;
+  }
+
+  // indices (solo al resumir la página): posición en la página de cada párrafo resumido
+  function mostrarResumen(res, original, titulo, indices) {
     const c = abrirResultado(titulo);
     if (!c) return;
     if (res.corto) {
       c.append(nodo('p', 'nota', MSG_CORTO));
       return;
     }
+    const enPagina = (p) => (indices && p !== null && p !== undefined ? indices[p] : undefined);
     if (res.idea) {
       const idea = nodo('div', 'res-idea');
       idea.append(nodo('strong', '', '💡 Idea principal'), nodo('p', '', res.idea));
+      const k = enPagina(res.origen && res.origen.idea);
+      if (k !== undefined) idea.append(botonIrAlTexto(k));
       c.append(idea);
     }
     const ul = nodo('ul');
-    (res.puntos || []).forEach((p) => ul.append(nodo('li', '', p)));
+    (res.puntos || []).forEach((p, j) => {
+      const li = nodo('li', '', p);
+      const k = enPagina(res.origen && res.origen.puntos[j]);
+      if (k !== undefined) li.append(' ', botonIrAlTexto(k));
+      ul.append(li);
+    });
     c.append(ul);
     if (res.datos && res.datos.length) {
       c.append(nodo('strong', 'res-sub', 'Datos importantes'));
@@ -712,9 +743,11 @@
       conEspera(b, async () => {
         const d = await enviar({ type: 'getPageData' });
         if (!d || !d.parrafos || !d.parrafos.length) throw new Error('Esta página no tiene texto suficiente para resumirla.');
-        const texto = d.parrafos.map((p) => p.original).join('\n');
-        const res = await Motor.resumir(texto, opcionesMotor());
-        mostrarResumen(res.resultado, texto, 'Resumen de la página');
+        // (0.4.7) Sin los bloques de enlaces; cada punto recuerda su párrafo para «Ir al texto»
+        const { textos, indices } = textosParaResumir(d.parrafos);
+        if (!textos.length) throw new Error('Esta página no tiene texto suficiente para resumirla.');
+        const res = await Motor.resumir(textos, opcionesMotor());
+        mostrarResumen(res.resultado, textos.join('\n'), 'Resumen de la página', indices);
       }),
 
     esquema: (b) =>
@@ -1114,8 +1147,9 @@
 
   // Crea un resumen completo (idea + puntos + datos + párrafos adaptados) y lo guarda
   const MAX_PARRAFOS = 30;
-  async function crearEntrada({ title, url, source, textos, adaptados = [] }, progreso) {
-    const res = await Motor.resumir(textos.join('\n'), opcionesMotor());
+  async function crearEntrada({ title, url, source, textos, adaptados = [], enlaces = [] }, progreso) {
+    // (0.4.7) El resumen sin los bloques de enlaces; los párrafos se guardan todos
+    const res = await Motor.resumir(textos.filter((t, i) => !enlaces[i]), opcionesMotor());
     const parrafos = [];
     for (let i = 0; i < textos.length; i++) {
       let adaptado = adaptados[i] || null;
@@ -1133,7 +1167,7 @@
     const d = await enviar({ type: 'getPageData' });
     if (!d || !d.parrafos || !d.parrafos.length) throw new Error('Esta página no tiene texto suficiente para resumirla.');
     return crearEntrada(
-      { title: d.title || d.url, url: d.url, source: 'web', textos: d.parrafos.map((p) => p.original), adaptados: d.parrafos.map((p) => p.adaptado) },
+      { title: d.title || d.url, url: d.url, source: 'web', textos: d.parrafos.map((p) => p.original), adaptados: d.parrafos.map((p) => p.adaptado), enlaces: d.parrafos.map((p) => !!p.enlaces) },
       (n, t) => toast(`Preparando resumen: párrafo ${n} de ${t}…`)
     );
   }

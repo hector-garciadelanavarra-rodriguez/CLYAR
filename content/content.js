@@ -1979,6 +1979,19 @@
   }
 
   // ------------------------------------------------------ Datos de la página
+  // (0.4.7) Bloques que no son texto del artículo sino enlaces a otras páginas: titulares de noticias
+  // relacionadas («Ideas. Adiós a pasar frío…»), listas de enlaces o el resto de un subtítulo que
+  // empieza por «:». El resumen no los usa (el resto de funciones, sí, como antes).
+  function esBloqueDeEnlaces(p, texto) {
+    if (!texto) return false;
+    let enlazado = 0;
+    p.querySelectorAll('a').forEach((a) => (enlazado += textoLimpio(a).length));
+    if (enlazado / texto.length >= 0.8) return true;
+    if (/^[:：]/.test(texto)) return true;
+    // Rótulo de una palabra con punto («Ideas.», «Ofertas.») seguido de un enlace
+    return /^\p{Lu}\p{Ll}+\.\s/u.test(texto) && !!p.querySelector('a');
+  }
+
   function datosPagina() {
     const ps = parrafos();
     return {
@@ -1992,7 +2005,7 @@
           t.innerHTML = originales.get(p);
           original = textoLimpio(t.content);
         }
-        return { original, adaptado: p.dataset.clyarAdaptadoTexto || null };
+        return { original, adaptado: p.dataset.clyarAdaptadoTexto || null, enlaces: esBloqueDeEnlaces(p, textoLimpio(p)) };
       })
     };
   }
