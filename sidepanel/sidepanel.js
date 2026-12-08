@@ -119,7 +119,7 @@
   const GUIAS = {
     lectura: [
       'Arriba tienes las herramientas de Lectura Fácil; el resto está en «Más ayudas». Son las mismas en los 3 perfiles.',
-      'Selecciona un texto en la página y pulsa «Resumir selección» o «Simplificar selección» aquí, o usa el botón derecho del ratón.',
+      'Selecciona un texto en la página y pulsa «Resumir selección» o «Simplificar selección» aquí, o usa el botón derecho del ratón. Para la página entera: «📰 Resumen corto» o «📖 Resumen completo».',
       'Para ver los pictogramas ARASAAC en una ventana aparte, abre «Pictogramas» en «Más ayudas».',
       '«↺ Restablecer vista» deja la página como estaba.'
     ],
@@ -131,7 +131,7 @@
     ],
     tdah: [
       'Pulsa «▶ Empezar lectura enfocada» para leer párrafo a párrafo con las flechas ↑ ↓.',
-      'Empieza por «Resumir toda la página» (idea principal y 3 puntos) para saber de qué va el texto.',
+      'Empieza por «📰 Resumen corto» (idea principal y 3 puntos) para saber de qué va el texto. «📖 Resumen completo» lo cuenta por apartados, en una ventana aparte.',
       'Lo demás está plegado en «Más ayudas», para no distraerte.',
       'Si quieres un aviso para descansar, actívalo en «Personalizar la lectura».'
     ],
@@ -758,6 +758,14 @@
     if (cob.total) c.append(nodo('p', 'nota ok', `✓ Se conservan ${cob.presentes} de ${cob.total} cifras y nombres del texto original.`));
     // (0.4.7) El resumen no inventa frases: si las demás son muy largas, tiene menos puntos
     if (res.incompleto) c.append(nodo('p', 'nota', 'Este texto tiene frases muy largas: el resumen solo recoge las que se pueden leer de un vistazo.'));
+    // (0.4.9) Del resumen corto de la página al completo (de la misma página)
+    if (indices) {
+      const b = nodo('button', 'btn-link', '📖 Ver resumen completo');
+      b.type = 'button';
+      b.dataset.accion = 'resumen-completo';
+      c.append(nodo('p', 'ver-completo', ''));
+      c.lastChild.append(b);
+    }
   }
 
   function mostrarEsquema(partes, origen = null) {
@@ -913,6 +921,24 @@
     // Se abre directamente desde el panel (antes dependía del background y, si este no
     // estaba actualizado, el botón no hacía nada y no avisaba)
     // (0.4.6) El mismo botón abre y cierra la ventana de pictogramas
+    // (0.4.9) Resumen completo en una ventana aparte. Desde el resultado del corto, de SU página;
+    // desde la herramienta, de la pestaña activa. No carga nada en la página hasta resumir.
+    'resumen-completo': async (b) => {
+      let tabId = null;
+      if (b.closest('#resultado') && origenResultado) tabId = origenResultado.tabId;
+      else {
+        const t = await pestana();
+        if (!esApta(t)) return toast(NO_APTA, 'error');
+        tabId = t.id;
+      }
+      try {
+        await ClyarVentanas.abrirVentanaResumen(tabId);
+        toast('Resumen completo abierto en una ventana nueva', 'ok');
+      } catch (e) {
+        toast(`No se pudo abrir la ventana del resumen: ${e.message || e}`, 'error');
+      }
+    },
+
     'abrir-pictos': async () => {
       try {
         if (await ClyarVentanas.ventanaPictosAbierta()) await ClyarVentanas.cerrarVentanaPictos();

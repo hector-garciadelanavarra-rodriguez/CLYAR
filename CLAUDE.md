@@ -203,6 +203,28 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
       - 0 errores del service worker y de la ventana.
     - Capturas `r-*.png` en `capturas/` del scratchpad.
   - **No verificado**: la voz de verdad (Escuchar), la descarga de Guardar y Copiar con el portapapeles real; la ventana abierta desde el panel (punto 6).
+- **Punto 6 · resúmenes juntos y «Opciones de la página» abajo** (commit «0.4.9 · 6»; sin cambios del motor):
+  - `vistas.js`:
+    - herramienta nueva `resumenes` (tipo `propio`, que ahora recibe el perfil): `div.fila-resumenes` (`role="group"`, «Resumir la página») con dos botones de ≥ 44 px:
+      - «📰 Resumen corto» con **`data-accion="resumir-pagina"`, la de siempre** (ajuste 3 del usuario), y debajo «Idea principal y …» según el perfil;
+      - «📖 Resumen completo» con `data-accion="resumen-completo"` y «Todos los apartados, en una ventana».
+    - Rejilla `auto-fit, minmax(130px, 1fr)`: en una fila a 320 y 420 px (si no caben, uno debajo del otro); icono junto al título y la explicación debajo, a todo el ancho.
+    - Sustituye a `resumir-pagina` en `vistas.todas` y en las `destacadas` de LF, Dislexia y TDAH (`lib/config.js`; fuera de la huella).
+  - `opcionesPagina()` = `section.opciones-pagina` con el título «Opciones de la página» + `anuncios()` + `opciones()`, al final del `main` en las 5 vistas (inicio: tras las tarjetas; Alto Contraste: tras «Deshacer / Restablecer»).
+  - `sidepanel.js`:
+    - `ACCIONES['resumen-completo']`: desde el resultado del corto, con el `tabId` de `origenResultado`; desde la herramienta, con la pestaña activa (si no es apta, aviso). Llama a `ClyarVentanas.abrirVentanaResumen(tabId)` y avisa en `#toast` (`aria-live`): «Resumen completo abierto en una ventana nueva»;
+    - el resultado del corto de la página lleva «📖 Ver resumen completo» (`.ver-completo`);
+    - `GUIAS` de LF (paso 2) y TDAH (paso 2) con los dos nombres nuevos.
+  - `unit.js` 48/48:
+    - `NOMBRES` con «Resumen corto» y «Resumen completo»; acción `resumen-completo` en la paridad; Dislexia destaca `resumenes`; Alto Contraste sin `resumen-completo`;
+    - prueba nueva: «Opciones de la página» al final de las 5 vistas, con los anuncios y «Cuándo se aplica CLYAR» dentro y nada de herramientas ni Restablecer después; los dos resúmenes juntos y antes de «Más ayudas».
+  - CDP `p6-panel.mjs`, 0 fallos:
+    - inicio y los 4 perfiles a 320 y 420 px: «Opciones de la página» última, sin desborde, controles ≥ 24 px;
+    - los dos resúmenes en una fila, de 91 a 151 px de alto; Alto Contraste sin resúmenes;
+    - «📖 Resumen completo» abre la ventana con la pestaña activa y lo anuncia (`aria-live` polite); «📖 Ver resumen completo» desde el resultado no abre otra ventana: la abierta pasa a esa página, con TDAH plegable;
+    - 0 errores en el panel y en el service worker.
+    - Capturas `p6-<perfil>-<ancho>.png` en `capturas/` del scratchpad.
+  - **No verificado**: el panel lateral real (se probó como ventana) y la ventana emergente sobre el panel en el Chrome del usuario.
 
 ## Versión 0.4.8 (08/12/2026, `manifest.json` 0.4.8) · pendientes de la Fase 1 y fallos vistos en Wikipedia
 - **Estado**: puntos 1, 2, 3, A, B y C, cierre, «ya es corto» y decisiones hechos (commits «0.4.8 · 1/2/3/A/B/C/cierre/ya es corto/decisiones»). Revisada por el usuario; **pendiente de su comprobación en Chrome**; sin tag `p3-evaluacion-2` hasta que lo diga.

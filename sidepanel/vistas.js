@@ -159,6 +159,15 @@
       </div>
     </details>`;
 
+  // (0.4.9) «Opciones de la página»: anuncios y «Cuándo se aplica CLYAR», juntos y al final del panel
+  // en las 5 vistas (en Alto Contraste, tras «Deshacer / Restablecer»; en el inicio, tras las tarjetas)
+  const opcionesPagina = () => `
+    <section class="opciones-pagina" aria-labelledby="t-opciones-pagina">
+      ${titulo('<span id="t-opciones-pagina">Opciones de la página</span>')}
+      ${anuncios()}
+      ${opciones()}
+    </section>`;
+
   const restablecer = () => `<button type="button" class="btn btn-reset" data-accion="reset">↺ Restablecer vista</button>`;
   // «En tu equipo» (0.4.5) vive en el pie desde la 0.4.6: sale en todas las vistas.
   // (0.4.6 · F3) Sin «Ayuda y soporte»: la guía se vuelve a abrir con «Ver guía de CLYAR» en el menú
@@ -186,10 +195,24 @@
     </div>
     <div class="botones"><button type="button" class="btn-link" data-accion="reanalizar">Volver a analizar</button></div>`;
 
-  // tipo «fila»: un botón; «acordeon»: abre su contenido; «propio»: HTML propio
+  // (0.4.9) Los dos resúmenes de la página, juntos en una fila: el corto (en el panel; sigue con la
+  // acción «resumir-pagina» de siempre) y el completo (por apartados, en una ventana aparte)
+  const resumenes = (perfil) => `
+    <div class="fila-resumenes" role="group" aria-label="Resumir la página" data-herramienta="resumenes">
+      <button type="button" class="fila fila-doble" data-accion="resumir-pagina">
+        <span class="fila-cab"><span class="ico ico-azul" aria-hidden="true">📰</span><span class="fila-txt">Resumen corto</span></span>
+        <small>${puntosDe(perfil)}</small>
+      </button>
+      <button type="button" class="fila fila-doble" data-accion="resumen-completo">
+        <span class="fila-cab"><span class="ico ico-morado" aria-hidden="true">📖</span><span class="fila-txt">Resumen completo</span></span>
+        <small>Todos los apartados, en una ventana</small>
+      </button>
+    </div>`;
+
+  // tipo «fila»: un botón; «acordeon»: abre su contenido; «propio»: HTML propio (recibe el perfil)
   const HERRAMIENTAS = {
     'resumir-seleccion': { fila: ['resumir', '📝', 'azul', 'Resumir selección', 'Selecciona un texto en la página y pulsa aquí'] },
-    'resumir-pagina': { fila: ['resumir-pagina', '📰', 'azul', 'Resumir toda la página', (p) => puntosDe(p)] },
+    resumenes: { propio: resumenes },
     partes: { fila: ['esquema', '🗂️', 'morado', 'Dividir en partes', 'Las partes del texto, cada una con su título'] },
     'simplificar-seleccion': { fila: ['simplificar-seleccion', '✂️', 'verde', 'Simplificar selección', 'Pasa a Lectura Fácil el texto seleccionado'] },
     'simplificar-pagina': { fila: ['simplificar', '✨', 'verde', 'Simplificar página', 'Adapta cada párrafo según lo vas leyendo'] },
@@ -205,7 +228,7 @@
   function herramienta(id, pref, perfil, { destacada = false, grupo = '' } = {}) {
     const h = HERRAMIENTAS[id];
     if (!h) return '';
-    if (h.propio) return h.propio();
+    if (h.propio) return h.propio(perfil);
     if (h.fila) {
       const [accion, ico, col, tit, sub] = h.fila;
       return fila(accion, ico, col, tit, typeof sub === 'function' ? sub(perfil) : sub, `data-herramienta="${id}"`);
@@ -252,7 +275,7 @@
   // ---------- Sin perfil: solo las 4 tarjetas. Al pulsar una se abren sus opciones.
   function inicio() {
     return {
-      main: perfiles(null, 'Elige tu perfil de accesibilidad') + anuncios() + opciones(),
+      main: perfiles(null, 'Elige tu perfil de accesibilidad') + opcionesPagina(),
       pie: pieInfo()
     };
   }
@@ -265,8 +288,7 @@
         ${guia(ctx.guia)}
         ${resultado()}
         ${herramientas('lectura', 'lf')}
-        ${anuncios()}
-        ${opciones()}`,
+        ${opcionesPagina()}`,
       pie: `${restablecer()}${pieInfo()}`
     };
   }
@@ -283,8 +305,7 @@
           <div class="estado-chips" id="chips-dislexia"></div>
         </section>
         ${herramientas('dislexia', 'dx')}
-        ${anuncios()}
-        ${opciones()}`,
+        ${opcionesPagina()}`,
       pie: `${restablecer()}${pieInfo()}`
     };
   }
@@ -303,8 +324,7 @@
           <div id="foco-botones"></div>
         </section>
         ${herramientas('tdah', 'td')}
-        ${anuncios()}
-        ${opciones()}`,
+        ${opcionesPagina()}`,
       pie: `${restablecer()}${pieInfo()}`
     };
   }
@@ -380,8 +400,7 @@
         </section>
         ${boton('guardar-tema', '💾 Guardar configuración en el navegador', 'btn-pri btn-ancho')}
         <div class="botones dos">${boton('deshacer', '↶ Deshacer', 'btn-sec')}${boton('reset', '↺ Restablecer', 'btn-sec')}</div>
-        ${anuncios()}
-        ${opciones()}`,
+        ${opcionesPagina()}`,
       pie: pieInfo()
     };
   }

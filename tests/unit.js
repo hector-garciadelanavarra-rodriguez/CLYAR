@@ -491,7 +491,7 @@ const controles = (html) => {
   const set = (re) => [...new Set([...html.matchAll(re)].map((m) => m[1]))].sort();
   return { acciones: set(/data-accion="([^"]+)"/g), ajustes: set(/data-set="([^"]+)"/g), alternos: set(/data-accion-toggle="([^"]+)"/g) };
 };
-const NOMBRES = ['Resumir selección', 'Resumir toda la página', 'Dividir en partes', 'Simplificar selección', 'Simplificar página', 'Palabras difíciles', 'Resaltar ideas clave', 'Comparar con el original', 'Escuchar la página', 'Pictogramas', 'Leer y resumir archivos', 'Guardar resúmenes', 'Personalizar la lectura', 'Más ayudas'];
+const NOMBRES = ['Resumir selección', 'Resumen corto', 'Resumen completo', 'Dividir en partes', 'Simplificar selección', 'Simplificar página', 'Palabras difíciles', 'Resaltar ideas clave', 'Comparar con el original', 'Escuchar la página', 'Pictogramas', 'Leer y resumir archivos', 'Guardar resúmenes', 'Personalizar la lectura', 'Más ayudas'];
 prueba('paridad: los 3 perfiles de lectura tienen los mismos controles y nombres', () => {
   const V = ctxPanel.ClyarVistas;
   const vistas = { lectura: V.lectura({}).main, dislexia: V.dislexia({}).main, tdah: V.tdah({}).main };
@@ -500,7 +500,7 @@ prueba('paridad: los 3 perfiles de lectura tienen los mismos controles y nombres
     igual(controles(html), base, `${id} frente a lectura`);
     for (const n of NOMBRES) cierto(html.includes(n), `${id}: falta «${n}»`);
   }
-  for (const a of ['resumir', 'resumir-pagina', 'esquema', 'simplificar-seleccion', 'simplificar', 'vocab', 'comparar', 'voz', 'abrir-pictos', 'elegir-archivo', 'guardar']) cierto(base.acciones.includes(a), `falta la acción ${a}`);
+  for (const a of ['resumir', 'resumir-pagina', 'resumen-completo', 'esquema', 'simplificar-seleccion', 'simplificar', 'vocab', 'comparar', 'voz', 'abrir-pictos', 'elegir-archivo', 'guardar']) cierto(base.acciones.includes(a), `falta la acción ${a}`);
   for (const a of ['typo.size', 'typo.font', 'typo.lineHeight', 'typo.spacing', 'typo.boldKeywords', 'typo.align', 'ruler', 'filtro.antirreflejo', 'focus', 'hideDistractions', 'pausas']) cierto(base.ajustes.includes(a), `falta el ajuste ${a}`);
   igual(base.alternos, ['resaltar']);
 });
@@ -516,11 +516,11 @@ prueba('paridad: cada perfil destaca lo suyo y Alto Contraste sigue siendo solo 
   const O = ctxPanel.ClyarConfig.vistas.orden;
   igual(O.dislexia.destacadas.length, 5);
   igual(O.lectura.destacadas.length, 5);
-  cierto(O.dislexia.destacadas.includes('resumir-pagina'), 'Dislexia: falta «Resumir toda la página» arriba');
+  cierto(O.dislexia.destacadas.includes('resumenes'), 'Dislexia: faltan los resúmenes arriba');
   const antesDeMas = (html) => html.split('Más ayudas')[0];
-  cierto(antesDeMas(V.dislexia({}).main).includes('data-herramienta="resumir-pagina"'), 'Dislexia: «Resumir toda la página» debe ir antes de «Más ayudas»');
+  cierto(antesDeMas(V.dislexia({}).main).includes('data-herramienta="resumenes"'), 'Dislexia: los resúmenes deben ir antes de «Más ayudas»');
   const ac = controles(V.contraste({ temasPropios: {} }).main);
-  for (const a of ['resumir', 'resumir-pagina', 'simplificar', 'vocab', 'voz', 'abrir-pictos']) cierto(!ac.acciones.includes(a), `Alto Contraste no debe tener ${a}`);
+  for (const a of ['resumir', 'resumir-pagina', 'resumen-completo', 'simplificar', 'vocab', 'voz', 'abrir-pictos']) cierto(!ac.acciones.includes(a), `Alto Contraste no debe tener ${a}`);
 });
 
 // ------------------------------------------------------ panel (0.4.8 · C, 0.4.9 · 1)
@@ -623,6 +623,23 @@ prueba('resumen corto: sin títulos, se reparte por bloques de párrafos', () =>
   const zona = (p) => Math.floor(ini[p] / 8);
   cierto(new Set(r.origen.puntos.map(zona)).size >= 3, `puntos de al menos 3 zonas del texto: ${r.origen.puntos.join(', ')}`);
   cierto(r.origen.puntos.every((p, i, a) => i === 0 || a[i - 1] <= p), 'en el orden del texto');
+});
+
+prueba('panel 0.4.9: resúmenes juntos y «Opciones de la página» al final de las 5 vistas', () => {
+  const V = ctxPanel.ClyarVistas;
+  const vistas = { inicio: V.inicio({}).main, lectura: V.lectura({}).main, dislexia: V.dislexia({}).main, tdah: V.tdah({}).main, contraste: V.contraste({ temasPropios: {} }).main };
+  for (const [id, html] of Object.entries(vistas)) {
+    const k = html.indexOf('Opciones de la página');
+    cierto(k > 0, `${id}: falta «Opciones de la página»`);
+    const despues = html.slice(k);
+    cierto(despues.includes('data-set="sinAnuncios"') && despues.includes('id="opciones-arranque"'), `${id}: anuncios y «Cuándo se aplica CLYAR» dentro de «Opciones de la página»`);
+    cierto(!/data-herramienta=|data-accion="(reset|deshacer)"/.test(despues), `${id}: nada de herramientas ni Restablecer después de «Opciones de la página»`);
+  }
+  for (const id of ['lectura', 'dislexia', 'tdah']) {
+    const fila = (vistas[id].match(/<div class="fila-resumenes"[\s\S]*?<\/div>/) || [''])[0];
+    cierto(/data-accion="resumir-pagina"[\s\S]*Resumen corto/.test(fila) && /data-accion="resumen-completo"[\s\S]*Resumen completo/.test(fila), `${id}: «Resumen corto» y «Resumen completo» juntos`);
+    cierto(vistas[id].indexOf('fila-resumenes') < vistas[id].indexOf('Más ayudas'), `${id}: los resúmenes antes de «Más ayudas»`);
+  }
 });
 
 prueba('resumen completo: todos los apartados, en orden, extractivo y sin anáforas sueltas', () => {
