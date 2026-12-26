@@ -211,10 +211,10 @@
 
   // tipo «fila»: un botón; «acordeon»: abre su contenido; «propio»: HTML propio (recibe el perfil)
   const HERRAMIENTAS = {
-    'resumir-seleccion': { fila: ['resumir', '📝', 'azul', 'Resumir selección', 'Selecciona un texto en la página y pulsa aquí'] },
+    'resumir-seleccion': { fila: ['resumir', '📝', 'azul', 'Resumir selección', 'Solo las ideas principales'] },
     resumenes: { propio: resumenes },
     partes: { fila: ['esquema', '🗂️', 'morado', 'Dividir en partes', 'Las partes del texto, cada una con su título'] },
-    'simplificar-seleccion': { fila: ['simplificar-seleccion', '✂️', 'verde', 'Simplificar selección', 'Pasa a Lectura Fácil el texto seleccionado'] },
+    'simplificar-seleccion': { fila: ['simplificar-seleccion', '✂️', 'verde', 'Simplificar selección', 'El mismo texto, con frases más fáciles'] },
     'simplificar-pagina': { fila: ['simplificar', '✨', 'verde', 'Simplificar página', 'Adapta cada párrafo según lo vas leyendo'] },
     palabras: { fila: ['vocab', '📚', 'naranja', 'Palabras difíciles', 'Las subraya; pasa el ratón para ver qué significan'] },
     resaltar: { propio: resaltar },
