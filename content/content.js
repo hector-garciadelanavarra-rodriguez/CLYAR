@@ -1388,7 +1388,60 @@
       if (r.width < 12 || r.height < 8 || r.width > 320 || r.height > 120) continue;
       evaluarLogo(e);
     }
+    for (const [e, u, clases] of logosDeFondo(raizBusqueda)) evaluarLogoFondo(e, u, clases);
   }
+  // (0.4.10) Logos pintados como imagen de fondo, en el elemento o en su ::before/::after (El
+  // Periódico: un SVG blanco, «logo-ep-negativo.svg», en el ::before de un enlace, sobre el rojo de
+  // la cabecera). El tema cambia ese rojo por su superficie y, con un tema claro, el logo blanco
+  // desaparece (hallazgo H1 de la evaluación). La imagen suele ser de otro origen y no se puede
+  // medir: solo se decide si el nombre del archivo o la clase dicen qué versión es (clara:
+  // negativo, white, blanco, light, inverso…; oscura: positivo, dark, black, negro…). Sin pista,
+  // no se toca. Solo en zonas de cabecera o de logo y con el tamaño de un logo.
+  const ZONA_LOGO = 'header, [role="banner"], [class*="logo" i], [id*="logo" i], [class*="brand" i], [class*="masthead" i], [class*="cabecera" i]';
+  const LOGO_CLARO = /negativ|white|blanc|light|clar[oa]|invers|revers/i;
+  const LOGO_OSCURO = /positiv|dark|black|negr[oa]|oscur/i;
+  function urlFondo(cs) {
+    const b = cs.backgroundImage || '';
+    const i = b.indexOf('url(');
+    return i < 0 ? '' : b.slice(i + 4).split(')')[0].replace(/["']/g, '');
+  }
+  function logosDeFondo(raizBusqueda) {
+    const res = [];
+    if (!raizBusqueda || raizBusqueda.nodeType !== 1) return res;
+    const zonas = [...raizBusqueda.querySelectorAll(ZONA_LOGO)];
+    if (raizBusqueda.closest(ZONA_LOGO)) zonas.push(raizBusqueda);
+    const vistos = new Set();
+    for (const z of zonas) {
+      for (const e of [z, ...z.querySelectorAll('*')]) {
+        if (vistos.size >= 400) return res;
+        if (vistos.has(e)) continue;
+        vistos.add(e);
+        if (e.dataset.clyarPlaca || e instanceof SVGElement || /^(IMG|VIDEO|CANVAS|IFRAME|PICTURE|SCRIPT|STYLE|INPUT|TEXTAREA|SELECT)$/.test(e.tagName)) continue;
+        const r = e.getBoundingClientRect();
+        if (r.width < 12 || r.height < 8 || r.width > 320 || r.height > 120) continue;
+        if (e.closest('.clyar-ui, .clyar-capa, .clyar-medio')) continue;
+        const clases = `${e.getAttribute('class') || ''} ${(e.parentElement && e.parentElement.getAttribute('class')) || ''}`;
+        for (const ps of [null, '::before', '::after']) {
+          const u = urlFondo(getComputedStyle(e, ps));
+          if (u && IMG_TRANSPARENTE.test(u) && PISTA_LOGO.test(`${u} ${clases}`)) {
+            res.push([e, u, clases]);
+            break;
+          }
+        }
+      }
+    }
+    return res;
+  }
+  function evaluarLogoFondo(e, url, clases) {
+    const k = tokensActuales;
+    if (!k || e.dataset.clyarPlaca) return;
+    const pistas = `${url.split(/[?#]/)[0].split('/').pop()} ${clases}`; // nombre del archivo y clases
+    const lum = LOGO_CLARO.test(pistas) ? 1 : LOGO_OSCURO.test(pistas) ? 0 : null;
+    const decision = lum === null ? 'no' : placaPara([lum], k);
+    e.dataset.clyarPlaca = decision;
+    if (decision !== 'no') e.classList.add(`clyar-placa-${decision}`);
+  }
+
   // (0.4.8) Iconos dibujados con una máscara: el elemento (vacío) se pinta con background-color y la
   // forma del icono la da mask-image (Wikipedia, Vector 2022: menú, lupa, idiomas…). Si el tema les
   // pone su fondo, el icono queda del color del fondo y solo se ve el borde del botón. Se marcan con
@@ -1517,8 +1570,8 @@
        html.clyar-contraste mark.clyar-kw { background: var(--clyar-resalte) !important; color: var(--clyar-texto) !important; border-radius: 3px !important; }
        ${controles}
        html.clyar-contraste body :is(.clyar-pasante, .clyar-pasante *):not(.clyar-placa-clara, .clyar-placa-oscura, .clyar-tarjeta-noticia, .clyar-velo-web, .clyar-icono-mascara, #clyar-nunca) { background-color: transparent !important; }
-       html.clyar-contraste .clyar-placa-clara { background-color: var(--clyar-placa-clara) !important; box-shadow: 0 0 0 4px var(--clyar-placa-clara) !important; border-radius: 2px !important; }
-       html.clyar-contraste .clyar-placa-oscura { background-color: var(--clyar-placa-oscura) !important; box-shadow: 0 0 0 4px var(--clyar-placa-oscura) !important; border-radius: 2px !important; }
+       html.clyar-contraste .clyar-placa-clara, html.clyar-contraste body .clyar-placa-clara:not(img, svg, #clyar-nunca) { background-color: var(--clyar-placa-clara) !important; box-shadow: 0 0 0 4px var(--clyar-placa-clara) !important; border-radius: 2px !important; }
+       html.clyar-contraste .clyar-placa-oscura, html.clyar-contraste body .clyar-placa-oscura:not(img, svg, #clyar-nunca) { background-color: var(--clyar-placa-oscura) !important; box-shadow: 0 0 0 4px var(--clyar-placa-oscura) !important; border-radius: 2px !important; }
        html.clyar-contraste .clyar-adaptado { border-left-color: var(--clyar-enlace) !important; }
        html.clyar-contraste body :not(.clyar-sin-tema):not(#clyar-nunca)::first-letter,
        html.clyar-contraste body :not(.clyar-sin-tema):not(#clyar-nunca)::first-line { color: inherit !important; -webkit-text-fill-color: currentcolor !important; }

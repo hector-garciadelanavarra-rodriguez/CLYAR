@@ -71,6 +71,13 @@
   .icono-mascara.lupa { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M12.2 13.6a7 7 0 1 1 1.4-1.4l5.4 5.4-1.4 1.4zM3 8a5 5 0 1 0 10 0A5 5 0 0 0 3 8'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M12.2 13.6a7 7 0 1 1 1.4-1.4l5.4 5.4-1.4 1.4zM3 8a5 5 0 1 0 10 0A5 5 0 0 0 3 8'/%3E%3C/svg%3E"); }
   .icono-mascara.progresivo { background-color: #36c; }
   #icono-antes::before { content: ''; display: inline-block; width: 20px; height: 20px; background-color: currentColor; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M1 3h18v2H1zm0 6h18v2H1zm0 6h18v2H1z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M1 3h18v2H1zm0 6h18v2H1zm0 6h18v2H1z'/%3E%3C/svg%3E"); -webkit-mask-size: 100%; mask-size: 100%; }
+  /* 0.4.10 · H1: logo blanco pintado como imagen de fondo en el ::before de un enlace, sobre una banda roja
+     (patrón de El Periódico). Con un tema claro, el rojo pasa a la superficie del tema y el logo desaparece. */
+  .masthead-demo { background: #f53036; height: 56px; position: relative; display: flex; align-items: center; justify-content: center; gap: 40px; }
+  .masthead-demo__logo-link { position: relative; display: block; width: 200px; height: 34px; }
+  .masthead-demo__logo-link::before { content: ''; display: block; width: 200px; height: 34px; background: url('logo-diario-negativo.svg') no-repeat center / contain; }
+  #logo-fondo-sin-pista::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='34'%3E%3Ctext x='0' y='27' font-family='Arial' font-size='28' font-weight='700' fill='%23fff'%3EFRESNO%3C/text%3E%3C/svg%3E"); width: 120px; }
+  .oculto-visual { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -84,6 +91,13 @@
     <div id="capa-pasante-hija" style="pointer-events:none"><a href="#" id="etiqueta-pasante" style="pointer-events:auto; border:1px solid #ccc; border-radius:99px; padding:2px 10px; font-size:13px; color:#333; text-decoration:none">Última hora</a></div>
   </div>
 </header>
+
+<!-- 0.4.10 · H1: cabecera roja con el logo blanco como fondo del ::before (nombre del archivo «…-negativo.svg»)
+     y un logo de control sin pista en el nombre (no se toca). -->
+<div class="masthead-demo" id="cabecera-roja">
+  <a href="#" class="masthead-demo__logo-link" id="logo-fondo" title="El Fresno"><span class="oculto-visual">el fresno</span></a>
+  <a href="#" class="masthead-demo__logo-link" id="logo-fondo-sin-pista" title="Fresno"><span class="oculto-visual">fresno</span></a>
+</div>
 
 <div class="marco">
   <aside class="sociales" id="sociales" aria-label="Compartir">
