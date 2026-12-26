@@ -53,7 +53,55 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
    - **no inventar resultados ni participantes**; participantes como U1..Un; sin telemetría;
    - `docs/p3/alcance-version.md`.
 4. **Etapa 3 (0.5.0)**, motor de algoritmos. **Solo cuando el usuario lo diga, y en la rama `etapa-3`.**
-5. **Congelar la versión a evaluar** con un tag de git cuando el usuario lo diga.
+5. **Congelar la versión a evaluar** con un tag de git cuando el usuario lo diga. **Hecho el 26/12/2026**: `p3-evaluacion-2` = `f644762` (0.4.9, la que evaluó EcoPantry). Ver la sección siguiente.
+
+## Evaluación EcoPantry y plan 0.4.10 (26/12/2026)
+- **Última versión: 0.4.9** (`f644762`, tag anotado `p3-evaluacion-2`, «Versión 0.4.9 evaluada por EcoPantry»). `p3-evaluacion` (0.4.5) no se mueve.
+- **Plan**: el PDF «CLYAR · Plan de acción para cerrar la Práctica 3» (26/12/2026) y su versión aprobada con 8 ajustes: `C:\Users\Administrador\.claude\plans\pasted-content-id-979b-sesi-n-silly-kitten-of-74d5eeba-2068-4d52-94e9-10f779100522.md`. El usuario pidió hacer «todo lo que se pueda»: Fase 0 y puntos 1.1-1.6 seguidos, con un commit por punto y dos paradas: en 1.2, solo si el fallo no se reproduce, y en 1.4, plan con capturas y altura del panel antes de programar. Después, borradores de la memoria.
+- **Informe de EcoPantry** (14/12/2026): está fuera del repo, en Descargas («CLYAR - Informe de la prueba de usabilidad_completado.docx.pdf»). **Lleva nombres reales: no se copia al proyecto.** Aquí, solo E1-E6. Noticias que usaron:
+  - N1 El Periódico: `https://www.elperiodico.com/es/ocio-y-cultura/20261214/sector-editorial-preve-crecer-3-137464953` (tareas 1-4);
+  - N2 El Mundo: `https://www.elmundo.es/espana/2026/12/14/6b203448fdddffd2478b4573.html` (tareas 5-6).
+- **Hallazgos**. La severidad «propuesta» es del equipo de CLYAR; entre paréntesis, la que dieron los evaluadores:
+  | ID | Problema | Quién | Severidad propuesta (evaluadores) | Heurística | Punto |
+  |---|---|---|---|---|---|
+  | H1 | El título o la cabecera del periódico desaparece con Foco TDAH (E3, N1, tarea 2) o con Alto Contraste (E4, «Título oculto por alto contraste») | E3, E4, tabla 8.6 | 3 (E3: 3; E4: 4; tabla 8.6: 2) | #1, #8 | 1.2 |
+  | H2 | Cuesta encontrar los colores personalizados; el panel está muy cargado | E3, tablas 8.2 y 8.5, pregunta 2 | 2 (E3: 2) | #6, #8 | 1.4 |
+  | H3 | El tamaño de letra y la regla de lectura no se ven a primera vista | Pregunta 6 | 2 | #6, #7 | 1.4 |
+  | H4 | Se confunde «Simplificar selección» con «Resumir selección» | E5 | 2 (E5: 4) | #2, #4 | 1.3 |
+  | H5 | Al principio no es intuitiva y los mensajes podrían ser más claros para personas con dificultades | E1, preguntas 5 y 7 | 2 (E1: 4) | #6, #9, #10 | en parte 1.3 y 1.4; el resto, recomendación en la memoria |
+  | H6 | El resumen completo parece poco más corto que la noticia | E1 | 1 (E1: 1) | #2 | se mide en 1.5 |
+- **Datos que no valen o faltan** (el informe va tal cual como anexo; los números corregidos se escriben aparte):
+  - E2: los propios evaluadores lo marcan como «Dato simulado, no medido», así que queda **fuera de todas las medias**;
+  - E6 está vacío; E4 solo tiene la tarea 1 y el SUS; E5 solo las tareas 4 y 7;
+  - E5 se equivocó con los ítems inversos del SUS (5 en el 6 «inconsistencia» y 5 en el 7 «aprendería rápido») y respondió el 18, que era NA. E4 no respondió los ítems 11-30;
+  - el SUS del informe es la suma de las respuestas (27-29 «de 0 a 50»), sin la fórmula;
+  - las tablas 8.2, 9.3 y 9.4 mezclan X, minutos y códigos (en la 9.4 aparece «R5»), y la 8.1 lleva nombres reales. **La tabla 9.4 no sirve para decidir nada** (decisión del usuario).
+- **SUS recalculado** (comprobado a mano con el Anexo B): E1 37,5 · E3 42,5 · E4 72,5 · E5 47,5 → **media 50** (DE 15,5; mediana 45; rango 37,5-72,5). Queda por debajo de 68; el objetivo era más de 68.
+- **Lo que salió bien**: se entienden los nombres de los botones (pregunta 3); se sabe en qué perfil se está y cómo volver (pregunta 4); privacidad 4,7, aviso de contraste 4,7 y originalidad 5 (son medias que incluyen a E2: hay que recalcularlas sin E2 en la hoja limpia).
+- **Decisiones** (26/12/2026; el usuario aceptó las recomendadas):
+  - D1 enlace público: (a) el prototipo de la P2 si existe; si no, (b) preguntar al profesor si vale la carpeta más un vídeo;
+  - D3 sí: pedir a EcoPantry, con fecha límite, que completen E4, E5 y E6 y que E2 haga la prueba de verdad;
+  - D5 (a): las dos noticias reales, con los escenarios locales de `demo/usabilidad` de reserva;
+  - D6: los usuarios prueban la **0.4.10** con su propio tag **`p3-usuarios`** (sustituye a «sesiones con `p3-evaluacion-2`» de la 0.4.6 · E); la memoria da la versión de cada participante.
+  - **Pendientes**: D2 (¿se ha pasado ya el test a 5 usuarios? lo confirma el equipo) y D4 (fecha de entrega, la da el profesor).
+- **Orden**:
+  - Fase 0: tag hecho; copia al disco externo hecha por el usuario el 26/12/2026.
+  - Fase 1 · 0.4.10: 1.1 banco de pruebas · 1.2 H1 · 1.3 subtítulos de las dos selecciones · 1.4 colores y letra a la vista · 1.5 medir H6 · 1.6 regresiones y docs · 1.7 comprobación del usuario en su Chrome y tag `p3-usuarios`. Sin permisos nuevos y **sin tocar el motor de texto**.
+  - Fase 2: usuarios U1-U5.
+  - Fase 3: memoria.
+  - **La Etapa 3 (0.5.0) sigue fuera**: solo cuando el usuario lo diga, en la rama `etapa-3`.
+- **Ajustes del usuario al plan** (mandan):
+  - si el fallo de 1.2 no se reproduce en N1, N2 ni marca.com, no se cambia código: se apunta, se enseña lo medido y se para;
+  - 1.4: solo plan con capturas de antes y la propuesta; `personalizarAbierto` se propone solo en Lectura Fácil, con la altura del panel; si algún control va dentro de un `<details>`, comprobar que los scripts que lo pulsan siguen funcionando;
+  - antes de cada commit, `unit.js` y las pruebas del punto, sin fallos;
+  - si 1.2 no cambia código, el manifest sube a 0.4.10 en 1.3;
+  - la referencia de `test-igual` se mide con la 0.4.9 y la demo nueva de 1.2 (copiando `demo/` al worktree). Hay que comprobar en el service worker que de verdad se carga la 0.4.9 (`getManifest().version`). La variable es `CLYAR_PROYECTO`.
+- **Choques del plan con el proyecto, vistos al revisarlo**:
+  - la encuesta: el plan habla de «25 ítems (15 + 5)», pero `usabilidad/encuesta.md` tiene 30 (1-20 cerradas, 21-25 abiertas, 26-30 propias). Hay que comprobar el Word y el Google Forms;
+  - el «informe para evaluadores» no está en el repo (es el PDF de Descargas);
+  - en 1.5 no había regla para menos del 10 %: se trata igual que el 10-20 % (no se toca el motor; se explica en la memoria);
+  - en 1.2, el contraste de 3:1 y 4,5:1 solo se mide con un tema de color; sin tema, el criterio es «visible, ni oculto ni tapado»;
+  - lo que la Práctica 3 pide sobre cómo se desarrolló el proyecto va solo en la memoria del equipo, nunca en el repo (regla fija).
 
 ## Plan del 02/12/2026
 - **Orden**: 0.4.4 arranque a petición → **0.4.5 motor solo de algoritmos** → **0.5.0 motor matemático** (sustituye a las Fases 2-4 del plan 0.5.0 anterior). Plan de la Etapa 1: `C:\Users\Administrador\.claude\plans\pasted-content-id-21a2-trabaj-immutable-boot-of-82dabd57-a9f8-4521-90bf-0aba8194ee17.md`. Las Etapas 2 y 3 están descritas en el mensaje del usuario de esa sesión; cada una necesita su plan y su OK.
@@ -533,7 +581,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - **Comprobado**: `p3-escenarios.mjs` con la 0.4.6, 29/29 (las 3 tareas con sus mensajes, elegir Lectura Fácil no adapta la página, 0 peticiones fuera del servidor local, el reinicio de 3 pasos deja el escenario 2 idéntico); `unit.js` 34/34 (0 palabras prohibidas y 0 datos personales en los documentos nuevos).
   - **No verificado**: nada en el Chrome del usuario (es la condición para el tag); el perfil de Chrome aparte y los clics de «Quitar» / «Cargar descomprimida».
 
-## Versión actual: **0.4.5** (03/12/2026) · motor de texto solo de algoritmos
+## Versión 0.4.5 (03/12/2026) · motor de texto solo de algoritmos
 - Commits: `8acc577` 1 motor local · `f899cc2` 2 interfaz · `6581db2` 3 voz local · `a7221ab` 4 ARASAAC · `22dfd50` 5 pruebas · «0.4.5 · 6» (docs y versión). El commit 1 se corrigió con `--amend` nada más crearlo (había salido sin archivos).
 - **Decisiones del usuario (03/12/2026)**:
   - El motor de texto es un **motor de algoritmos**: ver la regla fija de «Restricciones». Se renombraron identificadores, el tipo de mensaje del content script, el valor `motor` y los textos.
@@ -869,9 +917,17 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - «Sin anuncios» apagado tras actualizar (migración) y que elegir perfil no lo enciende;
   - «Mantener en este sitio» en marca.com y www.marca.com.
 - **Comprobación del usuario en su Chrome de la 0.4.5** (↻ en `chrome://extensions`): ver la lista en «Versión actual» → «No verificado» y el resumen de la sesión del 03/12/2026 (etiqueta «🔒 En tu equipo», «Escuchar» con una voz Microsoft, pictogramas sin conexión).
-- **Bloque P3**: hecho (tag `p3-evaluacion`, 0.4.5). Para la 0.4.6, materiales al día (E) y **tag `p3-evaluacion-2` pendiente** de que el usuario compruebe la versión final en su Chrome. La prueba con participantes, los 3 evaluadores expertos y el informe los hace el equipo.
+- **Cierre de la Práctica 3** (plan del 26/12/2026; ver «Evaluación EcoPantry y plan 0.4.10»):
+  - Fase 1 · 0.4.10: puntos 1.1-1.6 (en curso) y 1.7 = **comprobación del usuario en su Chrome** (título en N1 y N2 con los 4 perfiles, subtítulos nuevos, colores y tamaño de letra, «Pausar») y después tag anotado `p3-usuarios`;
+  - D2 (¿test con usuarios ya hecho?) y D4 (fecha de entrega): las decide el equipo o el profesor;
+  - D1: preguntar al profesor por el enlace público si no hay prototipo de la P2;
+  - D3: pedir a EcoPantry, con fecha límite, los datos de E4-E6 y la prueba real de E2;
+  - comprobar que el Word y el Forms de la encuesta coinciden con `usabilidad/encuesta.md` (30 ítems);
+  - Fase 2: 5 usuarios U1-U5 con `p3-usuarios`, o el número real explicado;
+  - Fase 3: memoria en PDF accesible; la revisa alguien del equipo que no la escribió.
+- **Bloque P3**: hecho (tag `p3-evaluacion`, 0.4.5). **Tag `p3-evaluacion-2` creado el 26/12/2026** sobre `f644762` (0.4.9). La evaluación de expertos la hizo EcoPantry el 14/12/2026.
 - **0.4.6 en curso** (ver «Versión 0.4.6»; `manifest.json` ya en 0.4.6): C, B, capitular, D, F y E hechos. Falta la comprobación del usuario en su Chrome (cabecera, pie, «Ver guía de CLYAR», «Sin anuncios» y su menú «Permitir», migración de ajustes desde la 0.4.5 y capitular en Marca), que se hará ya con la 0.4.7.
-- **0.4.9 hecha** (08-09/12/2026; ver «Versión 0.4.9»), **pendiente de la revisión del usuario** (boceto del panel y de la ventana, salidas reales de Courtois y del 31, puntuar `tests/REVISION_MANUAL.md`) y de **su comprobación en Chrome**, que se hace ya con la 0.4.9 e incluye lo pendiente de la 0.4.6, 0.4.7 y 0.4.8 (la fila «Cambiar ▾» ya no existe): 4 tarjetas de perfil, resumen de un artículo de Wikipedia sin referencias y con título limpio, «📰 Resumen corto» y «📖 Resumen completo» (ventana, Copiar, Escuchar todo, Guardar, «Ir al texto», cambio de pestaña), «Opciones de la página» al final. Después, tag `p3-evaluacion-2` sobre el commit que diga.
+- **0.4.9 hecha** (08-09/12/2026; ver «Versión 0.4.9»): comprobada por el usuario en su Chrome el 09/12/2026, evaluada por EcoPantry el 14/12/2026 y etiquetada como `p3-evaluacion-2` el 26/12/2026. Queda pendiente puntuar `tests/REVISION_MANUAL.md`. Las líneas de la 0.4.6-0.4.8 de abajo que piden comprobarlas en Chrome se dan por cubiertas con la comprobación de la 0.4.9.
 - **0.4.8 hecha** (08/12/2026; ver «Versión 0.4.8»), revisada por el usuario (OK con 5 decisiones, ya aplicadas: «ya es corto» sin rótulos, fase 2 apagada, audiolibros fuera, excepción de 45 documentada, severidad 1 de «Cambiar ▾»); **pendiente de su comprobación en Chrome**: «Este texto ya es corto» con un artículo de ley (pocas frases y rótulos), iconos de Wikipedia con tema oscuro, resultado ligado a su página (cambiar de pestaña, navegar, «Ir al texto»), fila «Perfil: … Cambiar ▾» con ratón y teclado, resultado arriba con «✕ Cerrar resultado», «Pausar» sin doble borde tras un clic en el panel lateral real, Dislexia con «Resumir toda la página». La comprobación en Chrome se hace ya con la 0.4.8 (incluye lo pendiente de la 0.4.6 y la 0.4.7); después, tag `p3-evaluacion-2` sobre el commit que diga.
 - **0.4.7 hecha** (puntos 0-5, 08/12/2026; ver «Versión 0.4.7»), **pendiente de la revisión del usuario** (la 0.4.8 resolvió en parte el hallazgo de T1 y escribió los ejemplos de la fase 2): boceto de los 3 paneles (ya programado), ejemplos de la compresión fase 2 (aposición y relativa final, apagadas), el hallazgo de T1 (techo de 30 y «ya es corto» en el escenario 1), el criterio «≥ 90 % dentro del tope» que no se alcanza (LF 75 %, Dislexia 62,5 %, TDAH 83,3 % en noticias y reportajes) y la cobertura de cifras y nombres por debajo de la 0.4.6. Después, comprobación en su Chrome (0.4.6 + 0.4.7) y tag `p3-evaluacion-2` sobre el commit que diga. Etapa 3 solo con su OK.
 - **Etapa 3 (0.5.0)**: **esperar a que el usuario lo diga**. Se hará en la rama `etapa-3` (no en `main`), con plan y OK.
