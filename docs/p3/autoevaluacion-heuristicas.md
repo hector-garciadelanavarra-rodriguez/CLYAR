@@ -24,6 +24,7 @@ La evaluación del equipo experto (14/12/2026) encontró 6 problemas (H1-H6 de l
 - **H3 · Letra y regla poco visibles**: en Lectura Fácil y Foco TDAH, «Tamaño de letra» y «Regla de lectura» están a la vista justo bajo las herramientas (antes, dentro de «Personalizar la lectura», plegado). Cada control sale una sola vez. Dislexia no cambia.
 - **H4 · «Resumir selección» y «Simplificar selección» se confundían**: debajo de cada nombre se dice ahora qué se obtiene: «Solo las ideas principales» y «El mismo texto, con frases más fáciles».
 - **H5 · Poco intuitiva al principio**: H2-H4 la mejoran en parte; el resto (mensajes más claros para personas con dificultades) queda como recomendación.
+- **Errores de color y «Mi tema»** (H9-T3 y H3-T3 de esta autoevaluación; ítem 14 del cuestionario experto, media 2,7): el error de un código mal escrito o con poco contraste se queda junto a su campo, en texto, hasta corregirlo; antes de sustituir «Mi tema» se pregunta, y «Cancelar» no cambia nada.
 - **H6 · Resumen completo**: medido en las dos noticias, ocupa el 10,7 % y el 11,8 % de la noticia. No es demasiado largo: en noticias sale casi igual que el resumen corto. Se deja como recomendación (prioridad Media, heurística #2) sin cambiar el motor de resumen.
 
 ## Qué cambió en la 0.4.9 (desde la 0.4.8)
@@ -81,7 +82,7 @@ La evaluación del equipo experto (14/12/2026) encontró 6 problemas (H1-H6 de l
 |---|---|:-:|---|
 | T1 | El resultado se puede cerrar («✕ Cerrar resultado», arriba, en la 0.4.8; el foco vuelve al botón que lo pidió). En la página hay «Ver original», pero en el resultado del panel no (la selección sigue a la vista en la página). | 1 | Opcional: un «Ver original» también en el panel. |
 | T2 | «Ver original» en cada párrafo, el mismo botón («↺ Quitar simplificación»), «↺ Restablecer vista», «⏸ Pausar» y cerrar el perfil devuelven la página tal cual. | 0 | — |
-| T3 | «↶ Deshacer», paso a paso, y «↺ Restablecer». «Guardar configuración» sustituye sin preguntar el «Mi tema» guardado antes (solo hay uno). | 2 | Avisar antes de sustituir «Mi tema» o permitir varios temas propios. |
+| T3 | «↶ Deshacer», paso a paso, y «↺ Restablecer». Hasta la 0.4.9, «Guardar configuración» sustituía sin preguntar el «Mi tema» guardado antes (solo hay uno). **Resuelta en la 0.4.10**: pregunta con los dos temas a la vista; «Cancelar» y Escape no cambian nada. | 2 → 0 (propuesta) | — |
 
 ## H4 · Consistencia y estándares
 | Tarea | Observación | Sev. | Recomendación |
@@ -95,7 +96,7 @@ La evaluación del equipo experto (14/12/2026) encontró 6 problemas (H1-H6 de l
 |---|---|:-:|---|
 | T1 | No se puede resumir sin selección: se explica antes de procesar nada. | 0 | — |
 | T2 | En páginas internas de Chrome el botón de la cabecera está desactivado («— No disponible») y su nombre accesible dice por qué. | 0 | — |
-| T3 | El campo HEX solo se comprueba al salir de él (evento `change`) y admite 7 caracteres. El selector de color, al lado, impide los códigos no válidos. Un color con poco contraste se corrige solo en la página (mismo tono) y se avisa. | 1 | Comprobar el formato mientras se escribe, sin mostrar el error hasta salir del campo. |
+| T3 | El campo HEX solo se comprueba al salir de él (evento `change`) y admite 7 caracteres. El selector de color, al lado, impide los códigos no válidos. Un color con poco contraste se corrige solo en la página (mismo tono) y se avisa. (0.4.10) Con un código mal escrito no se guarda. | 1 | Aceptar el código sin «#» en lugar de pedirlo. |
 
 ## H6 · Reconocer antes que recordar
 | Tarea | Observación | Sev. | Recomendación |
@@ -125,7 +126,7 @@ La evaluación del equipo experto (14/12/2026) encontró 6 problemas (H1-H6 de l
 |---|---|:-:|---|
 | T1 | Los errores dicen el motivo y qué hacer, y repiten lo que se seleccionó. | 0 | — |
 | T2 | En una página interna de Chrome, el motivo («Esta página no es apta… Abre una noticia o un artículo.») solo se lee al pulsar una herramienta; a la vista solo queda el botón desactivado «— No disponible» (el motivo completo va en su nombre accesible). En la 0.4.5 lo decía la tarjeta de estado. | 1 | Poner una línea visible bajo la cabecera cuando la página no es apta. |
-| T3 | «Color no válido…» da un ejemplo, pero es un aviso temporal (6 s), en la misma zona `aria-live="polite"` que los avisos de éxito. El campo queda con borde rojo y `aria-invalid`. | 2 | Dejar el mensaje junto al campo hasta que se corrija (`aria-describedby`) y anunciar los errores con `role="alert"`. |
+| T3 | Hasta la 0.4.9, «Color no válido…» era un aviso temporal (6 s) en la misma zona que los avisos de éxito. **Resuelta en la 0.4.10**: el error se queda junto al campo hasta corregirlo (`aria-describedby`, `aria-invalid`, `aria-live="polite"`), dice si falta la «#», y el poco contraste también se avisa en su color con lo que hay que hacer. | 2 → 0 (propuesta) | — |
 
 ## H10 · Ayuda y documentación
 | Tarea | Observación | Sev. | Recomendación |
@@ -135,7 +136,7 @@ La evaluación del equipo experto (14/12/2026) encontró 6 problemas (H1-H6 de l
 ---
 
 ## Resumen por severidad (0.4.10)
-Respecto a la 0.4.9: H8-T3 baja de severidad 2 a 1 (propuesta), al quedar resuelto en parte; el resto no cambia. Los problemas H1-H4 del equipo experto no estaban en esta autoevaluación y se corrigieron en la 0.4.10 (ver arriba).
+Respecto a la 0.4.9: H8-T3 baja de severidad 2 a 1 (propuesta), al quedar resuelto en parte; H3-T3 («Mi tema») y H9-T3 (error de HEX) bajan de 2 a 0 (propuesta), resueltos. De severidad 2 queda uno: H4-T1. El resto no cambia. Los problemas H1-H4 del equipo experto no estaban en esta autoevaluación y se corrigieron en la 0.4.10 (ver arriba).
 
 ## Resumen por severidad (0.4.9)
 | Severidad | Nº | Problemas |
@@ -148,4 +149,4 @@ Respecto a la 0.4.9: H8-T3 baja de severidad 2 a 1 (propuesta), al quedar resuel
 | Resueltas en la 0.4.8 | 1 | H1-T1 resumen del apartado sin las frases largas que cuentan los cambios (en parte: entran 2 de las 3) |
 | Desaparecen | 3 | H1-T2 (contador que no se actualizaba) y H2-T2 (nombre «ARASAAC» en la tarjeta de estado), de la 0.4.5: la tarjeta ya no existe; H8 (0.4.8) perfiles plegados tras «Cambiar ▾»: vuelven las 4 tarjetas en la 0.4.9 |
 
-**Qué hacer con esto**: los problemas se dejaron **sin arreglar en la versión que evaluó el equipo experto** (tag `p3-evaluacion-2`), para no cambiar el prototipo antes de esa evaluación. En la 0.4.10 se corrigió lo que encontraron los expertos (H1-H4); el resto de esta tabla sigue igual en la versión de los usuarios (tag `p3-usuarios`). Sirven para contrastarlos con lo que encuentren los evaluadores expertos y los participantes. Lo que se decida corregir irá después, con su propio plan.
+**Qué hacer con esto**: los problemas se dejaron **sin arreglar en la versión que evaluó el equipo experto** (tag `p3-evaluacion-2`), para no cambiar el prototipo antes de esa evaluación. En la 0.4.10 se corrigió lo que encontraron los expertos (H1-H4), más H3-T3 y H9-T3; el resto de esta tabla sigue igual en la versión de los usuarios (tag `p3-usuarios`). Sirven para contrastarlos con lo que encuentren los evaluadores expertos y los participantes. Lo que se decida corregir irá después, con su propio plan.

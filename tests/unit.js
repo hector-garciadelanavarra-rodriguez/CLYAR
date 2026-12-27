@@ -544,6 +544,20 @@ prueba('0.4.10 · H3: Alto Contraste, «Personalizado (HEX)» primero y lo secun
   for (const t of ['data-paleta=', 'data-set="estilos.tarjetas"', 'data-set="estilos.coloresWeb"']) cierto(mas.includes(t), `«${t}» dentro de «Más opciones de color»`);
   for (const t of ['contrast.bg', 'contrast.fg', 'contrast.link']) cierto(sec1.indexOf(`data-set="${t}"`) < sec1.indexOf('id="con-mas-color"'), `«${t}» a la vista`);
 });
+prueba('0.4.10 · 1.8: error de cada color junto a su campo y confirmación de «Mi tema»', () => {
+  const html = ctxPanel.ClyarVistas.contraste({ temasPropios: {} }).main;
+  for (const t of ['contrast.bg', 'contrast.fg', 'contrast.link']) {
+    const id = `err-${t.replace('.', '-')}`;
+    igual(html.split(`aria-describedby="${id}"`).length - 1, 2, `${t}: selector y campo HEX descritos por su error`);
+    cierto(html.includes(`id="${id}" data-error="${t}" aria-live="polite"></p>`), `${t}: párrafo de error vacío y anunciado`);
+  }
+  const dlg = html.slice(html.indexOf('<dialog'), html.indexOf('</dialog>'));
+  for (const id of ['confirmar-tit', 'confirmar-txt']) cierto(dlg.includes(`id="${id}"`), `diálogo: falta ${id}`);
+  cierto(/value="cancelar" autofocus>Cancelar</.test(dlg) && /value="sustituir">Sustituir</.test(dlg), 'diálogo: Cancelar (con el foco) y Sustituir');
+  for (const a of ['guardar-tema', 'deshacer', 'reset']) cierto(html.includes(`data-accion="${a}"`), `falta la acción «${a}»`);
+  const js = fs.readFileSync(path.join(RAIZ, 'sidepanel', 'sidepanel.js'), 'utf8');
+  cierto(!/FFF8E7|8A8A8A|4FA3D9/i.test(js + html), 'los mensajes no dan los colores de la tarea T3');
+});
 prueba('paridad: cada perfil destaca lo suyo y Alto Contraste sigue siendo solo visual', () => {
   const V = ctxPanel.ClyarVistas;
   const primera = (html) => (html.split('Herramientas</span>')[1].match(/data-accion="([^"]+)"|<details class="acordeon" id="[a-z]+-([a-z-]+)"/) || []).slice(1).find(Boolean);

@@ -40,12 +40,16 @@
       <input type="range" id="r-${path}" data-set="${path}" min="${min}" max="${max}" step="${step}">
     </div>`;
 
+  // (0.4.10) El error de un color (código mal escrito o poco contraste) se queda bajo su fila hasta
+  // que se corrige. El párrafo está siempre en la página, vacío, para que se anuncie al rellenarse.
+  const idError = (path) => `err-${path.replace('.', '-')}`;
   const color = (path, tit, sub) => `
     <div class="color-fila">
-      <input type="color" data-set="${path}" aria-label="${tit}">
+      <input type="color" data-set="${path}" aria-label="${tit}" aria-describedby="${idError(path)}">
       <span class="opcion-txt">${tit}<small>${sub}</small></span>
-      <input type="text" class="hex" data-set="${path}" data-hex maxlength="7" spellcheck="false" aria-label="${tit} en hexadecimal">
-    </div>`;
+      <input type="text" class="hex" data-set="${path}" data-hex maxlength="7" spellcheck="false" aria-label="${tit} en hexadecimal" aria-describedby="${idError(path)}">
+    </div>
+    <p class="campo-error" id="${idError(path)}" data-error="${path}" aria-live="polite"></p>`;
 
   const acordeon = (id, ico, col, tit, cuerpo, { open = false, num = '', grupo = '', badge = '' } = {}) => `
     <details class="acordeon" id="${id}" ${open ? 'open' : ''} ${grupo ? `name="${grupo}"` : ''}>
@@ -372,7 +376,7 @@
             ${color('contrast.link', 'Hipervínculos', 'Enlaces y referencias')}
           </div>
           <div class="contraste-check" id="con-check" aria-live="polite"></div>
-          <div class="nota-ajuste" id="con-ajuste" aria-live="polite" hidden></div>
+          <div class="nota-ajuste" id="con-ajuste" hidden></div>
           <div class="vista-previa" id="con-preview">Vista previa: <u>enlace resaltado</u> <mark class="pv-kw">palabra clave</mark> <span class="chip">En vivo</span></div>
           ${acordeon('con-mas-color', '🎨', 'morado', 'Más opciones de color', `
           <div class="opcion col">
@@ -411,6 +415,18 @@
           ${toggle('visual.grises', 'Escala de grises', 'Quita los colores de imágenes y fondos')}
         </section>
         ${boton('guardar-tema', '💾 Guardar configuración en el navegador', 'btn-pri btn-ancho')}
+        <dialog class="confirmar" id="confirmar-tema" aria-labelledby="confirmar-tit" aria-describedby="confirmar-txt">
+          <h2 id="confirmar-tit">¿Sustituir «Mi tema»?</h2>
+          <p id="confirmar-txt">Ya tienes un «Mi tema» guardado. Si lo sustituyes, se pierden sus colores.</p>
+          <div class="confirmar-muestras">
+            <div><span class="tm-nombre">Guardado</span><span class="tm-caja" id="tema-antes">Aa <u>enlace</u></span></div>
+            <div><span class="tm-nombre">Nuevo</span><span class="tm-caja" id="tema-nuevo">Aa <u>enlace</u></span></div>
+          </div>
+          <form method="dialog" class="botones dos">
+            <button class="btn btn-sec" value="cancelar" autofocus>Cancelar</button>
+            <button class="btn btn-pri" value="sustituir">Sustituir</button>
+          </form>
+        </dialog>
         <div class="botones dos">${boton('deshacer', '↶ Deshacer', 'btn-sec')}${boton('reset', '↺ Restablecer', 'btn-sec')}</div>
         ${opcionesPagina()}`,
       pie: pieInfo()

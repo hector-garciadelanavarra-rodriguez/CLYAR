@@ -267,6 +267,16 @@ html[data-modo="teclado"] .resultado-titulo:focus-visible { outline: 3px solid v
 .color-fila input[type="color"] { width: 44px; height: 36px; padding: 0; border: 2px solid var(--borde); border-radius: 8px; cursor: pointer; background: none; }
 .hex { width: 92px; padding: 6px 8px; border-radius: 8px; border: 2px solid var(--borde); background: var(--tarjeta); font-family: Consolas, monospace; text-transform: uppercase; }
 .hex[aria-invalid="true"] { border-color: var(--error); }
+/* Error de un color, bajo su fila (vacío no ocupa sitio, pero sigue en el árbol de accesibilidad) */
+.campo-error { margin: 0; overflow-wrap: anywhere; }
+.campo-error:not(:empty) { margin: 4px 0 8px; padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; background: var(--error-claro); color: var(--error); }
+/* Confirmación antes de sustituir «Mi tema» */
+.confirmar { width: min(360px, calc(100vw - 24px)); padding: 16px; border: 2px solid var(--borde); border-radius: 12px; background: var(--tarjeta); color: var(--texto); }
+.confirmar::backdrop { background: rgba(0,0,0,.6); }
+.confirmar h2 { margin: 0 0 8px; font-size: 1.1em; }
+.confirmar p { margin: 0 0 12px; }
+.confirmar-muestras { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; text-align: center; }
+.confirmar .btn { min-height: 44px; }
 .contraste-check { padding: 8px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; }
 .contraste-check.bien { background: var(--ok-claro); color: var(--ok); }
 .contraste-check.mal { background: var(--error-claro); color: var(--error); }

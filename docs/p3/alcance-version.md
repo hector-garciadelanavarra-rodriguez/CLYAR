@@ -57,8 +57,7 @@
 - **Problemas conocidos que se dejan sin corregir** para no cambiar el prototipo antes de las pruebas. Vienen de [`autoevaluacion-heuristicas.md`](autoevaluacion-heuristicas.md):
   - el aviso de selección corta del menú contextual dice «simplificarlo» también al resumir;
   - el mínimo de palabras es distinto en la página (8) y en el panel (12);
-  - «Guardar configuración» sustituye sin aviso el «Mi tema» anterior;
-  - el error de HEX es un aviso temporal;
+  - ~~«Guardar configuración» sustituye sin aviso el «Mi tema» anterior~~ y ~~el error de HEX es un aviso temporal~~: **corregidos en la 0.4.10**;
   - la sección 1 de Alto Contraste está muy cargada (**resuelto en parte en la 0.4.10**: lo secundario va plegado en «Más opciones de color»);
   - sin la tarjeta de estado, no hay señal de cuándo está adaptada toda la página, y el motivo de «— No disponible» solo se lee al pulsar;
   - la guía solo se vuelve a ver desde el menú del icono;
@@ -69,7 +68,7 @@
 - **Ya no aplican** (eran de la 0.4.5): el contador «Párrafos adaptados» que no se actualizaba y el nombre «Estado del análisis ARASAAC» de la tarjeta de estado. La tarjeta ya no existe.
 
 ## Comprobado antes de congelar (27/12/2026, versión 0.4.10)
-- `node tests/unit.js`: 51 de 51 (incluye que cada ajuste sale una sola vez en cada perfil, la letra y la regla a la vista en Lectura Fácil y Foco TDAH, «Personalizado (HEX)» primero y «Más opciones de color» plegado, 0 palabras prohibidas y 0 datos personales); `contrastes.js` sin fallos; `colores.js` 13 de 13.
+- `node tests/unit.js`: todas correctas (incluye que cada ajuste sale una sola vez en cada perfil, la letra y la regla a la vista en Lectura Fácil y Foco TDAH, «Personalizado (HEX)» primero y «Más opciones de color» plegado, 0 palabras prohibidas y 0 datos personales); `contrastes.js` sin fallos; `colores.js` 13 de 13.
 - Con CDP (Chrome for Testing), versión 0.4.10: las 3 tareas en los escenarios de reserva con 0 fallos (30 comprobaciones; la hoja de tareas no hace peticiones fuera del servidor local); panel de los 4 perfiles a 320 y 420 px sin desborde y con controles de 24 px o más (85, y 39 de los cambios de esta versión); logo de El Periódico con placa oscura en los temas claros y sin placa en los oscuros, y 0 placas nuevas en marca.com, elmundo.es y Wikipedia con los 8 temas; estilos calculados de las demos iguales a la 0.4.9 salvo la placa del logo de prueba nuevo (21 casos, 1568 elementos, 1 diferencia).
 - **No comprobado**: la 0.4.10 en el Chrome del equipo (se hace antes de crear el tag `p3-usuarios`) y las tareas con las noticias reales hechas por una persona.
 

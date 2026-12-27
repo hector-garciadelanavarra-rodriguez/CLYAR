@@ -103,6 +103,7 @@
     const id = ajustes.profile && PERFILES[ajustes.profile] ? ajustes.profile : 'inicio';
     document.body.className = `tema-${id}`;
     aplicarTemaPanel(id);
+    erroresHex.clear(); // los campos se pintan de nuevo con los colores guardados
     const v = ClyarVistas[id]({ ajustes, temasPropios, guia: guiaActual(id) });
     vista.innerHTML = v.main;
     pie.innerHTML = v.pie;
@@ -247,9 +248,17 @@
     confort: (v) => `${v}% brillo`
   };
 
+  // (0.4.10) Códigos HEX mal escritos que siguen en su campo: ruta → { texto, base (color que había) }.
+  // Lo escrito y su error se quedan hasta corregirlo o hasta que ese color cambie por otro camino.
+  const erroresHex = new Map();
+
   function pintarControles() {
     document.querySelectorAll('[data-set]').forEach((el) => {
       const v = leer(ajustes, el.dataset.set);
+      if ('hex' in el.dataset && erroresHex.has(el.dataset.set)) {
+        if (erroresHex.get(el.dataset.set).base === v) return;
+        erroresHex.delete(el.dataset.set);
+      }
       if (el.classList.contains('seg')) {
         el.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(String(b.dataset.v) === String(v))));
       } else if (el.type === 'checkbox') el.checked = !!v;
@@ -287,9 +296,33 @@
     const [l1, l2] = [luminancia(a), luminancia(b)].sort((x, y) => y - x);
     return (l1 + 0.05) / (l2 + 0.05);
   }
+  // Error de cada color junto a su campo: primero el código mal escrito; si no, el poco contraste
+  function pintarErroresColor() {
+    const c = ajustes.contrast;
+    const poco = (color) => {
+      const r = ratio(c.bg, color);
+      if (r >= 4.5) return '';
+      const n = Math.min(r, 4.4).toFixed(1).replace('.', ','); // 4,46 no se anuncia como 4,5
+      return `✗ Se lee mal sobre este fondo: ${n}:1. Hace falta 4,5:1 o más: elige un color más ${luminancia(c.bg) > 0.18 ? 'oscuro' : 'claro'}.`;
+    };
+    document.querySelectorAll('[data-error]').forEach((p) => {
+      const path = p.dataset.error;
+      const mal = erroresHex.get(path);
+      const txt = mal
+        ? /^[0-9a-f]{6}$/i.test(mal.texto)
+          ? `✗ Color no válido: falta «#» delante. Escribe #${mal.texto.toUpperCase()}.`
+          : '✗ Color no válido. Escribe 6 cifras hexadecimales, por ejemplo #1A2B3C.'
+        : path === 'contrast.bg' ? '' : poco(leer(ajustes, path));
+      if (p.textContent !== txt) p.textContent = txt; // solo se anuncia si cambia
+      const campo = document.querySelector(`.hex[data-set="${path}"]`);
+      if (txt) campo.setAttribute('aria-invalid', 'true');
+      else campo.removeAttribute('aria-invalid');
+    });
+  }
   function pintarContraste() {
     const box = $('con-check');
     if (!box) return;
+    pintarErroresColor();
     const c = ajustes.contrast;
     const rt = ratio(c.bg, c.fg);
     const rl = ratio(c.bg, c.link);
@@ -363,11 +396,10 @@
     else if (el.type === 'range' || el.type === 'number') v = Number(el.value);
     else if ('hex' in el.dataset) {
       if (!/^#[0-9a-f]{6}$/i.test(el.value.trim())) {
-        el.setAttribute('aria-invalid', 'true');
-        toast('Color no válido. Escribe 6 cifras hexadecimales, por ejemplo #1A2B3C.', 'error');
-        return;
+        erroresHex.set(path, { texto: el.value.trim(), base: leer(ajustes, path) });
+        return pintarErroresColor();
       }
-      el.removeAttribute('aria-invalid');
+      erroresHex.delete(path);
       v = el.value.trim().toLowerCase();
     } else v = el.value;
     cambiarAjuste(path, v);
@@ -379,7 +411,10 @@
     if (!el.dataset.set || el.type === 'checkbox' || 'hex' in el.dataset) return;
     const v = el.type === 'range' ? Number(el.value) : el.value;
     escribir(ajustes, el.dataset.set, v);
-    if (el.type === 'color') ajustes.contrast.theme = 'custom';
+    if (el.type === 'color') {
+      ajustes.contrast.theme = 'custom';
+      erroresHex.delete(el.dataset.set);
+    }
     document.querySelectorAll(`[data-out="${el.dataset.set}"]`).forEach((o) => (o.textContent = (FORMATOS[o.dataset.fmt] || String)(v)));
     document.querySelectorAll(`.hex[data-set="${el.dataset.set}"]`).forEach((h) => (h.value = v));
     pintarContraste();
@@ -485,9 +520,22 @@
     toast(`Perfil «${nombre}» cerrado`, 'ok');
   }
 
+  async function guardarTema() {
+    const c = ajustes.contrast;
+    temasPropios = { personal: { nombre: 'Mi tema', bg: c.bg, fg: c.fg, link: c.link } };
+    await chrome.storage.local.set({ temasPropios });
+    ajustes.contrast.theme = 'personal';
+    await guardar();
+    await recordarPersonal({ 'contrast.bg': c.bg, 'contrast.fg': c.fg, 'contrast.link': c.link, 'contrast.theme': 'personal', 'contrast.enabled': true });
+    montarVista();
+    document.querySelector('[data-accion="guardar-tema"]')?.focus(); // la vista se vuelve a pintar
+    toast('Configuración guardada en el navegador ✓ Aparece como «Mi tema» en las plantillas.', 'ok');
+  }
+
   async function aplicarTema(id) {
     const t = TEMAS[id] || temasPropios[id];
     if (!t) return;
+    erroresHex.clear();
     guardarDeshacer();
     Object.assign(ajustes.contrast, { bg: t.bg, fg: t.fg, link: t.link, theme: id, enabled: true });
     pintarControles();
@@ -960,19 +1008,29 @@
         .catch(() => {}),
 
     // --- Alto contraste
-    'guardar-tema': async () => {
+    'guardar-tema': () => {
+      // con un código mal escrito no se guarda: se lleva a ese campo, que ya dice qué falla
+      const [mal] = erroresHex.keys();
+      if (mal) {
+        cambiarPestana('hex');
+        return document.querySelector(`.hex[data-set="${mal}"]`).focus();
+      }
       const c = ajustes.contrast;
-      temasPropios = { personal: { nombre: 'Mi tema', bg: c.bg, fg: c.fg, link: c.link } };
-      await chrome.storage.local.set({ temasPropios });
-      ajustes.contrast.theme = 'personal';
-      await guardar();
-      await recordarPersonal({ 'contrast.bg': c.bg, 'contrast.fg': c.fg, 'contrast.link': c.link, 'contrast.theme': 'personal', 'contrast.enabled': true });
-      montarVista();
-      toast('Configuración guardada en el navegador ✓ Aparece como «Mi tema» en las plantillas.', 'ok');
+      const antes = temasPropios.personal;
+      if (!antes || ['bg', 'fg', 'link'].every((k) => antes[k] === c[k])) return guardarTema();
+      const d = $('confirmar-tema');
+      for (const [id, t] of [['tema-antes', antes], ['tema-nuevo', c]]) {
+        Object.assign($(id).style, { background: t.bg, color: t.fg, borderColor: t.fg });
+        $(id).querySelector('u').style.color = t.link;
+      }
+      d.returnValue = ''; // con Escape no cambia: cuenta como «Cancelar»
+      d.onclose = () => (d.returnValue === 'sustituir' ? guardarTema() : toast('No se ha cambiado «Mi tema».'));
+      d.showModal();
     },
     deshacer: async () => {
       if (!deshacerPila.length) return toast('No hay más cambios que deshacer.');
       const perfilAntes = ajustes.profile;
+      erroresHex.clear();
       ajustes = conAnuncios(JSON.parse(deshacerPila.pop()));
       await guardar();
       // lo guardado para los otros perfiles sigue al último estado
