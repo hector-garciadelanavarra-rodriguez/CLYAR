@@ -5,8 +5,9 @@
 ## 1. Prototipo evaluado
 - **CLYAR** es una extensión de Chrome de escritorio que ayuda a leer textos densos: resume, simplifica, muestra pictogramas y adapta la letra, los colores y el foco. Tiene 4 perfiles: Lectura Fácil, Dislexia, Foco TDAH y Alto Contraste. El texto se procesa en el propio equipo con algoritmos y reglas fijas, y no actúa en una página hasta que el usuario lo pide en esa pestaña.
 - **Versiones**:
-  - **0.4.9** (tag `p3-evaluacion-2`): la que usó el equipo evaluador experto el 14/12/2026.
-  - **0.4.10** (tag `p3-usuarios`): la que prueban los usuarios. Corrige los problemas H1-H4 de la evaluación experta (sección 6), mejora los avisos de error de los colores y no añade funciones.
+  - **0.4.9** (tag `p3-evaluacion-2`): la que usó el equipo evaluador experto en la primera ronda, el 14/12/2026.
+  - **0.4.10** (tag `p3-usuarios`): corrige los problemas H1-H4 de la primera ronda (sección 6) y mejora los avisos de error de los colores. Queda como registro.
+  - **0.4.11** (tag `p3-evaluacion-3` [PENDIENTE: se crea cuando el equipo la compruebe en su Chrome]): la de la segunda ronda de expertos y la de los usuarios. Trata H5, H6, el ítem 11 y la saturación del panel (secciones 6 y 7).
   - Qué hace y qué no cada versión: [`alcance-version.md`](alcance-version.md).
 - **Enlace público al prototipo**: [PENDIENTE: D1. (a) el prototipo de la Práctica 2, si existe; si no, (b) preguntar al profesor si vale la carpeta del proyecto más un vídeo].
 
@@ -16,12 +17,13 @@
 - Encontrar problemas de usabilidad, clasificarlos con las heurísticas de Nielsen y una severidad de 0 a 4, y decidir cuáles se corrigen.
 
 ## 3. Participantes
-- **Evaluación experta**: 6 evaluadores de otro equipo de la asignatura (E1-E6). Datos válidos solo de una parte (ver 5.1).
+- **Evaluación experta, primera ronda** (0.4.9): 6 evaluadores de otro equipo de la asignatura (E1-E6). Datos válidos solo de una parte (ver 5.1). Se dejó así: no se han pedido los datos que faltan.
+- **Evaluación experta, segunda ronda** (0.4.11): una evaluación completa nueva de los 6 evaluadores (sección 9). [PENDIENTE: EcoPantry]
 - **Usuarios**: [PENDIENTE: Fase 2. U1-U5: perfil general (edad aproximada, uso de Chrome, si tienen alguna dificultad de lectura), sin nombres ni datos personales. D2: confirmar si ya se ha pasado la prueba a algún usuario].
 
 ## 4. Plan y escenarios
 - **Evaluación experta** (0.4.9): 7 tareas con dos noticias reales, N1 de El Periódico (tareas 1-4) y N2 de El Mundo (tareas 5-6): 1 primera impresión, 2 resumen corto en Foco TDAH, 3 resumen completo e «Ir al texto», 4 resumir una selección en Lectura Fácil, 5 simplificar la página y ver el original, 6 colores propios, 7 dejar la página como al principio. Después, un cuestionario de **25 ítems** (1-20 y 26-30 de [`../../usabilidad/encuesta.md`](../../usabilidad/encuesta.md); las abiertas 21-25 se dejaron fuera a propósito) y **8 preguntas** respondidas en grupo.
-- **Usuarios** (0.4.10): las 3 tareas críticas con las mismas dos noticias (T1 en N1; T2 y T3 en N2), en un perfil de Chrome solo para la prueba, con pensamiento en voz alta. Al final responden los **30 ítems** de la encuesta, en un formulario en línea, incluidas las preguntas abiertas 21-25. Además se anota qué buscan primero en el panel y si saben en qué perfil están. Las páginas locales de `demo/usabilidad/` quedan de reserva por si una noticia cambia o no se abre. Guion: [`../../usabilidad/guia-moderador.md`](../../usabilidad/guia-moderador.md); reinicio entre participantes: [`../../usabilidad/reiniciar.md`](../../usabilidad/reiniciar.md).
+- **Usuarios** (0.4.11): las 3 tareas críticas con las mismas dos noticias (T1 en N1; T2 y T3 en N2), en un perfil de Chrome solo para la prueba, con pensamiento en voz alta. Al final responden los **30 ítems** de la encuesta, en un formulario en línea, incluidas las preguntas abiertas 21-25. Además se anota qué buscan primero en el panel y si saben en qué perfil están. Las páginas locales de `demo/usabilidad/` quedan de reserva por si una noticia cambia o no se abre. Guion: [`../../usabilidad/guia-moderador.md`](../../usabilidad/guia-moderador.md); reinicio entre participantes: [`../../usabilidad/reiniciar.md`](../../usabilidad/reiniciar.md).
 - **Criterios de éxito** (los de la tabla 4.1 del informe del equipo evaluador, para que las dos evaluaciones se puedan comparar):
 
 | Tarea | Éxito |
@@ -98,14 +100,14 @@ Ningún evaluador con datos válidos dejó una tarea sin completar, pero cada ta
 ## 6. Problemas encontrados y qué se hizo
 La severidad «propuesta» es la del equipo de CLYAR; entre paréntesis, la que dieron los evaluadores.
 
-| ID | Problema | Quién | Severidad propuesta (evaluadores) | Heurística | Estado en la 0.4.10 |
+| ID | Problema | Quién | Severidad propuesta (evaluadores) | Heurística | Estado en la 0.4.11 |
 |---|---|---|---|---|---|
 | H1 | El nombre del periódico desaparece con Foco TDAH o con Alto Contraste | E3, E4 | 3 (E3: 3; E4: 4) | #1 visibilidad del estado, #8 diseño estético | **Corregido**: el logo de El Periódico es una imagen blanca pintada como fondo de la cabecera; con un tema claro quedaba blanco sobre blanco. Ahora esos logos llevan detrás una placa oscura (contraste 14,7:1 con el tema claro). Comprobado en la noticia y en la página de pruebas con los 8 temas |
 | H2 | Cuesta encontrar los colores personalizados; el panel está muy cargado | E3 | 2 (E3: 2) | #6 reconocer mejor que recordar, #8 | **Corregido**: «Personalizado (HEX)» sale primero y elegido; el color de acento y dos interruptores, plegados en «Más opciones de color». La sección pasa de 1104 a 655 px de alto en un panel de 320 px |
 | H3 | El tamaño de letra y la regla de lectura no se ven a primera vista | Preguntas abiertas | 2 | #6, #7 flexibilidad y eficiencia | **Corregido**: en Lectura Fácil y Foco TDAH están a la vista bajo las herramientas (antes, dentro de una sección plegada) |
 | H4 | Se confunde «Simplificar selección» con «Resumir selección» | E5 | 2 (E5: 4) | #2 relación con el mundo real, #4 consistencia | **Corregido**: el subtítulo dice qué se obtiene: «Solo las ideas principales» y «El mismo texto, con frases más fáciles» |
-| H5 | Al principio no es intuitiva; los mensajes podrían ser más claros para personas con dificultades | E1 | 2 (E1: 4) | #6, #9 ayudar con los errores, #10 ayuda | **En parte** (H2-H4). Lo demás queda como recomendación (sección 7) |
-| H6 | El resumen completo parece poco más corto que la noticia | E1 | 1 (E1: 1) | #2 | **Medido, sin cambios** (ver abajo). Recomendación de prioridad Media |
+| H5 | Al principio no es intuitiva; los mensajes podrían ser más claros para personas con dificultades | E1 | 2 (E1: 4) | #6, #9 ayudar con los errores, #10 ayuda | **Corregido en parte**: H2-H4 (0.4.10) y los mensajes, que en la 0.4.11 dicen qué ha pasado y qué hacer, sin palabras técnicas. La primera vez sigue igual (guía de 4 pasos) |
+| H6 | El resumen completo parece poco más corto que la noticia | E1 | 1 (E1: 1) | #2 | **Corregido** en la 0.4.11, salvo en N1 con Lectura Fácil, donde la mejora es pequeña (ver abajo) |
 
 **H6, medida** (0.4.10, con el texto que la ventana del resumen completo toma de cada noticia):
 
@@ -115,6 +117,15 @@ La severidad «propuesta» es la del equipo de CLYAR; entre paréntesis, la que 
 | N2 El Mundo | 9 párrafos, 679 palabras, sin títulos | 80 palabras (**11,8 %**), 1 frase por bloque; 1 min en vez de 3 | 98 (14,4 %) / 98 (14,4 %) / 65 (9,6 %) |
 
 El resumen completo no es largo: en noticias de este tamaño sale **casi igual que el corto**, o más corto. Es probable que eso sea lo que vio E1: dos resúmenes que apenas se diferencian. **Causa**: el resumen completo elige el 15 % de las frases de cada parte (parámetro `proporcion: 0.15` de `lib/config.js`), con un mínimo de una frase. En partes de 6 a 13 frases, eso es una frase por parte. Se diseñó para textos largos con muchos apartados.
+
+**Cambio en la 0.4.11**: en textos de menos de 1.000 palabras, el resumen completo toma el 28 % de las frases de cada parte, con un mínimo de 2 y un máximo de 3, sin pasar del 30 % del texto. Medido con las mismas noticias (Lectura Fácil / Dislexia / Foco TDAH):
+
+| Noticia | Resumen completo, palabras y % del texto | Veces el resumen corto |
+|---|---|---|
+| N1 El Periódico | 126 (14,8 %) / 165 (19,3 %) / 165 (19,3 %) | 1,2 / 1,7 / 2,5 |
+| N2 El Mundo | 162 (23,9 %) / 197 (29,0 %) / 197 (29,0 %) | 1,7 / 2,0 / 3,0 |
+
+En N1 con Lectura Fácil la diferencia es pequeña porque casi la mitad de las frases de la noticia pasan de 30 palabras, y ese perfil las evita. Los textos largos, como los de Wikipedia, no cambian.
 
 **Además, los errores de color** (ítem 14: 2,7; H9-T3 y H3-T3 de la autoevaluación): en la 0.4.9, el aviso de un código de color mal escrito desaparecía a los 6 segundos, y guardar sustituía «Mi tema» sin preguntar. En la 0.4.10 el error se queda junto a su campo, en texto, hasta que se corrige, también cuando el color tiene poco contraste, y antes de sustituir «Mi tema» se pide confirmación.
 
@@ -127,11 +138,11 @@ El resumen completo no es largo: en noticias de este tamaño sale **casi igual q
 | Media | Colores propios a la vista y sección de colores más corta (H2) | #6, #8 | Corregida en la 0.4.10 |
 | Media | Tamaño de letra y regla de lectura a la vista (H3) | #6, #7 | Corregida en la 0.4.10 |
 | Media | Distinguir «Resumir selección» de «Simplificar selección» (H4) | #2, #4 | Corregida en la 0.4.10 |
-| Media | **En noticias, que el «Resumen completo» se diferencie del corto** (H6): por ejemplo, un mínimo de 2 frases por parte, o una proporción del 25-30 % en textos de menos de 1.000 palabras | #2 | Pendiente: cambia el motor de resumen y se deja para después de las pruebas con usuarios, para no cambiar el prototipo entre una evaluación y otra |
-| Media | Mensajes más claros para personas con dificultades y una primera vez más guiada (H5) | #6, #9, #10 | Pendiente: [PENDIENTE: ver qué dicen los usuarios] |
-| Media | Informar mejor de los errores (ítem 14: 2,7): dejar el error de un color junto a su campo (H9-T3) y preguntar antes de sustituir «Mi tema» (H3-T3) | #3, #9 | **Corregida en parte** en la 0.4.10: colores y «Mi tema». Los demás errores siguen como avisos breves |
-| Media | Que se sepa siempre dónde se está (ítem 11: 1,7): por ejemplo, el nombre del perfil activo siempre visible en la cabecera del panel | #1 | Pendiente: decidirlo con el dato «¿sabía en qué perfil estaba?» de los usuarios |
-| Media | Bajar la saturación del panel en los cuatro perfiles (E3, tarea 6). E3 lo escribió al no encontrar los colores personalizados, así que puede referirse al color o a la cantidad de elementos | #8 | Pendiente: decidirlo con los datos de los usuarios (qué buscan primero, ítems 12 y 17, preguntas abiertas) |
+| Media | **En noticias, que el «Resumen completo» se diferencie del corto** (H6): por ejemplo, un mínimo de 2 frases por parte, o una proporción del 25-30 % en textos de menos de 1.000 palabras | #2 | Corregida en la 0.4.11, con el límite de N1 en Lectura Fácil |
+| Media | Mensajes más claros para personas con dificultades y una primera vez más guiada (H5) | #6, #9, #10 | **Corregida en parte** en la 0.4.11: los mensajes. La primera vez guiada, [PENDIENTE: ver qué dicen los usuarios] |
+| Media | Informar mejor de los errores (ítem 14: 2,7): dejar el error de un color junto a su campo (H9-T3) y preguntar antes de sustituir «Mi tema» (H3-T3) | #3, #9 | **Corregida en parte** en la 0.4.10: colores y «Mi tema». En la 0.4.11, todos los errores dicen qué hacer; los que no son de color siguen siendo avisos breves |
+| Media | Que se sepa siempre dónde se está (ítem 11: 1,7): por ejemplo, el nombre del perfil activo siempre visible en la cabecera del panel | #1 | Corregida en la 0.4.11: el perfil está siempre en la cabecera. Se comprueba con el dato «¿sabía en qué perfil estaba?» de los usuarios |
+| Media | Bajar la saturación del panel en los cuatro perfiles (E3, tarea 6). E3 lo escribió al no encontrar los colores personalizados, así que puede referirse al color o a la cantidad de elementos | #8 | Corregida en la 0.4.11 en los dos sentidos: un solo color de icono, y menos elementos a la vista (a 320 px, Dislexia pasa de 3088 a 1920 px de alto, y Alto Contraste, de 2649 a 1635). [PENDIENTE: ver si lo confirma la segunda ronda] |
 | Baja | En El Periódico, con un tema claro, el icono de menú y el de usuario también desaparecen | #8 | **Corregida en parte** en la 0.4.11: el icono de menú (barras blancas) se ve en todos los temas. Quedan como límite el icono de usuario (una imagen de otro servidor, que no se puede medir) y, con un tema oscuro, el texto «Suscríbete y accede…» (contenido de otra web incrustado) |
 | Baja | Reorganizar las herramientas de arriba de cada perfil según lo que usen los usuarios (respuesta abierta 2) | #7, #8 | Pendiente: decidirlo con el dato «qué buscó primero en el panel» de los usuarios, no con la tabla de frecuencias del informe |
 
@@ -149,16 +160,25 @@ Además de las heurísticas de Nielsen, el panel y los cambios de color se han c
 | 3.3.1 Identificación de errores y 3.3.3 Sugerencias | Código de color mal escrito y colores con poco contraste | El error dice qué falla y cómo arreglarlo, junto a su campo (`aria-invalid`, `aria-describedby`) | [`flujos.md`](flujos.md) |
 | 4.1.3 Mensajes de estado | Avisos breves, errores de color y resultados | Los avisos y los errores se anuncian con `aria-live` sin mover el foco; al abrir un resultado, el foco va a su título | [`flujos.md`](flujos.md) |
 
-## 9. Resultados con usuarios (0.4.10)
+## 9. Segunda ronda de expertos (0.4.11)
+[PENDIENTE: EcoPantry]
+- Evaluación completa nueva de los 6 evaluadores, con las mismas tareas, noticias y cuestionario que la primera ronda. No se mezclan los datos de las dos rondas.
+- SUS de cada evaluador y media [PENDIENTE: EcoPantry]. Primera ronda: media 50,0 con 4 evaluadores.
+- Ítem 11, «dónde estoy» [PENDIENTE: EcoPantry]. Primera ronda: 1,7 con 3 evaluadores.
+- Ítem 14, mensajes de error [PENDIENTE: EcoPantry]. Primera ronda: 2,7 con 3 evaluadores.
+- H1-H6: si se repiten, y problemas nuevos con su heurística y severidad [PENDIENTE: EcoPantry].
+- Límite de la comparación: son las mismas personas, que ya conocen la extensión. Una mejora puede deberse en parte a eso.
+
+## 10. Resultados con usuarios (0.4.11)
 [PENDIENTE: Fase 2]
-- Participantes y versión de cada uno (todos con el tag `p3-usuarios`, salvo que se indique).
+- Participantes y versión de cada uno (todos con el tag `p3-evaluacion-3`, salvo que se indique).
 - Por tarea: éxito (sí / parcial / no), tiempo, errores, mensajes de validación vistos, ayudas del moderador. Plantilla: [`../../usabilidad/plantilla-informe.md`](../../usabilidad/plantilla-informe.md).
 - SUS de cada usuario (calculadora: [`../../usabilidad/calculadora-sus.html`](../../usabilidad/calculadora-sus.html)), media, mediana y rango.
 - Problemas nuevos y si se repiten H1-H6.
 - Si se usaron las páginas de reserva, con quién y por qué.
 
-## 10. Limitaciones
-- **Pocos datos válidos de la evaluación experta**: SUS de 4 evaluadores, ítems 11-20 y 26-30 de 3, y solo 1 o 2 tiempos por tarea.
+## 11. Limitaciones
+- **Pocos datos válidos de la primera ronda de expertos**: SUS de 4 evaluadores, ítems 11-20 y 26-30 de 3, y solo 1 o 2 tiempos por tarea.
 - **El resumen es extractivo por regla**: copia frases del texto y no lo dice con otras palabras. Así no puede inventar datos, pero no parafrasea. Eso explica el comentario de E1 en la tarea 3 («no está muy acortado y para parafrasearlo no es un resumen»).
 - **Los evaluadores no son usuarios con dificultades de lectura**: sus respuestas sobre Lectura Fácil o Dislexia son de expertos en usabilidad, no de lectores con esas necesidades.
 - **Noticias reales**: pueden cambiar, pedir suscripción o mostrar un aviso de cookies distinto en cada visita. Por eso hay páginas de reserva y el moderador comprueba las noticias antes de cada sesión.
@@ -166,7 +186,7 @@ Además de las heurísticas de Nielsen, el panel y los cambios de color se han c
 - **No es Lectura Fácil certificada**: es una adaptación asistida por algoritmos. La norma UNE 153101 EX pide además la validación con personas lectoras.
 - La medida de H6 se hizo con dos noticias. En textos largos con apartados (por ejemplo, artículos de Wikipedia) el resumen completo se comporta de otra forma.
 
-## 11. Anexos
+## 12. Anexos
 - A. Informe del equipo evaluador experto (tal cual, fuera del repositorio porque lleva nombres reales) [PENDIENTE: decidir cómo se entrega sin datos personales].
 - B. Hoja limpia de la evaluación experta (las tablas de 5.2 y 5.3).
 - C. Encuesta ([`../../usabilidad/encuesta.md`](../../usabilidad/encuesta.md)): el formulario en línea de los usuarios tiene los mismos 30 ítems (**comprobado**); la versión de los expertos, 25.

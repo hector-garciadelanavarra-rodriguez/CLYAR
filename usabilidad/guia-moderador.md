@@ -2,7 +2,7 @@
 
 Solo para el equipo. **No se enseña ni se lee al participante.**
 
-Versión: CLYAR **0.4.10** (tag `p3-usuarios`). Desde la 0.4.10 las tareas se hacen con **las dos noticias reales** que usó el equipo evaluador experto (decisión D5), y los escenarios locales quedan de reserva:
+Versión: CLYAR **0.4.11** (tag `p3-evaluacion-3`; no empieces las sesiones hasta que exista). Desde la 0.4.10 las tareas se hacen con **las dos noticias reales** que usó el equipo evaluador experto (decisión D5), y los escenarios locales quedan de reserva:
 - N1 El Periódico (tarea 1): `https://www.elperiodico.com/es/ocio-y-cultura/20261214/sector-editorial-preve-crecer-3-137464953`
 - N2 El Mundo (tareas 2 y 3): `https://www.elmundo.es/espana/2026/12/14/6b203448fdddffd2478b4573.html`
 

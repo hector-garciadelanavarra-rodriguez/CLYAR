@@ -1,6 +1,6 @@
 # CLYAR · Flujos de las 3 tareas críticas (Práctica 3)
 
-Versión que prueban los usuarios: **0.4.10** (tag `p3-usuarios`). El equipo evaluador experto usó la **0.4.9** (tag `p3-evaluacion-2`); la 0.4.10 corrige lo que encontró (H1-H4, ver [`autoevaluacion-heuristicas.md`](autoevaluacion-heuristicas.md)). Desde la 0.4.10 las tareas se hacen con las dos noticias reales que usó el equipo experto (T1 en N1, El Periódico; T2 y T3 en N2, El Mundo), con los escenarios locales de `demo/usabilidad/` de reserva. Las tres tareas salen de la tabla «Cómo probar las 9 tareas críticas» del `README.md` y de las «Pantallas de flujo crítico» de `docs/justificacion-pantallas.md`. El equipo las confirmó el 03/12/2026. La versión 0.4.5 (tag `p3-evaluacion`) se queda como registro; qué cambió está en [`autoevaluacion-heuristicas.md`](autoevaluacion-heuristicas.md).
+Versión que prueban los usuarios y la segunda ronda de expertos: **0.4.11** (tag `p3-evaluacion-3`, que se crea cuando el equipo la compruebe en su Chrome). En la primera ronda, el equipo evaluador experto usó la **0.4.9** (tag `p3-evaluacion-2`); la 0.4.10 corrigió H1-H4 y la 0.4.11, H5 y H6 (ver [`autoevaluacion-heuristicas.md`](autoevaluacion-heuristicas.md)). Desde la 0.4.10 las tareas se hacen con las dos noticias reales que usó el equipo experto (T1 en N1, El Periódico; T2 y T3 en N2, El Mundo), con los escenarios locales de `demo/usabilidad/` de reserva. Las tres tareas salen de la tabla «Cómo probar las 9 tareas críticas» del `README.md` y de las «Pantallas de flujo crítico» de `docs/justificacion-pantallas.md`. El equipo las confirmó el 03/12/2026. La versión 0.4.5 (tag `p3-evaluacion`) se queda como registro; qué cambió está en [`autoevaluacion-heuristicas.md`](autoevaluacion-heuristicas.md).
 
 | P3 | Tarea | Número en el README | Perfil donde se prueba |
 |---|---|---|---|
@@ -8,11 +8,11 @@ Versión que prueban los usuarios: **0.4.10** (tag `p3-usuarios`). El equipo eva
 | **T2** | Simplificar una página web completa | tarea 3 | Lectura Fácil |
 | **T3** | Personalizar los colores y el contraste | tarea 5 | Alto Contraste |
 
-Los mensajes de esta página se han copiado del código de la versión 0.4.10 (se indica dónde; `sidepanel/sidepanel.js` solo cambió, desde la 0.4.9, en los errores de color y en «Mi tema»). Ninguno es inventado. En el panel, los avisos breves salen en una zona `role="status"` con `aria-live="polite"` (`#toast`): los de éxito duran 3,5 s y los de error, 6 s.
+Los mensajes de esta página se han copiado del código de la versión 0.4.11 (se indica dónde). Ninguno es inventado. En el panel, los avisos breves salen en una zona `role="status"` con `aria-live="polite"` (`#toast`): los de éxito duran 3,5 s y los de error, 6 s.
 
 **Pantallas que comparten las tres tareas**
 - **Panel lateral** (`sidepanel/`):
-  - cabecera con el logo y un solo botón que dice lo que hará al pulsarlo: «▶ Activar» (CLYAR no está aplicado en la pestaña), «⏸ Pausar» (aplicado) o «— No disponible» (página no apta, botón desactivado); su `aria-label` es «Activar CLYAR en esta pestaña», «Pausar CLYAR en esta pestaña» o «No disponible: CLYAR no se puede usar en esta página» (`sidepanel/sidepanel.js`);
+  - cabecera fija con el logo, el perfil elegido (0.4.11: «📖 Lectura Fácil», «… · en pausa en esta pestaña», «… · no disponible en esta página» o «Sin perfil elegido») y un botón que dice lo que hará al pulsarlo: «▶ Activar» (CLYAR no está aplicado en la pestaña), «⏸ Pausar» (aplicado) o «— No disponible» (página no apta, botón desactivado); su `aria-label` es «Activar CLYAR en esta pestaña», «Pausar CLYAR en esta pestaña» o «No disponible: CLYAR no se puede usar en esta página» (`sidepanel/sidepanel.js`);
   - debajo, las 4 tarjetas de perfil, siempre a la vista (la activa con ✓ «Activo ahora»; al elegir otra, el foco va a su tarjeta; 0.4.9: se quitó la fila «Perfil: … Cambiar ▾» de la 0.4.8); después, la vista del perfil abierto y, al final, «Opciones de la página» (0.4.9) con la tarjeta «🚫 Sin anuncios» (solo el interruptor) y «Cuándo se aplica CLYAR»;
   - (0.4.8) los resultados (resumen, Lectura Fácil de la selección, partes) salen arriba de las herramientas: el panel se desplaza hasta ellos, el foco va a su título y «✕ Cerrar resultado» (arriba a la derecha) los cierra y devuelve el foco al botón que los pidió;
   - pie: en Lectura Fácil, Dislexia y Foco TDAH, «↺ Restablecer vista» y la etiqueta «🔒 En tu equipo»; en Alto Contraste, solo la etiqueta;
@@ -155,6 +155,11 @@ Si CLYAR no está aplicado en la pestaña, «Simplificar página» funciona igua
 - El botón de la cabecera, «⏸ Pausar», quita CLYAR de la pestaña: «CLYAR en pausa en esta pestaña: la página vuelve a verse como antes» (`sidepanel/sidepanel.js`). El foco se queda en el botón, que pasa a «▶ Activar».
 - Cada ayuda se quita con el mismo botón que la puso («↺ Quitar simplificación», «↺ Quitar palabras difíciles», «✕ Cerrar ventana de pictogramas»).
 - «Ver guía de CLYAR» (botón derecho sobre el icono de CLYAR) vuelve a mostrar la guía del perfil abierto desde el paso 1.
+
+## Comprobado con CDP (Chrome for Testing, 27/12/2026, versión 0.4.11)
+- `p3-escenarios.mjs`: 30 comprobaciones, 0 fallos: las 3 tareas en los escenarios de reserva con los mensajes de esta página.
+- Panel (`c-panel.mjs` 85, `p14-check.mjs` 47, `test-c.mjs` 67, `p6-panel.mjs` 24, `p4-panel.mjs` 29): a 320 y 420 px, el perfil siempre en la cabecera, sin desborde, controles de 24 px o más y texto a 5:1 o más con todo desplegado.
+- Colores de T3 (`t18-colores.mjs`): 22 comprobaciones a 320 px y 22 a 420 px, con teclado, 0 fallos.
 
 ## Comprobado con CDP (Chrome for Testing, 03/12/2026, versión 0.4.6)
 - Las 3 tareas en `demo/usabilidad/`, con sus mensajes de éxito y de error (los de esta página), 0 peticiones fuera del servidor local y 0 errores (`p3-escenarios.mjs`, 29 comprobaciones).

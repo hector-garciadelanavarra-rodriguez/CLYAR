@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "CLYAR - Lectura Clara",
   "short_name": "CLYAR",
-  "version": "0.4.10",
+  "version": "0.4.11",
   "description": "Asistente de lectura: resume, simplifica, añade pictogramas ARASAAC y adapta la página a tu forma de leer.",
   "minimum_chrome_version": "116",
   "icons": {

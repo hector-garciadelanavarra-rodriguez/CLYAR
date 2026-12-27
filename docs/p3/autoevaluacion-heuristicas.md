@@ -2,7 +2,7 @@
 
 > **Aviso importante.** Esto es una **autoevaluación previa del equipo**, hecha para preparar la evaluación. **No sustituye a la evaluación heurística de los 3 evaluadores expertos** que exige la Práctica 3. Esos evaluadores deben trabajar por separado, sin ver este documento, y sus resultados se juntan después.
 
-- **Versión revisada**: 0.4.9 (tag `p3-evaluacion-2`, la que usó el equipo evaluador experto), con lo que cambia en la 0.4.10 (tag `p3-usuarios`, la que prueban los usuarios) en «Qué cambió en la 0.4.10». La autoevaluación de la 0.4.5 (tag `p3-evaluacion`) se puede ver en ese tag.
+- **Versión revisada**: 0.4.9 (tag `p3-evaluacion-2`, la que usó el equipo evaluador experto), con lo que cambia en la 0.4.10 (tag `p3-usuarios`) y en la 0.4.11 (la de la segunda ronda de expertos y los usuarios) en los apartados «Qué cambió…». La autoevaluación de la 0.4.5 (tag `p3-evaluacion`) se puede ver en ese tag.
 - **Tareas**: T1 Resumir un texto seleccionado (README, tarea 1), T2 Simplificar una página web completa (README, tarea 3) y T3 Personalizar los colores y el contraste (README, tarea 5). Los pasos y los mensajes están en [`flujos.md`](flujos.md).
 - **Método**: se recorre cada tarea con las 10 heurísticas de Nielsen (1994). Cada problema se basa en el código o en el comportamiento de la versión 0.4.9 (la 0.4.6 más el resumen y el panel de la 0.4.7, los ajustes de la 0.4.8 y los resúmenes por apartados de la 0.4.9). Donde solo se ha visto en el código, se indica.
 - **Severidades**: todas son **propuestas del equipo**. Las marcadas como **PROPUESTA (severidad sin decidir)** las decide el responsable del equipo.
@@ -17,7 +17,14 @@
 | 3 | Mayor: prioridad alta |
 | 4 | Catastrófico: hay que arreglarlo antes de entregar |
 
-## Qué cambió en la 0.4.10 (desde la 0.4.9, tras la evaluación experta)
+## Qué cambió en la 0.4.11 (desde la 0.4.10)
+- **H6 · Resumen completo en noticias** (#2): 2 o 3 frases por apartado en textos de menos de 1.000 palabras. En las dos noticias pasa del 10,7-11,8 % al 14,8-29,0 % del texto, y es entre 1,2 y 3 veces más largo que el corto. Con Lectura Fácil en El Periódico la diferencia sigue siendo pequeña (1,2).
+- **H5 · Mensajes claros** (#2, #9): qué ha pasado y qué hacer, sin «HEX», «WCAG» en primer plano ni errores internos. Resuelve H2-T3 y H4-T1.
+- **Perfil siempre a la vista** (#1; ítem 11 del cuestionario, media 1,7): la cabecera fija muestra el perfil y si está en pausa en la pestaña.
+- **Panel menos cargado** (#8): un solo color de icono, herramientas en lista, ayudas cortas y secciones plegadas en Dislexia y Alto Contraste. A 320 px, Dislexia pasa de 3088 a 1920 px de alto y Alto Contraste, de 2649 a 1635.
+- **Icono de menú de las webs** (#1, #8): se ve en todos los temas en El Periódico y El Mundo.
+
+## Qué cambió en la 0.4.10 (desde la 0.4.9
 La evaluación del equipo experto (14/12/2026) encontró 6 problemas (H1-H6 de la memoria). La 0.4.10 corrige H1-H4; H5 se trata en parte y H6 se deja como recomendación:
 - **H1 · El nombre del periódico desaparecía** con un tema claro (Alto Contraste, o Foco TDAH con los colores compartidos): el logo era una imagen blanca pintada como fondo de la cabecera y quedaba blanco sobre blanco. Ahora esos logos también reciben una placa oscura detrás cuando no se leerían (contraste de 3:1 o más). Problema de visibilidad: heurísticas #1 y #8.
 - **H2 · Colores propios difíciles de encontrar**: en Alto Contraste, «Personalizado (HEX)» es la primera pestaña y ya está elegida al entrar; el color de acento, «Tarjetas de noticia» y «Adaptar colores de la web» van en «Más opciones de color», plegado. La sección 1 pasa de 1104 a 655 px de alto en un panel de 320 px. Esto **resuelve en parte H8-T3** (sección 1 muy cargada) y cambia H6-T3: ahora se ven primero los colores HEX y las plantillas están en la segunda pestaña.
@@ -67,7 +74,7 @@ La evaluación del equipo experto (14/12/2026) encontró 6 problemas (H1-H6 de l
 | T1 | **Resuelta en la 0.4.8 (en parte).** En la 0.4.7, con el apartado entero, las 3 frases que cuentan los cambios (33-44 palabras) pasaban del techo de 30 y no entraban (2 puntos y la nota «Este texto tiene frases muy largas…»). Desde la 0.4.8, si salen menos puntos que el mínimo del perfil, el techo sube a 45 solo en ese caso: el resumen tiene 3 puntos en los 3 perfiles y sin la nota, con 2 de las 3 frases de los cambios (la de los dos libros electrónicos y la del nuevo contrato, con 4.000 y 11.000) y la del 1 de febrero. La tercera frase de los cambios (audiolibros y revistas) sigue fuera: no tiene cifras ni nombres y vale menos que la del 1 de febrero. **Límite conocido** que se deja así (decisión del 08/12/2026). | — | Observar si el participante da la tarea por cumplida sin la frase de los audiolibros. |
 | T2 | ~~0.4.5: el contador «Párrafos adaptados X/Y» no se actualizaba al bajar por la página.~~ **Desaparece con la 0.4.6** (ya no hay contador). | — | — |
 | T2 | Sin tarjeta de estado, lo que se ve es el aviso «Simplificando la página…» (temporal, 3,5 s), el botón «↺ Quitar simplificación» y cada párrafo mientras se adapta. No hay ninguna señal de cuándo está adaptada toda la página. | 1 | Vigilar en la prueba si alguien se queda esperando a que «termine». |
-| T1-T3 | La cabecera dice la **acción** («⏸ Pausar»), no el estado: que CLYAR está aplicado se deduce de ese botón y del punto verde del icono de CLYAR. | 1 | Vigilar si los participantes entienden «⏸ Pausar» como «está funcionando». |
+| T1-T3 | La cabecera decía la **acción** («⏸ Pausar») y no el estado. **Resuelta en la 0.4.11**: muestra también el perfil elegido y «en pausa en esta pestaña» cuando CLYAR no está activo en ella. | 1 → 0 (propuesta) | Comprobar con los usuarios si saben en qué perfil están. |
 | T3 | La comprobación WCAG, la vista previa y la página cambian en vivo. | 0 | — |
 
 ## H2 · Relación entre el sistema y el mundo real
@@ -119,13 +126,13 @@ La evaluación del equipo experto (14/12/2026) encontró 6 problemas (H1-H6 de l
 | T1 | La vista de Lectura Fácil (0.4.7) muestra 5 herramientas arriba y 7 plegadas en «Más ayudas», más «Personalizar la lectura». La 0.4.6 quitó la tarjeta de estado y dejó el pie y la tarjeta de anuncios en lo mínimo. En la 0.4.9 vuelven las 4 tarjetas de perfil a la vista (la fila de la 0.4.8 se quitó). | 1 | Vigilar en la prueba si los participantes encuentran «Resumir selección». |
 | T1-T3 | ~~(0.4.8, severidad 1) Para cambiar de perfil hay que pulsar «Cambiar ▾»: las 4 tarjetas no están a la vista con un perfil elegido.~~ **Desaparece en la 0.4.9**: las 4 tarjetas vuelven a estar siempre a la vista. | — | — |
 | T2 | La tarjeta «Idea clave» y el botón «Ver original» se añaden al texto sin taparlo. | 0 | — |
-| T3 | La sección 1 junta muchas cosas: plantillas, HEX, comprobación, aviso de ajuste, vista previa, paleta de acento y dos interruptores. **Resuelto en parte en la 0.4.10**: la paleta y los dos interruptores van en «Más opciones de color», plegado, y la pestaña HEX sale primero. | 2 → 1 (propuesta) | Comprobar con los usuarios si la sección 1 se entiende ahora. |
+| T3 | La sección 1 junta muchas cosas: plantillas, HEX, comprobación, aviso de ajuste, vista previa, paleta de acento y dos interruptores. **Resuelto en parte en la 0.4.10**: la paleta y los dos interruptores van en «Más opciones de color», plegado, y la pestaña HEX sale primero. En la 0.4.11, las secciones 2 a 5 salen plegadas. | 2 → 1 (propuesta) | Comprobar con los usuarios si la sección 1 se entiende ahora. |
 
 ## H9 · Ayudar a reconocer, diagnosticar y recuperarse de los errores
 | Tarea | Observación | Sev. | Recomendación |
 |---|---|:-:|---|
 | T1 | Los errores dicen el motivo y qué hacer, y repiten lo que se seleccionó. | 0 | — |
-| T2 | En una página interna de Chrome, el motivo («Esta página no es apta… Abre una noticia o un artículo.») solo se lee al pulsar una herramienta; a la vista solo queda el botón desactivado «— No disponible» (el motivo completo va en su nombre accesible). En la 0.4.5 lo decía la tarjeta de estado. | 1 | Poner una línea visible bajo la cabecera cuando la página no es apta. |
+| T2 | En una página interna de Chrome, el motivo («Esta página no es apta… Abre una noticia o un artículo.») solo se lee al pulsar una herramienta; a la vista solo queda el botón desactivado «— No disponible» (el motivo completo va en su nombre accesible). En la 0.4.5 lo decía la tarjeta de estado. **Resuelta en parte en la 0.4.11**: bajo el logo se lee «no disponible en esta página», y al pulsar una herramienta, «CLYAR no puede leer esta página. Abre una noticia o un artículo y prueba ahí.» | 1 | Vigilar si se entiende. |
 | T3 | Hasta la 0.4.9, «Color no válido…» era un aviso temporal (6 s) en la misma zona que los avisos de éxito. **Resuelta en la 0.4.10**: el error se queda junto al campo hasta corregirlo (`aria-describedby`, `aria-invalid`, `aria-live="polite"`), dice si falta la «#», y el poco contraste también se avisa en su color con lo que hay que hacer. | 2 → 0 (propuesta) | — |
 
 ## H10 · Ayuda y documentación
@@ -134,6 +141,16 @@ La evaluación del equipo experto (14/12/2026) encontró 6 problemas (H1-H6 de l
 | T1-T3 | Guía de 4 pasos por perfil con «Saltar tutorial». Para volver a verla, «Ver guía de CLYAR» está en el menú del icono de la extensión (botón derecho), fuera del panel: es poco visible y hay que saber que existe. No hay ayuda contextual en cada herramienta, salvo las notas cortas. | 1 | Mencionar «Ver guía de CLYAR» en el último paso de cada guía; opcional, un «?» por herramienta. |
 
 ---
+
+## Resumen por severidad (0.4.11)
+| Severidad | Nº | Problemas |
+|---|:-:|---|
+| 4, 3 y 2 | 0 | — |
+| 1 | 10 | H1-T2 sin señal de fin; H3-T1; H4-T2; H4-T3; H5-T3; H6-T1; H8-T1; H8-T3 sección 1 de Alto Contraste; H9-T2 motivo de «No disponible» (resuelto en parte); H10 guía en el menú del icono |
+| Sin decidir | 3 | H1-T1 «Este texto ya es corto» con un solo párrafo; H6-T1 distinguir «📰 Resumen corto» de «📖 Resumen completo»; H6-T2 encontrar «Simplificar página» |
+| Resueltas en la 0.4.11 | 3 | H1 cabecera sin el estado; H2-T3 jerga; H4-T1 «simplificarlo» y mínimos distintos |
+
+Las severidades son propuestas del equipo. Que no quede ninguna de 2 o más no quiere decir que no haya problemas: lo dirán la segunda ronda de expertos y los usuarios.
 
 ## Resumen por severidad (0.4.10)
 Respecto a la 0.4.9: H8-T3 baja de severidad 2 a 1 (propuesta), al quedar resuelto en parte; H3-T3 («Mi tema») y H9-T3 (error de HEX) bajan de 2 a 0 (propuesta), resueltos. De severidad 2 queda uno: H4-T1. El resto no cambia. Los problemas H1-H4 del equipo experto no estaban en esta autoevaluación y se corrigieron en la 0.4.10 (ver arriba).

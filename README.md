@@ -55,14 +55,23 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 - **Tarjeta «Sin anuncios»**: solo el título y el interruptor. Los huecos se limpian siempre que está encendido (ver «Sin anuncios»); «Permitir anuncios en esta web» está en el menú del botón derecho.
 - **Sin tarjeta de estado**: Lectura Fácil y Foco TDAH ya no tienen la tarjeta «Estado del análisis ARASAAC» (nivel, párrafos adaptados, botón de pictogramas). Al simplificar, el panel avisa «Simplificando la página: los párrafos se adaptan según los lees.» y el botón pasa a «↺ Quitar simplificación». La ventana de pictogramas se abre desde «Pictogramas» (desde la 0.4.7, en «Más ayudas»).
 
+## Mejoras para la segunda ronda de evaluación (versión 0.4.11)
+- **Resumen completo más completo en noticias**: en textos de menos de 1.000 palabras con partes largas, da 2 o 3 frases por apartado (antes, casi siempre 1). En las dos noticias de la evaluación pasa del 11-12 % del texto al 15-29 %. Sigue copiando solo frases del original.
+- **Mensajes más claros**: cada aviso dice qué ha pasado y qué hacer, sin palabras técnicas ni errores internos. «Personalizado (HEX)» se llama ahora «Elegir mis colores», y la comprobación dice «✓ Se lee bien» o «✗ Se lee mal». El mínimo de palabras de una selección es el mismo en el panel y en el botón derecho: 12 para resumir y 8 para simplificar.
+- **Siempre se ve en qué perfil estás**: la cabecera del panel, que no se mueve, muestra el perfil elegido y dice «en pausa en esta pestaña» si CLYAR no está activo en ella.
+- **Panel menos cargado**: iconos de un solo color (las 4 tarjetas de perfil conservan el suyo), herramientas en una lista, ayudas más cortas y secciones plegadas en Dislexia y Alto Contraste. A 320 px de ancho, Dislexia pasa de 3088 a 1920 px de alto y Alto Contraste, de 2649 a 1635.
+- **Icono de menú de las webs visible**: el de El Periódico (tres barras blancas) desaparecía con los temas claros, y el de El Mundo (negras), con los oscuros. Ahora se ven dos de las tres barras en todos los temas. Prueba: `demo/estilos-test.html`, `#iconos-barras`.
+- **Límites conocidos**: en El Periódico, con un tema oscuro no se lee «Suscríbete y accede…» (es contenido de otra web) y con un tema claro no se ve el icono de usuario.
+- **Si actualizas CLYAR con una página abierta**, recárgala: así, al quitar CLYAR, su código queda exactamente como estaba.
+
 ## Arreglos tras la evaluación experta (versión 0.4.10)
 - **Logos de los periódicos visibles con los temas claros**: el nombre de El Periódico es una imagen blanca pintada como fondo de la cabecera; con un tema claro quedaba blanco sobre blanco. Ahora esos logos también llevan detrás una placa clara u oscura cuando no se leerían (3:1 o más). Solo se usa con logos (nombre de archivo o clase con pistas como «negativo», «white» o «logo») en la cabecera. Prueba: `demo/estilos-test.html`, cabecera roja `#cabecera-roja`.
 - **«Resumir selección» y «Simplificar selección» se distinguen**: debajo de cada nombre dice qué se obtiene: «Solo las ideas principales» y «El mismo texto, con frases más fáciles».
-- **Tamaño de letra y regla a la vista**: en Lectura Fácil y Foco TDAH, «Tamaño de letra» y «Regla de lectura» están justo bajo las herramientas, sin desplegar nada. El resto de «Personalizar la lectura» sigue plegado. Dislexia no cambia (esa sección ya sale abierta). Se configura en `lib/config.js` → `vistas.orden.<perfil>.letraALaVista`.
+- **Tamaño de letra y regla a la vista**: en Lectura Fácil y Foco TDAH, «Tamaño de letra» y «Regla de lectura» están justo bajo las herramientas, sin desplegar nada. El resto de «Personalizar la lectura» sigue plegado. En la 0.4.10 Dislexia no cambió; desde la 0.4.11 funciona igual que las otras dos. Se configura en `lib/config.js` → `vistas.orden.<perfil>.letraALaVista`.
 - **Alto Contraste más corto**: «Elegir mis colores» (en la 0.4.10, «Personalizado (HEX)») es la primera pestaña y ya está elegida al entrar; el color de acento, «Tarjetas de noticia» y «Adaptar colores de la web» van en «Más opciones de color», plegado. La sección 1 pasa de 1104 a 655 px de alto en un panel de 320 px.
 - **Errores de color junto a su campo**: en Alto Contraste, un código mal escrito o un color con poco contraste deja su aviso debajo, en texto, hasta que se corrige (antes desaparecía a los 6 segundos). Si solo falta la «#», lo dice. Con un código mal escrito no se guarda.
 - **«Mi tema» no se pierde sin querer**: al guardar otros colores, CLYAR pregunta «¿Sustituir «Mi tema»?» y enseña el guardado y el nuevo. «Cancelar» o Escape no cambian nada.
-- **Resumen completo en noticias** (medido, sin cambios): en las dos noticias de la evaluación ocupa el 10,7 % y el 11,8 % del texto, y sale casi igual que el resumen corto (una frase por apartado). Queda como recomendación.
+- **Resumen completo en noticias** (medido, sin cambios): en las dos noticias de la evaluación ocupa el 10,7 % y el 11,8 % del texto, y sale casi igual que el resumen corto (una frase por apartado). Se mejoró en la 0.4.11.
 
 ## Resúmenes por apartados y resumen completo (versión 0.4.9)
 - **Sin referencias**: al resumir una página se dejan fuera las referencias y notas («Consultado el…», «↑ …»), los apartados «Referencias», «Notas», «Bibliografía», «Enlaces externos», «Véase también» y «Fuentes», las fichas, el índice, los cuadros de navegación y los avisos del sitio. El texto va sin las llamadas «[1]» ni «[editar]». Prueba: `demo/referencias-test.html`.
@@ -140,7 +149,7 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 Siempre: **↺ Restablecer vista** deja la página exactamente como estaba, y cada párrafo adaptado tiene su botón **Ver original**.
 
 ## Evaluación de usabilidad (Práctica 3)
-- **Versiones**: el equipo evaluador experto usó la 0.4.9 (tag `p3-evaluacion-2`, 14/12/2026). Los usuarios prueban la **0.4.10**, que corrige lo que encontraron los expertos y está congelada con el tag `p3-usuarios`, comprobada por el equipo en su Chrome. El tag `p3-evaluacion` (0.4.5) se queda como registro. Ningún tag se mueve. Si un participante usa otra versión, el informe lo indica. Qué hace y qué no: `docs/p3/alcance-version.md`.
+- **Versiones**: el equipo evaluador experto usó la 0.4.9 en la primera ronda (tag `p3-evaluacion-2`, 14/12/2026). La **0.4.11** es la de la segunda ronda de expertos y la de los usuarios. El tag `p3-evaluacion-3` se crea cuando el equipo la haya comprobado en su Chrome. `p3-usuarios` (0.4.10) y `p3-evaluacion` (0.4.5) se quedan como registro. Ningún tag se mueve. Si un participante usa otra versión, el informe lo indica. Qué hace y qué no: `docs/p3/alcance-version.md`.
 - **3 tareas críticas**:
   - T1 Resumir un texto seleccionado (tarea 1 de la tabla de arriba);
   - T2 Simplificar una página web completa (tarea 3);

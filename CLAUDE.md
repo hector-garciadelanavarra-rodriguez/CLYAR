@@ -56,7 +56,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
 5. **Congelar la versión a evaluar** con un tag de git cuando el usuario lo diga. **Hecho el 26/12/2026**: `p3-evaluacion-2` = `f644762` (0.4.9, la que evaluó EcoPantry). Ver la sección siguiente.
 
 ## Evaluación EcoPantry y plan 0.4.10 (26/12/2026)
-- **Última versión: 0.4.9** (`f644762`, tag anotado `p3-evaluacion-2`, «Versión 0.4.9 evaluada por EcoPantry»). `p3-evaluacion` (0.4.5) no se mueve.
+- **Versión que evaluaron en la primera ronda: 0.4.9** (`f644762`, tag anotado `p3-evaluacion-2`, «Versión 0.4.9 evaluada por EcoPantry»). `p3-evaluacion` (0.4.5) no se mueve.
 - **Plan**: el PDF «CLYAR · Plan de acción para cerrar la Práctica 3» (26/12/2026) y su versión aprobada con 8 ajustes: `C:\Users\Administrador\.claude\plans\pasted-content-id-979b-sesi-n-silly-kitten-of-74d5eeba-2068-4d52-94e9-10f779100522.md`. El usuario pidió hacer «todo lo que se pueda»: Fase 0 y puntos 1.1-1.6 seguidos, con un commit por punto y dos paradas: en 1.2, solo si el fallo no se reproduce, y en 1.4, plan con capturas y altura del panel antes de programar. Después, borradores de la memoria.
 - **Informe de EcoPantry** (14/12/2026): está fuera del repo, en Descargas («CLYAR - Informe de la prueba de usabilidad_completado.docx.pdf»). **Lleva nombres reales: no se copia al proyecto.** Aquí, solo E1-E6. Noticias que usaron:
   - N1 El Periódico: `https://www.elperiodico.com/es/ocio-y-cultura/20261214/sector-editorial-preve-crecer-3-137464953` (tareas 1-4);
@@ -82,7 +82,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - D1 enlace público: (a) el prototipo de la P2 si existe; si no, (b) preguntar al profesor si vale la carpeta más un vídeo;
   - D3 sí: pedir a EcoPantry, con fecha límite, que completen E4, E5 y E6 y que E2 haga la prueba de verdad (**sustituida el 27/12/2026**: ver «Versión 0.4.11»);
   - D5 (a): las dos noticias reales, con los escenarios locales de `demo/usabilidad` de reserva;
-  - D6: los usuarios prueban la **0.4.10** con su propio tag **`p3-usuarios`** (sustituye a «sesiones con `p3-evaluacion-2`» de la 0.4.6 · E); la memoria da la versión de cada participante.
+  - D6: los usuarios prueban la **0.4.10** con su propio tag **`p3-usuarios`** (sustituye a «sesiones con `p3-evaluacion-2`» de la 0.4.6 · E); la memoria da la versión de cada participante. **Sustituida el 27/12/2026**: los usuarios y la segunda ronda de expertos usan la 0.4.11 (tag `p3-evaluacion-3`).
   - **Pendientes**: D2 (¿se ha pasado ya el test a 5 usuarios? lo confirma el equipo) y D4 (fecha de entrega, la da el profesor).
 - **Orden**:
   - Fase 0: tag hecho; copia al disco externo hecha por el usuario el 26/12/2026.
@@ -232,6 +232,14 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - **Icono de usuario (límite)**: `::before` con `icon-user-dark.svg`, blanco pese a su nombre y de otro origen: ni se puede medir ni el nombre sirve de pista.
   - Comprobado (`e11-check.mjs`): demo (`#iconos-barras` de `demo/estilos-test.html`) en los 8 temas, barras ≥ 13,6:1, la raya suelta fuera de un botón no se marca y desactivar deja la página idéntica; N1 en los 8 temas, ≥ 13,6:1. En marca.com y Wikipedia, 0 marcados. **En elmundo.es y N2, 1 marcado en los 6 temas oscuros: su propio ☰, negro sobre oscuro, que tampoco se veía**; en los claros, 0.
 
+- **Cierre** (commit «0.4.11 · cierre», 27/12/2026; **`manifest.json` 0.4.11**):
+  - Pruebas, sin fallos: `unit.js` 56/56, `contrastes.js`, `colores.js` 13/13. CDP: test-c 67, d-check 38, a-check 19, b-check 14, f-check 58, b-origen 12, r-ventana 29, w-check 34, c-panel 85, p6-panel 24, p4-panel 29, p14-check 47, p3-escenarios 30, a-iconos 17, t18 22 + 22, h1-check demo 69 y n1 24. `h1-placas`: 0 placas nuevas en marca.com, elmundo.es, N2 y Wikipedia (32 casos); en N1, solo el logo real con claro y crema, como en la 0.4.10.
+  - `test-igual` (`046F`) frente a `p3-usuarios` con la demo nueva (worktree ya quitado): 21 casos, 1.631 elementos, **0 diferencias**. No mide pseudoelementos, por eso no aparece el ☰ de E.
+  - **Relevo 0.4.10 → 0.4.11** (`relevo-0411.mjs`, `Extensions.loadUnpacked`): mismo id, ajustes conservados, el script nuevo releva al antiguo sin recargar y sin hojas duplicadas. **1 comprobación no pasa y no es de esta versión**: en una pestaña aplicada durante la actualización, al desactivar quedan `class=""` en `<html>` y algún `style` normalizado (mismo aspecto). De la 0.4.9 a la 0.4.10 sale lo mismo. Sin tocar; recargar la página lo evita.
+  - `test-igual.mjs` acepta las demos como 4.º argumento: se lanza por partes (1 minuto en vez de 3). `h1-placas.mjs` conviene lanzarlo por sitio (`marca`, `elmundo`, `n2`, `wiki`).
+  - **Zip para EcoPantry**: `C:\Users\Administrador\Downloads\CLYAR-0.4.11.zip`, hecho con `git archive` del commit de cierre. Lleva la extensión, `docs/analisis.md`, `docs/justificacion-pantallas.md`, `demo/articulo.html` y un README corto, porque el del repo cuenta los arreglos de la primera ronda. Fuera: `CLAUDE.md`, `docs/p3`, `usabilidad`, `tests` y las demás demos.
+  - **Pendiente**: comprobación del usuario en su Chrome y, solo entonces, `git tag -a p3-evaluacion-3`.
+
 ## Versión 0.4.10 (26/12/2026, `manifest.json` 0.4.10) · arreglos tras la evaluación de EcoPantry
 - Plan y orden: ver «Evaluación EcoPantry y plan 0.4.10». Sin permisos nuevos y sin tocar el motor de texto (`ClyarConfig.version` sigue en 12).
 - **1.1 · Banco de pruebas** (sin commit: queda fuera del repo). Carpeta estable **`%LOCALAPPDATA%\clyar-pruebas\`**: copia de los scripts de la sesión de la 0.4.9 (`Temp\claude\s\377429986905\scratchpad\`), con los `import` y las rutas apuntando a la carpeta nueva. Las capturas van a `clyar-pruebas\capturas\`. `test-igual.mjs` guarda y escribe ahora la versión que carga de verdad el service worker (`VERSION CARGADA … desde …`; claves `__version` y `__proyecto` en el JSON) y `cmp-igual.mjs` las muestra y se salta esas claves. Comprobado: Chrome for Testing 158 y el Node portable responden; `test-igual` sobre `main` da 21 casos sin errores con la 0.4.9.
@@ -297,12 +305,12 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
 
 ## Hoja de ruta hasta terminar el proyecto (aprobada el 27/12/2026)
 Detalle en la Parte B del plan de la tanda 1.8 (ruta en «1.8»). Las fases 1-5 son lo imprescindible para la Práctica 3; entre el tag `p3-usuarios` y la última sesión con usuarios **no se cambia código**.
-1. **Congelar la 0.4.10**: **hecho el 27/12/2026**. El usuario la comprobó en su Chrome y el tag anotado `p3-usuarios` está en `51971b6`. Siguiente: fases 2 y 3.
-2. **Decisiones externas** (en paralelo): D1 enlace público (el enunciado pide prototipo navegable online), D2, D3 y D4.
-3. **Usuarios**: un ensayo del moderador y U1-U5 (el enunciado pide 5 como mínimo).
+1. **Congelar la 0.4.10**: **hecho el 27/12/2026**. El usuario la comprobó en su Chrome y el tag anotado `p3-usuarios` está en `51971b6`. **Desde el 27/12/2026 se evalúa la 0.4.11**: falta su comprobación en Chrome y el tag `p3-evaluacion-3`. Desde ese tag hasta la última sesión no se cambia código.
+2. **Decisiones externas** (en paralelo): D1 enlace público (el enunciado pide prototipo navegable online), D2 y D4 (D3, resuelta).
+3. **Segunda ronda de expertos (E1-E6, evaluación nueva) y usuarios, con la 0.4.11**: un ensayo del moderador y U1-U5 (el enunciado pide 5 como mínimo).
 4. **Análisis**: éxito, tiempos, errores, SUS, gráficos, severidades y comparación con los expertos.
 5. **Memoria final** en PDF accesible → entrega.
-6. **0.4.11**, solo con lo que confirmen los usuarios: orden de herramientas, señal de perfil activo, saturación del panel, mensajes (H5), «simplificarlo» al resumir y mínimos 8/12, iconos de El Periódico con tema claro. Con plan y OK.
+6. **0.4.11**: **hecha el 27/12/2026**, antes de los usuarios por decisión del usuario (ver «Versión 0.4.11»). Queda para después de las sesiones reordenar las herramientas según lo que busquen.
 7. **Etapa 3 (0.5.0)** en la rama `etapa-3`, **solo cuando el usuario lo diga**: Snowball y BM25; tipo de texto, palabras clave, referencias y H6; `lib/simplificar.js` con garantía de no invención; tabla acción → algoritmo; evaluación con Lead-3 y Luhn y revisión manual.
 8. **Cierre**: webs sin probar, docs finales, copia al disco externo y tag de la versión final.
 
@@ -996,6 +1004,7 @@ Detalle en la Parte B del plan de la tanda 1.8 (ruta en «1.8»). Las fases 1-5 
 - **P3** (03/12/2026): materiales de evaluación de usabilidad sobre la 0.4.5, sin cambios de la extensión. Tag `p3-evaluacion`. Ver «Bloque P3».
 - **0.4.5** (03/12/2026): motor de texto solo de algoritmos (`lib/motor.js`, textos largos en el service worker), «🔒 En tu equipo», voz solo local, ARASAAC con palabras sueltas y sin conexión, huella del motor y buscador de palabras prohibidas. Ver «Versión actual».
 - **0.4.9** (08-09/12/2026): vuelven las 4 tarjetas de perfil, resumen sin referencias ni citas (Wikipedia), sin cortes en abreviaturas, título sin el sufijo del sitio, resumen corto por apartados, datos de página con estructura, resumen completo en una ventana aparte, «📰 Resumen corto» y «📖 Resumen completo» juntos y «Opciones de la página» al final. Ver «Versión 0.4.9».
+- **0.4.11** (27/12/2026): para la segunda ronda de expertos y los usuarios: resumen completo más largo en noticias (H6), mensajes claros y mínimos únicos (H5), perfil siempre en la cabecera (ítem 11), panel menos cargado e icono de menú ☰ visible con los temas. Pendiente de comprobar en Chrome; sin tag. Ver «Versión 0.4.11».
 - **0.4.10** (26-27/12/2026): arreglos tras la evaluación de EcoPantry: logos pintados como imagen de fondo con placa (H1), subtítulos de las dos selecciones (H4), tamaño de letra y regla a la vista en LF y TDAH y HEX primero con «Más opciones de color» en Alto Contraste (H2-H3), resumen completo medido sin cambios (H6), errores de color junto al campo y confirmación de «Mi tema» (1.8), dos datos nuevos de observación (1.9), materiales de usuarios con las dos noticias reales y borrador de la memoria. Comprobada por el usuario; tag `p3-usuarios` en `51971b6`. Ver «Versión 0.4.10».
 - **0.4.8** (08/12/2026): Dislexia con «Resumir toda la página», techo ampliado a 45 si faltan puntos, ejemplos de la compresión fase 2 (apagada), iconos con máscara visibles con los temas (Wikipedia), `soltarEstilo` sin depender del orden, resultado ligado a su página y panel más corto (fila «Perfil: … Cambiar ▾», resultado arriba). Ver «Versión 0.4.8».
 - **0.4.7** (08/12/2026): resumen extractivo por perfil (opciones del motor, idea sin repetir, compresión por borrado seguro, filtro de enlaces) y paridad del panel en LF, Dislexia y TDAH. Ver «Versión 0.4.7».
@@ -1075,15 +1084,16 @@ Detalle en la Parte B del plan de la tanda 1.8 (ruta en «1.8»). Las fases 1-5 
   - «Mantener en este sitio» en marca.com y www.marca.com.
 - **Comprobación del usuario en su Chrome de la 0.4.5** (↻ en `chrome://extensions`): ver la lista en «Versión actual» → «No verificado» y el resumen de la sesión del 03/12/2026 (etiqueta «🔒 En tu equipo», «Escuchar» con una voz Microsoft, pictogramas sin conexión).
 - **Cierre de la Práctica 3** (plan del 26/12/2026; ver «Evaluación EcoPantry y plan 0.4.10»):
-  - Fase 1 · 0.4.10: **terminada el 27/12/2026** (1.1-1.9 y la corrección 3.1 de la memoria). 1.7: comprobada por el usuario en su Chrome (H1 en El Periódico; El Mundo y marca.com igual que antes; letra y regla a la vista; subtítulos; errores de color y diálogo de «Mi tema»; «Pausar»). Tag anotado **`p3-usuarios` = `51971b6`**; `p3-evaluacion` (`644c678`) y `p3-evaluacion-2` (`f644762`) no se han movido. **Hasta la última sesión con usuarios no se cambia código de la extensión**; los commits posteriores al tag, solo documentación y herramientas;
+  - Fase 1 · 0.4.10: **terminada el 27/12/2026** (1.1-1.9 y la corrección 3.1 de la memoria). 1.7: comprobada por el usuario en su Chrome (H1 en El Periódico; El Mundo y marca.com igual que antes; letra y regla a la vista; subtítulos; errores de color y diálogo de «Mi tema»; «Pausar»). Tag anotado **`p3-usuarios` = `51971b6`**; `p3-evaluacion` (`644c678`) y `p3-evaluacion-2` (`f644762`) no se han movido. Después se hizo la 0.4.11;
+  - **0.4.11: falta que el usuario la compruebe en su Chrome** y, tras su confirmación, crear `p3-evaluacion-3`. Entre ese tag y la última sesión no se cambia código;
   - antes de las sesiones: abrir la hoja de tareas nueva (`demo/usabilidad/index.html`) y las dos noticias, (los criterios de éxito ya están fijados: memoria, sección 4, y guía del moderador);
   - D2 (¿test con usuarios ya hecho?) y D4 (fecha de entrega): las decide el equipo o el profesor;
   - D1: preguntar al profesor por el enlace público si no hay prototipo de la P2;
-  - D3: pedir a EcoPantry, con fecha límite, los datos de E4-E6 y la prueba real de E2;
+  - D3: **resuelta**. La primera ronda se queda como está; falta la segunda, completa y nueva, de E1-E6 con la 0.4.11;
   - encuesta: **hecho**. El Google Forms de los usuarios tiene los mismos 30 ítems que `usabilidad/encuesta.md` (comprobado por el usuario); los 25 de los expertos son a propósito (sin las abiertas 21-25);
-  - Fase 2: 5 usuarios U1-U5 con `p3-usuarios`, o el número real explicado;
-  - Fase 3: borrador en `docs/p3/memoria-borrador.md` (commit «P3 · borradores de la memoria»), con huecos `[PENDIENTE: …]` (D1, D3, usuarios, criterios de éxito, anexos). La memoria final, en PDF accesible; la revisa alguien del equipo que no la escribió. Lo que la práctica pide sobre cómo se desarrolló el proyecto va solo en la memoria del equipo, nunca en el repo;
-  - visto y sin tocar: en El Periódico, con tema claro, el icono de menú y el de usuario también desaparecen (recomendación Baja en la memoria).
+  - Fase 2: 5 usuarios U1-U5 con `p3-evaluacion-3`, o el número real explicado;
+  - Fase 3: borrador en `docs/p3/memoria-borrador.md` (commit «P3 · borradores de la memoria»), con huecos `[PENDIENTE: …]` (D1, D2, segunda ronda, usuarios, anexos). La memoria final, en PDF accesible; la revisa alguien del equipo que no la escribió. Lo que la práctica pide sobre cómo se desarrolló el proyecto va solo en la memoria del equipo, nunca en el repo;
+  - El Periódico: el icono de menú, arreglado en la 0.4.11; el de usuario (tema claro) y «Suscríbete…» (tema oscuro), límites documentados.
 - **Bloque P3**: hecho (tag `p3-evaluacion`, 0.4.5). **Tag `p3-evaluacion-2` creado el 26/12/2026** sobre `f644762` (0.4.9). La evaluación de expertos la hizo EcoPantry el 14/12/2026.
 - **0.4.6 en curso** (ver «Versión 0.4.6»; `manifest.json` ya en 0.4.6): C, B, capitular, D, F y E hechos. Falta la comprobación del usuario en su Chrome (cabecera, pie, «Ver guía de CLYAR», «Sin anuncios» y su menú «Permitir», migración de ajustes desde la 0.4.5 y capitular en Marca), que se hará ya con la 0.4.7.
 - **0.4.9 hecha** (08-09/12/2026; ver «Versión 0.4.9»): comprobada por el usuario en su Chrome el 09/12/2026, evaluada por EcoPantry el 14/12/2026 y etiquetada como `p3-evaluacion-2` el 26/12/2026. Queda pendiente puntuar `tests/REVISION_MANUAL.md` (regenerado en la 0.4.11). Las líneas de la 0.4.6-0.4.8 de abajo que piden comprobarlas en Chrome se dan por cubiertas con la comprobación de la 0.4.9.

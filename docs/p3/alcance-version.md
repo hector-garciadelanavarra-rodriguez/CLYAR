@@ -1,8 +1,9 @@
 # CLYAR · Alcance de la versión que se evalúa (Práctica 3)
 
-- **Versión de los usuarios**: 0.4.10 (`manifest.json`), con el tag de git **`p3-usuarios`**. Las sesiones con usuarios se hacen con la extensión de ese tag. Para volver a ella: `git checkout p3-usuarios`.
+- **Versión que se evalúa ahora**: 0.4.11 (`manifest.json`), con el tag de git **`p3-evaluacion-3`**: la usan la segunda ronda del equipo evaluador experto (E1-E6) y los usuarios. El tag `p3-evaluacion-3` se crea cuando el equipo la haya comprobado en su Chrome. Para volver a ella: `git checkout p3-evaluacion-3`.
+- **Versión anterior**: 0.4.10, tag `p3-usuarios`. Estaba prevista para los usuarios y queda como registro.
   - El tag se creó el 27/12/2026, después de que el equipo comprobara la 0.4.10 en su Chrome: el nombre del periódico visible con los temas claros (El Periódico), los subtítulos de «Resumir selección» y «Simplificar selección», el tamaño de letra y la regla a la vista en Lectura Fácil y Foco TDAH, «Personalizado (HEX)» primero en Alto Contraste, los errores de color junto a su campo y la pregunta antes de sustituir «Mi tema». Es el commit `51971b6` («0.4.10 · cierre»).
-- **Versión del equipo evaluador experto**: 0.4.9, tag **`p3-evaluacion-2`** (14/12/2026). La memoria indica la versión de cada participante.
+- **Versión de la primera ronda de expertos**: 0.4.9, tag **`p3-evaluacion-2`** (14/12/2026). La memoria indica la versión de cada participante.
   - **`p3-evaluacion` queda como registro de la 0.4.5** y no se mueve. Sus materiales (flujos y autoevaluación de la 0.4.5) se pueden ver en ese tag.
   - **Si algún participante usara otra versión**, el informe indica la versión de cada uno (ver `usabilidad/plantilla-informe.md`).
   - La Etapa 3 (0.5.0) se hará en una rama aparte, `etapa-3`, y no toca ni `main` ni los tags.
@@ -14,7 +15,7 @@
 
 ## Qué hace esta versión
 - **Panel lateral** con 4 perfiles: Lectura Fácil, Dislexia, Foco TDAH y Alto Contraste.
-  - Cabecera con el logo y un solo botón: «▶ Activar» / «⏸ Pausar» CLYAR en la pestaña («— No disponible» donde no puede actuar).
+  - Cabecera fija con el logo, el perfil elegido (0.4.11; dice «en pausa en esta pestaña» si CLYAR no está activo en ella) y un botón: «▶ Activar» / «⏸ Pausar» CLYAR en la pestaña («— No disponible» donde no puede actuar).
   - Lectura Fácil, Dislexia y Foco TDAH tienen las mismas 12 herramientas con los mismos nombres: arriba, las de cada perfil («Herramientas»); el resto, plegado en «Más ayudas»; y «Personalizar la lectura», igual en los 3. Alto Contraste es solo visual.
   - Cada perfil tiene su vista y una guía de 4 pasos con «Saltar tutorial». La guía se vuelve a ver con «Ver guía de CLYAR» (botón derecho sobre el icono de CLYAR).
   - Pie: «↺ Restablecer vista» y «🔒 En tu equipo» (en Alto Contraste, «↺ Restablecer» y «↶ Deshacer» van en el cuerpo).
@@ -22,6 +23,8 @@
   - (0.4.8) Los resultados salen arriba de las herramientas, con «✕ Cerrar resultado»; cada resultado recuerda su página (se oculta en otra pestaña y se borra si la pestaña navega). «Sin anuncios» y «Cuándo se aplica CLYAR» van al final; desde la 0.4.9, juntos bajo el título «Opciones de la página», en las 5 vistas.
   - (0.4.9) «Resumir toda la página» pasa a ser una fila con dos botones: «📰 Resumen corto» (idea principal y puntos, en el panel) y «📖 Resumen completo» (un párrafo por apartado, en una ventana aparte).
   - (0.4.10) Debajo de «Resumir selección» dice «Solo las ideas principales», y debajo de «Simplificar selección», «El mismo texto, con frases más fáciles». En Lectura Fácil y Foco TDAH, «Tamaño de letra» y «Regla de lectura» están a la vista bajo las herramientas.
+  - (0.4.11) Panel menos cargado: iconos de un solo color, herramientas en lista y ayudas cortas. En Dislexia, la letra y la regla también están a la vista y el resto de «Personalizar la lectura» sale plegado. En Alto Contraste, las secciones 2 a 5 salen plegadas.
+  - (0.4.11) Los avisos dicen qué ha pasado y qué hacer, sin palabras técnicas.
 - **A petición, y nada se hace solo**: CLYAR no cambia ninguna página hasta que se pide en esa pestaña, desde el panel, el menú contextual o el atajo Alt+Mayús+L. Elegir un perfil solo cambia el aspecto; simplificar, resumir o marcar palabras se hace al pulsar su botón, y el mismo botón lo quita. Quitar CLYAR deja la página como estaba.
 - **T1 · Resumir la selección**, desde el panel o con el menú contextual:
   - resumen extractivo con la idea principal, los puntos y los datos importantes: solo frases del texto (como mucho sin un paréntesis o un inciso inicial), de 3 a 5 puntos en Lectura Fácil y Dislexia y 3 en Foco TDAH, sin repetir la idea y sin frases de más de 30 palabras, con una excepción (0.4.8): si con ese límite no se llega al mínimo de puntos del perfil, sube a 45 solo para los puntos;
@@ -55,18 +58,25 @@
 - **No tiene** sugerencias de otros usuarios (necesitaría un servidor) ni preguntas al texto.
 - **No hay un borrado total desde el panel**: «Mi tema», las guías vistas y el último perfil se quedan guardados. Por eso, entre participantes, se quita CLYAR y se vuelve a cargar en un perfil de Chrome solo para las pruebas (ver `usabilidad/reiniciar.md`).
 - **Problemas conocidos que se dejan sin corregir** para no cambiar el prototipo antes de las pruebas. Vienen de [`autoevaluacion-heuristicas.md`](autoevaluacion-heuristicas.md):
-  - el aviso de selección corta del menú contextual dice «simplificarlo» también al resumir;
-  - el mínimo de palabras es distinto en la página (8) y en el panel (12);
+  - ~~el aviso de selección corta del menú contextual dice «simplificarlo» también al resumir~~: **corregido en la 0.4.11**;
+  - ~~el mínimo de palabras es distinto en la página (8) y en el panel (12)~~: **corregido en la 0.4.11** (12 para resumir y 8 para simplificar, en los dos);
   - ~~«Guardar configuración» sustituye sin aviso el «Mi tema» anterior~~ y ~~el error de HEX es un aviso temporal~~: **corregidos en la 0.4.10**;
   - la sección 1 de Alto Contraste está muy cargada (**resuelto en parte en la 0.4.10**: lo secundario va plegado en «Más opciones de color»);
   - sin la tarjeta de estado, no hay señal de cuándo está adaptada toda la página, y el motivo de «— No disponible» solo se lee al pulsar;
   - la guía solo se vuelve a ver desde el menú del icono;
   - ~~(0.4.8) con un perfil elegido, las tarjetas de perfil quedan plegadas tras «Cambiar ▾» (severidad 1)~~: **desaparece en la 0.4.9** (vuelven las 4 tarjetas a la vista);
   - **límite conocido de T1** (0.4.8): en el escenario 1, con el apartado entero de «Préstamo digital», la frase de los audiolibros y revistas (36 palabras) no entra en el resumen: no tiene cifras ni nombres y vale menos que las otras. Se deja así (decisión del 08/12/2026);
-  - **límite conocido del resumen completo** (0.4.10, H6 del equipo experto): en noticias de 700-850 palabras ocupa el 10,7-11,8 % de la noticia y sale casi igual que el resumen corto (un párrafo de una frase por apartado). No se cambia el motor de resumen antes de las pruebas; queda como recomendación de prioridad Media;
+  - **resumen completo en noticias** (H6 del equipo experto): **mejorado en la 0.4.11**. En las dos noticias pasa del 10,7-11,8 % al 14,8-29,0 % del texto. **Límite conocido**: en la noticia de El Periódico con Lectura Fácil solo es 1,2 veces más largo que el corto, porque casi la mitad de sus frases pasan de 30 palabras y ese perfil las evita;
   - **a observar** (severidad sin decidir): si los participantes encuentran «Simplificar página», ahora que el perfil no simplifica solo; y en T1 (0.4.7), si entienden «Este texto ya es corto» y si el resumen del apartado, sin sus frases más largas, les basta; (0.4.9) si distinguen «📰 Resumen corto» de «📖 Resumen completo» y si la ventana aparte les resulta cómoda.
   - **límites conocidos en El Periódico** (0.4.11): con un tema oscuro no se lee «Suscríbete y accede…», que es contenido de otra web incrustado, y con un tema claro no se ve el icono de usuario, una imagen blanca de otro servidor que CLYAR no puede medir. El icono de menú sí se ve desde la 0.4.11, con dos de sus tres barras.
 - **Ya no aplican** (eran de la 0.4.5): el contador «Párrafos adaptados» que no se actualizaba y el nombre «Estado del análisis ARASAAC» de la tarjeta de estado. La tarjeta ya no existe.
+
+## Comprobado (27/12/2026, versión 0.4.11)
+- `unit.js` 56 de 56, `contrastes.js` sin fallos y `colores.js` 13 de 13.
+- Con CDP (Chrome for Testing), sin fallos: las 3 tareas en los escenarios de reserva, el panel de los 4 perfiles a 320 y 420 px, los colores con teclado, la ventana del resumen completo, los anuncios y los iconos y logos con los 8 temas.
+- Las páginas de prueba se ven igual que con la 0.4.10 (21 casos, 1.631 elementos, 0 diferencias). Esa medida no mira los pseudoelementos: el cambio del icono de menú se comprueba aparte.
+- Actualización de la 0.4.10 a la 0.4.11 con una pestaña abierta: los ajustes se conservan y el código nuevo releva al antiguo sin recargar. Al quitar CLYAR en esa pestaña, la página se ve igual, pero quedan un `class=""` vacío y algún `style` escrito de otra forma. Ya pasaba de la 0.4.9 a la 0.4.10, y recargar la página lo evita.
+- **No comprobado**: las tareas con las noticias reales hechas por una persona, el panel lateral real de Chrome y un lector de pantalla.
 
 ## Comprobado antes de congelar (27/12/2026, versión 0.4.10)
 - `node tests/unit.js`: todas correctas (incluye que cada ajuste sale una sola vez en cada perfil, la letra y la regla a la vista en Lectura Fácil y Foco TDAH, «Personalizado (HEX)» primero y «Más opciones de color» plegado, 0 palabras prohibidas y 0 datos personales); `contrastes.js` sin fallos; `colores.js` 13 de 13.
