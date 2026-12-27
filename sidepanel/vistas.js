@@ -70,7 +70,7 @@
             ([id, p]) => `
           <button type="button" class="perfil" role="radio" data-perfil="${id}" aria-checked="${actual === id}">
             <span class="p-nombre"><span aria-hidden="true">${p.icono}</span>${p.nombre}</span>
-            <small>${actual === id ? 'Activo ahora' : p.etiqueta}</small>
+            ${actual === id || p.etiqueta ? `<small>${actual === id ? 'Activo ahora' : p.etiqueta}</small>` : ''}
           </button>`
           )
           .join('')}

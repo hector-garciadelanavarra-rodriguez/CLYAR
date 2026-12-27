@@ -24,6 +24,8 @@ En el Símbolo del sistema (cmd) es lo mismo: `"%LOCALAPPDATA%\clyar-node\node-v
 ## 2. Antes de cada participante
 Sigue [`reiniciar.md`](reiniciar.md): en el perfil de Chrome «Pruebas CLYAR», quita CLYAR y vuelve a cargarla, abre la hoja de tareas y pulsa «↺ Restablecer todo».
 
+**Después de instalar o actualizar CLYAR, recarga las páginas que tengas abiertas.** Si no, al pausar CLYAR pueden quedar restos en ellas.
+
 Antes de la sesión, en el perfil «Pruebas CLYAR»:
 - **Abre las dos noticias** y comprueba que se ve el texto entero, sin muro de suscripción: en N1, los 3 párrafos de antes del primer subtítulo; en N2, el párrafo que empieza «El motivo que ha alegado Vox». Si alguna no se abre o ha cambiado, usa las **páginas de reserva** de la hoja (las tareas son las mismas) y apúntalo en la observación y en el informe.
 - **Borra los datos de los dos sitios** (`chrome://settings/content/all`, busca «elperiodico» y «elmundo» y pulsa «Eliminar datos»), para que cada participante empiece igual, también con el aviso de cookies sin decidir.

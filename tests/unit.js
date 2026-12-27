@@ -531,6 +531,14 @@ prueba('0.4.10 · H2: tamaño de letra y regla a la vista en LF y TDAH (0.4.11: 
     for (const a of ['typo.font', 'typo.lineHeight', 'regla.color', 'regla.lineas', 'pausas']) cierto(acc.includes(`data-set="${a}"`), `${id}: «${a}» sigue en «Personalizar la lectura»`);
   }
 });
+prueba('0.4.11: tarjetas de perfil sin normas ni abreviaturas', () => {
+  const t = require('fs').readFileSync(require('path').join(__dirname, '../lib/profiles.js'), 'utf8');
+  const et = [...t.matchAll(/etiqueta: '([^']*)'/g)].map((m) => m[1]);
+  if (et.length !== 4) throw new Error('etiquetas: ' + et.length);
+  const mal = et.filter((x) => /UNE|\d|\./.test(x));
+  if (mal.length) throw new Error('norma o abreviatura: ' + mal.join(', '));
+});
+
 prueba('0.4.11 · D: iconos de un solo color, herramientas en lista y secciones 2-5 de Alto Contraste plegadas', () => {
   const V = ctxPanel.ClyarVistas;
   for (const id of ['inicio', 'lectura', 'dislexia', 'tdah', 'contraste']) cierto(!/ico-(azul|verde|naranja|rojo|morado|rosa)|undefined/.test(V[id]({ temasPropios: {} }).main), `${id}: iconos sin color propio`);

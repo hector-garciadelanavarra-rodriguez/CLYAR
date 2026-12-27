@@ -214,7 +214,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   3. Dislexia: «Personalizar la lectura» plegado (`personalizarAbierto: false`), con tamaño de letra y regla a la vista (`letraALaVista: true`), como LF y TDAH. **Sustituye a la excepción de Dislexia de la 0.4.10 · 1.4.**
   4. Alto Contraste: secciones 2-5 en acordeones plegados `con-letra`, `con-bordes`, `con-puntero` y `con-brillo`; la 1 sigue abierta.
   5. Ayudas más cortas y nota «💾 Se guarda solo y vale para los 4 perfiles.». A 320 px siguen en dos líneas las de los dos resúmenes (media columna), la de «Simplificar selección» (H4) en Dislexia y TDAH, la de la regla (H3) y alguna plegada.
-  - Chips de Dislexia sin jerga: «Letras separadas / sin separar», «Alineado como la página»; fuera «Sin guiones silábicos». Siguen con sigla las etiquetas de las tarjetas de perfil («UNE 153101», «Alto C.»): sin tocar, porque el encargo era dejarlas igual.
+  - Chips de Dislexia sin jerga: «Letras separadas / sin separar», «Alineado como la página»; fuera «Sin guiones silábicos». Las etiquetas de las tarjetas de perfil se cambiaron después (ver «Ajustes antes del tag»).
   - Altura del panel en px (`demo/articulo.html`, guía saltada). «Antes» = tras B; «después» incluye los 22 px de C:
     | Perfil | 320 px | 420 px |
     |---|---|---|
@@ -238,6 +238,7 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - **Relevo 0.4.10 → 0.4.11** (`relevo-0411.mjs`, `Extensions.loadUnpacked`): mismo id, ajustes conservados, el script nuevo releva al antiguo sin recargar y sin hojas duplicadas. **1 comprobación no pasa y no es de esta versión**: en una pestaña aplicada durante la actualización, al desactivar quedan `class=""` en `<html>` y algún `style` normalizado (mismo aspecto). De la 0.4.9 a la 0.4.10 sale lo mismo. Sin tocar; recargar la página lo evita.
   - `test-igual.mjs` acepta las demos como 4.º argumento: se lanza por partes (1 minuto en vez de 3). `h1-placas.mjs` conviene lanzarlo por sitio (`marca`, `elmundo`, `n2`, `wiki`).
   - **Zip para EcoPantry**: `C:\Users\Administrador\Downloads\CLYAR-0.4.11.zip`, hecho con `git archive` del commit de cierre. Lleva la extensión, `docs/analisis.md`, `docs/justificacion-pantallas.md`, `demo/articulo.html` y un README corto, porque el del repo cuenta los arreglos de la primera ronda. Fuera: `CLAUDE.md`, `docs/p3`, `usabilidad`, `tests` y las demás demos.
+  - **Ajustes antes del tag** (pedidos por el usuario, 27/12/2026; commit «0.4.11 · ajustes antes del tag»): tarjeta de Lectura Fácil sin «UNE 153101» (sugería una certificación; se queda sin segunda línea hasta estar activa) y «Alto Contraste» en lugar de «Alto C.» en `lib/profiles.js` (`etiqueta`). Aviso «Después de instalar o actualizar CLYAR, recarga las páginas que tengas abiertas» en el README del zip, la guía del moderador y `reiniciar.md`; los restos al pausar tras actualizar, como límite conocido en `alcance-version.md`. El zip se rehace desde este commit.
   - **Pendiente**: comprobación del usuario en su Chrome y, solo entonces, `git tag -a p3-evaluacion-3`.
 
 ## Versión 0.4.10 (26/12/2026, `manifest.json` 0.4.10) · arreglos tras la evaluación de EcoPantry

@@ -21,6 +21,7 @@ Los escenarios se abren **siempre por HTTP local** (`http://localhost:8080/…`)
    - Con el primer participante de la sesión, si CLYAR aún no está cargada, empieza en el paso 2.
 2. **Volver a cargarla**: pulsa **Cargar descomprimida** y elige la carpeta del proyecto, la que tiene `manifest.json`. Debe ser la versión del tag `p3-evaluacion-3` (0.4.11). Los tags `p3-usuarios` (0.4.10), `p3-evaluacion-2` (0.4.9, la que evaluó el equipo experto) y `p3-evaluacion` (0.4.5) son solo registros.
    - Como la carpeta es la misma, el identificador de la extensión no cambia.
+   - **Después de instalar o actualizar CLYAR, recarga las páginas que tengas abiertas.**
 3. **Fijar el icono**: menú de extensiones (pieza de puzle) → chincheta 📌 junto a CLYAR.
 4. **Comprobar el atajo** (solo si se usa en la prueba): `chrome://extensions/shortcuts` debe mostrar Alt+Mayús+L para CLYAR.
 5. **Datos de las noticias** (0.4.10): en `chrome://settings/content/all`, busca «elperiodico» y «elmundo» y pulsa «Eliminar datos» en cada uno. Así el siguiente participante ve el aviso de cookies sin decidir, como el primero. El aviso lo decide siempre el participante.
