@@ -60,6 +60,8 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 - **«Resumir selección» y «Simplificar selección» se distinguen**: debajo de cada nombre dice qué se obtiene: «Solo las ideas principales» y «El mismo texto, con frases más fáciles».
 - **Tamaño de letra y regla a la vista**: en Lectura Fácil y Foco TDAH, «Tamaño de letra» y «Regla de lectura» están justo bajo las herramientas, sin desplegar nada. El resto de «Personalizar la lectura» sigue plegado. Dislexia no cambia (esa sección ya sale abierta). Se configura en `lib/config.js` → `vistas.orden.<perfil>.letraALaVista`.
 - **Alto Contraste más corto**: «Personalizado (HEX)» es la primera pestaña y ya está elegida al entrar; el color de acento, «Tarjetas de noticia» y «Adaptar colores de la web» van en «Más opciones de color», plegado. La sección 1 pasa de 1104 a 655 px de alto en un panel de 320 px.
+- **Errores de color junto a su campo**: en Alto Contraste, un código mal escrito o un color con poco contraste deja su aviso debajo, en texto, hasta que se corrige (antes desaparecía a los 6 segundos). Si solo falta la «#», lo dice. Con un código mal escrito no se guarda.
+- **«Mi tema» no se pierde sin querer**: al guardar otros colores, CLYAR pregunta «¿Sustituir «Mi tema»?» y enseña el guardado y el nuevo. «Cancelar» o Escape no cambian nada.
 - **Resumen completo en noticias** (medido, sin cambios): en las dos noticias de la evaluación ocupa el 10,7 % y el 11,8 % del texto, y sale casi igual que el resumen corto (una frase por apartado). Queda como recomendación.
 
 ## Resúmenes por apartados y resumen completo (versión 0.4.9)
