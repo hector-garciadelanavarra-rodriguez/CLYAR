@@ -39,11 +39,21 @@ Asigna el código del participante (U1, U2…) y apúntalo **solo** así en la h
   - errores;
   - si vio un mensaje de validación;
   - cuántas veces le ayudaste;
-  - comentarios.
+  - comentarios;
+  - **qué buscó primero en el panel**: se observa, no se pregunta. Escribe el primer botón, tarjeta o apartado que mira de forma clara o que pulsa después de abrir el panel, y si no era el que necesitaba, cuál esperaba encontrar («fue a «Más ayudas»», «buscó los colores en Lectura Fácil»);
+  - **¿sabía en qué perfil estaba?** (sí, dudó o no). Se pregunta **al final de cada tarea, con el tiempo ya parado**, sin señalar el panel ni nombrar perfiles: «¿En qué perfil estás ahora?». «Sí» si acierta enseguida; «dudó» si acierta después de buscarlo; «no» si falla o no lo sabe. No se le corrige.
+- Para qué sirven esos dos datos: el primero, para decidir si se reordenan las herramientas por frecuencia de uso; el segundo, para entender por qué los expertos puntuaron bajo «pude identificar dónde estaba» (ítem 11: 1,7 de 5) y a la vez dijeron que sabían en qué perfil estaban.
+- **Criterios de éxito** (los mismos que usó el equipo experto):
+  - T1: obtiene un resumen de ese fragmento;
+  - T2: la página se simplifica, ve el original de un párrafo y quita la simplificación;
+  - T3: guarda unos colores con la comprobación «✓ Cumple WCAG 2.2»;
+  - **parcial**: completa la tarea con un resultado distinto del pedido (por ejemplo, resume solo un párrafo) o tras varios errores;
+  - **no** (fracaso): no la completa en **3 minutos** o no sabe seguir. A los 3 minutos se para y se pasa a la siguiente.
 - Mensajes que pueden salir de forma natural (están en [`../docs/p3/flujos.md`](../docs/p3/flujos.md)):
   - T1: «El texto es muy corto para resumirlo…», si selecciona el pie de foto, el titular o un solo párrafo corto;
-  - T3: «Color no válido…», si escribe el código sin «#»;
-  - T3: «✗ No cumple WCAG 2.2…», con los colores de la asociación tal cual.
+  - T3: «✗ Color no válido: falta «#» delante…», si escribe el código sin «#». Se queda junto al campo hasta que lo corrige;
+  - T3: «✗ Se lee mal sobre este fondo…» junto al texto y a los enlaces, y «✗ No cumple WCAG 2.2…», con los colores de la asociación tal cual;
+  - T3: «¿Sustituir «Mi tema»?», si guarda por segunda vez con otros colores.
 - Al terminar las tareas, el participante rellena [`encuesta.md`](encuesta.md). El SUS se calcula con [`calculadora-sus.html`](calculadora-sus.html), que también se puede abrir en `http://localhost:8080/usabilidad/calculadora-sus.html`.
 
 ## 4. Nota sobre la red (no leer al participante)

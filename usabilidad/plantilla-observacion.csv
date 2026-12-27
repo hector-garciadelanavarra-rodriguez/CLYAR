@@ -1,16 +1,16 @@
-﻿participante;tarea;escenario;éxito (sí/parcial/no);tiempo (s);errores (n);mensaje de validación visto (sí/no);ayudas del moderador (n);comentarios
-U1;T1 Resumir selección;escenario-1;;;;;;
-U1;T2 Simplificar página;escenario-2;;;;;;
-U1;T3 Colores y contraste;escenario-2;;;;;;
-U2;T1 Resumir selección;escenario-1;;;;;;
-U2;T2 Simplificar página;escenario-2;;;;;;
-U2;T3 Colores y contraste;escenario-2;;;;;;
-U3;T1 Resumir selección;escenario-1;;;;;;
-U3;T2 Simplificar página;escenario-2;;;;;;
-U3;T3 Colores y contraste;escenario-2;;;;;;
-U4;T1 Resumir selección;escenario-1;;;;;;
-U4;T2 Simplificar página;escenario-2;;;;;;
-U4;T3 Colores y contraste;escenario-2;;;;;;
-U5;T1 Resumir selección;escenario-1;;;;;;
-U5;T2 Simplificar página;escenario-2;;;;;;
-U5;T3 Colores y contraste;escenario-2;;;;;;
+﻿participante;tarea;página (noticia o reserva);éxito (sí/parcial/no);tiempo (s);errores (n);mensaje de validación visto (sí/no);ayudas del moderador (n);comentarios;qué buscó primero en el panel;¿sabía en qué perfil estaba? (sí/dudó/no)
+U1;T1 Resumir selección;N1;;;;;;;;
+U1;T2 Simplificar página;N2;;;;;;;;
+U1;T3 Colores y contraste;N2;;;;;;;;
+U2;T1 Resumir selección;N1;;;;;;;;
+U2;T2 Simplificar página;N2;;;;;;;;
+U2;T3 Colores y contraste;N2;;;;;;;;
+U3;T1 Resumir selección;N1;;;;;;;;
+U3;T2 Simplificar página;N2;;;;;;;;
+U3;T3 Colores y contraste;N2;;;;;;;;
+U4;T1 Resumir selección;N1;;;;;;;;
+U4;T2 Simplificar página;N2;;;;;;;;
+U4;T3 Colores y contraste;N2;;;;;;;;
+U5;T1 Resumir selección;N1;;;;;;;;
+U5;T2 Simplificar página;N2;;;;;;;;
+U5;T3 Colores y contraste;N2;;;;;;;;

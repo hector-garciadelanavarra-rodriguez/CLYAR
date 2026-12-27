@@ -544,6 +544,12 @@ prueba('0.4.10 · H3: Alto Contraste, «Personalizado (HEX)» primero y lo secun
   for (const t of ['data-paleta=', 'data-set="estilos.tarjetas"', 'data-set="estilos.coloresWeb"']) cierto(mas.includes(t), `«${t}» dentro de «Más opciones de color»`);
   for (const t of ['contrast.bg', 'contrast.fg', 'contrast.link']) cierto(sec1.indexOf(`data-set="${t}"`) < sec1.indexOf('id="con-mas-color"'), `«${t}» a la vista`);
 });
+prueba('0.4.10 · 1.9: hoja de observación con las mismas columnas en todas las filas', () => {
+  const filas = leer('usabilidad/plantilla-observacion.csv').replace(/^\uFEFF/, '').trim().split(/\r?\n/).map((l) => l.split(';'));
+  igual(filas.length, 16, 'cabecera y 5 participantes × 3 tareas');
+  filas.forEach((f, i) => igual(f.length, filas[0].length, `fila ${i + 1}`));
+  igual(filas[0].slice(-2).join('|'), 'qué buscó primero en el panel|¿sabía en qué perfil estaba? (sí/dudó/no)');
+});
 prueba('0.4.10 · 1.8: error de cada color junto a su campo y confirmación de «Mi tema»', () => {
   const html = ctxPanel.ClyarVistas.contraste({ temasPropios: {} }).main;
   for (const t of ['contrast.bg', 'contrast.fg', 'contrast.link']) {

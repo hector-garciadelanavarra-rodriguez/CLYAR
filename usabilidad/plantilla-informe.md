@@ -17,16 +17,17 @@
 - **Protocolo**: [pensar en voz alta sí/no, tiempo máximo por tarea, criterio de abandono, cuándo ayuda el moderador].
 - **Instrumentos**: `plantilla-observacion.csv`, `encuesta.md` (ítems 1-30) y `calculadora-sus.html`.
 - **Criterio de éxito por tarea**:
-  - T1: […];
-  - T2: […];
-  - T3: […].
+  - T1: obtiene un resumen de ese fragmento;
+  - T2: la página se simplifica, ve el original de un párrafo y quita la simplificación;
+  - T3: guarda unos colores con la comprobación «✓ Cumple WCAG 2.2»;
+  - parcial: resultado distinto del pedido o tras varios errores; no: no la completa en 3 minutos o no sabe seguir.
 
 ## 3. Participantes
 Solo con códigos. Sin nombres, correos, teléfonos, DNI ni nada que permita identificar a nadie.
 
 | Código | Perfil general (p. ej. «estudiante, uso diario de Chrome») | Perfil de CLYAR más cercano | Ha usado CLYAR antes (sí/no) | Versión de CLYAR (tag) |
 |---|---|---|---|---|
-| U1 | […] | […] | […] | […] (p. ej. `p3-evaluacion-2`) |
+| U1 | […] | […] | […] | […] (p. ej. `p3-usuarios`) |
 | U… | […] | […] | […] | […] |
 
 ## 4. Resultados por tarea
@@ -39,6 +40,14 @@ Solo con códigos. Sin nombres, correos, teléfonos, DNI ni nada que permita ide
 | T3 | […] | […] | […] | […] | […] |
 
 Observaciones destacadas por tarea: […]
+
+### 4.1 Orientación en el panel
+Las dos últimas columnas de la hoja de observación. Sirven para decidir si se reordenan las herramientas por frecuencia de uso y para entender el ítem 11.
+
+| Código | Qué buscó primero (T1 / T2 / T3) | ¿Era lo que necesitaba? | Sabía en qué perfil estaba (T1 / T2 / T3: sí, dudó, no) |
+|---|---|---|---|
+| U1 | […] / […] / […] | […] | […] / […] / […] |
+| U… | […] | […] | […] |
 
 ## 5. Cuestionario
 ### 5.1 SUS (ítems 1-10)
