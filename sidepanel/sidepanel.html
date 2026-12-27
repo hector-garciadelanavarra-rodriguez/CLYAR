@@ -11,6 +11,8 @@
     <img id="logo" class="logo-img" src="../img/logo-claro.png" alt="CLYAR · Accesibilidad y lectura fácil">
     <!-- 0.4.6: un solo botón. La etiqueta cambia con el estado de la pestaña (sin aria-pressed) -->
     <button type="button" class="btn-activo" id="activo" data-accion="activo" aria-label="Activar CLYAR en esta pestaña"><span aria-hidden="true">▶</span> Activar</button>
+    <!-- 0.4.11: el perfil, siempre a la vista. Sin aria-live: el cambio ya se anuncia en #toast -->
+    <p class="cab-perfil" id="perfil-cab">Sin perfil elegido</p>
   </header>
 
   <!-- La vista cambia según el perfil: inicio, lectura, dislexia, tdah o contraste -->

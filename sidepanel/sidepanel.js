@@ -676,6 +676,10 @@
     b.innerHTML = `<span aria-hidden="true">${ico}</span> ${txt}`;
     b.setAttribute('aria-label', etiqueta);
     b.title = etiqueta;
+    // (0.4.11) El perfil es de todo el navegador, pero se aplica por pestaña: se dicen las dos cosas
+    const p = PERFILES[ajustes.profile];
+    const enPausa = !e.apta ? ' · no disponible en esta página' : e.aplicada ? '' : ' · en pausa en esta pestaña';
+    $('perfil-cab').innerHTML = p ? `<span class="solo-lector">Perfil: </span><span aria-hidden="true">${p.icono}</span> ${p.nombre}${enPausa ? `<span>${enPausa}</span>` : ''}` : 'Sin perfil elegido';
     return e;
   }
 

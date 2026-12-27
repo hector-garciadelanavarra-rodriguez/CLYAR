@@ -204,6 +204,10 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   | Voz | «No hay ninguna voz en español instalada… voces locales…» | «Tu ordenador no tiene ninguna voz en español. Puedes instalar una en…» |
   | Pictogramas | «CLYAR no está aplicado en esta pestaña.», «ARASAAC no ha devuelto pictogramas…» | «CLYAR no está activo en esta pestaña. Pulsa «▶ Usar aquí»…», «No hay pictogramas para las palabras de esta página. Busca otra palabra arriba.» |
   | Versión nueva | «↻ Recarga esta página para aplicar la versión nueva de CLYAR.» | «CLYAR se ha actualizado. Recarga esta página para usar la versión nueva.» |
+- **C · el perfil, siempre visible (ítem 11)** (commit «0.4.11 · C»). Decisión: C1, segunda línea en la cabecera fija (`p#perfil-cab`): icono y nombre del perfil, « · en pausa en esta pestaña» si CLYAR no está aplicado en ella, « · no disponible en esta página» en las no aptas y «Sin perfil elegido» sin perfil. La pinta `pintarActivo`.
+  - **Sustituye a «cabecera = solo logo + un botón» de la 0.4.6 · C**, que era decisión del usuario; `test-c.mjs` comprueba ya los tres elementos.
+  - Sin `aria-live` (el cambio de perfil ya se anuncia en `#toast`). «Perfil:» solo lo lee el lector de pantalla (`.solo-lector`): escrito, no cabía en una línea a 320 px.
+  - Medido a 320 y 420 px en las 5 vistas: cabecera de 61-63 a 83-85 px; contraste del texto 7,6:1 o más; sin desborde; el botón sigue ≥ 44×44. `scroll-margin-top` del resultado, de 76 a 100 px.
 
 ## Versión 0.4.10 (26/12/2026, `manifest.json` 0.4.10) · arreglos tras la evaluación de EcoPantry
 - Plan y orden: ver «Evaluación EcoPantry y plan 0.4.10». Sin permisos nuevos y sin tocar el motor de texto (`ClyarConfig.version` sigue en 12).
