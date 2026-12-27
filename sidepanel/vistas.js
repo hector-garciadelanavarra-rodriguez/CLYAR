@@ -12,9 +12,9 @@
   // ------------------------------------------------------------ componentes
   const titulo = (texto, extra = '') => `<h2 class="titulo-bloque"><span>${texto}</span>${extra}</h2>`;
 
-  const fila = (accion, ico, color, tit, sub = '', extra = '') => `
+  const fila = (accion, ico, tit, sub = '', extra = '') => `
     <button type="button" class="fila" data-accion="${accion}" ${extra}>
-      <span class="ico ico-${color}" aria-hidden="true">${ico}</span>
+      <span class="ico" aria-hidden="true">${ico}</span>
       <span class="fila-txt">${tit}${sub ? `<small>${sub}</small>` : ''}</span>
       <span class="flecha" aria-hidden="true">›</span>
     </button>`;
@@ -51,11 +51,11 @@
     </div>
     <p class="campo-error" id="${idError(path)}" data-error="${path}" aria-live="polite"></p>`;
 
-  const acordeon = (id, ico, col, tit, cuerpo, { open = false, num = '', grupo = '', badge = '' } = {}) => `
+  const acordeon = (id, ico, tit, cuerpo, { open = false, num = '', grupo = '', badge = '' } = {}) => `
     <details class="acordeon" id="${id}" ${open ? 'open' : ''} ${grupo ? `name="${grupo}"` : ''}>
       <summary>
         ${num ? `<span class="num" aria-hidden="true">${num}.</span>` : ''}
-        <span class="ico ico-${col}" aria-hidden="true">${ico}</span>
+        <span class="ico" aria-hidden="true">${ico}</span>
         <span class="fila-txt">${tit}</span>${badge}
       </summary>
       <div class="acc-cuerpo">${cuerpo}</div>
@@ -127,13 +127,13 @@
     <ul id="historial" class="historial"></ul>`;
 
   // Ajuste al ancho (0.4.6): el aumento de letra se recorta en ventanas estrechas
-  const ajusteAncho = () => toggle('typo.ajusteAncho', 'Ajustar el tamaño al ancho de la ventana', 'En ventanas estrechas aumenta menos, para que quepan más palabras por línea');
+  const ajusteAncho = () => toggle('typo.ajusteAncho', 'Ajustar el tamaño al ancho de la ventana', 'Aumenta menos si es estrecha');
 
   // Los pictogramas ya no van dentro del texto: se consultan en su propia ventana
   const pictogramas = () => `
     <p class="nota">Los pictogramas de las palabras clave se muestran en una <strong>ventana aparte</strong>, para que el texto quede limpio. Pulsa un pictograma y la página te lleva a esa palabra.</p>
     ${boton('abrir-pictos', '🧩 Abrir ventana de pictogramas')}
-    ${toggle('iconosFuera', 'Quitar emojis del texto', 'Los emojis e iconos de la página pasan a la ventana de pictogramas; al apagarlo vuelven al texto')}
+    ${toggle('iconosFuera', 'Quitar emojis del texto', 'Se ven en esa ventana')}
     <p class="nota">También con el botón derecho sobre una palabra: «Ver pictograma de…». Pictogramas de <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a> (Gobierno de Aragón), CC BY-NC-SA.</p>`;
 
   // Escuchar la página (0.4.6): sustituye al botón «Voz TTS» que había en la cabecera
@@ -154,7 +154,7 @@
   // próxima vez que se cargue. Los rellena sidepanel.js (pintarOpciones).
   const opciones = () => `
     <details class="acordeon acordeon-opciones" id="opciones-arranque">
-      <summary><span class="ico ico-azul" aria-hidden="true">⚙️</span><span class="fila-txt">Cuándo se aplica CLYAR</span></summary>
+      <summary><span class="ico" aria-hidden="true">⚙️</span><span class="fila-txt">Cuándo se aplica CLYAR</span></summary>
       <div class="acc-cuerpo">
         <p class="nota">CLYAR solo cambia una página cuando tú lo pides en esa pestaña.</p>
         <div id="opciones-sitio"></div>
@@ -194,8 +194,8 @@
 
   const resaltar = () => `
     <div class="fila fila-switch">
-      <span class="ico ico-rojo" aria-hidden="true">🖍️</span>
-      ${interruptor('data-accion-toggle="resaltar"', 'Resaltar ideas clave', 'Marca las palabras importantes de la página')}
+      <span class="ico" aria-hidden="true">🖍️</span>
+      ${interruptor('data-accion-toggle="resaltar"', 'Resaltar ideas clave', 'Marca lo importante')}
     </div>
     <div class="botones"><button type="button" class="btn-link" data-accion="reanalizar">Volver a analizar</button></div>`;
 
@@ -204,29 +204,29 @@
   const resumenes = (perfil) => `
     <div class="fila-resumenes" role="group" aria-label="Resumir la página" data-herramienta="resumenes">
       <button type="button" class="fila fila-doble" data-accion="resumir-pagina">
-        <span class="fila-cab"><span class="ico ico-azul" aria-hidden="true">📰</span><span class="fila-txt">Resumen corto</span></span>
+        <span class="fila-cab"><span class="ico" aria-hidden="true">📰</span><span class="fila-txt">Resumen corto</span></span>
         <small>${puntosDe(perfil)}</small>
       </button>
       <button type="button" class="fila fila-doble" data-accion="resumen-completo">
-        <span class="fila-cab"><span class="ico ico-morado" aria-hidden="true">📖</span><span class="fila-txt">Resumen completo</span></span>
+        <span class="fila-cab"><span class="ico" aria-hidden="true">📖</span><span class="fila-txt">Resumen completo</span></span>
         <small>Todos los apartados, en una ventana</small>
       </button>
     </div>`;
 
   // tipo «fila»: un botón; «acordeon»: abre su contenido; «propio»: HTML propio (recibe el perfil)
   const HERRAMIENTAS = {
-    'resumir-seleccion': { fila: ['resumir', '📝', 'azul', 'Resumir selección', 'Solo las ideas principales'] },
+    'resumir-seleccion': { fila: ['resumir', '📝', 'Resumir selección', 'Solo las ideas principales'] },
     resumenes: { propio: resumenes },
-    partes: { fila: ['esquema', '🗂️', 'morado', 'Dividir en partes', 'Las partes del texto, cada una con su título'] },
-    'simplificar-seleccion': { fila: ['simplificar-seleccion', '✂️', 'verde', 'Simplificar selección', 'El mismo texto, con frases más fáciles'] },
-    'simplificar-pagina': { fila: ['simplificar', '✨', 'verde', 'Simplificar página', 'Adapta cada párrafo según lo vas leyendo'] },
-    palabras: { fila: ['vocab', '📚', 'naranja', 'Palabras difíciles', 'Las subraya; pasa el ratón para ver qué significan'] },
+    partes: { fila: ['esquema', '🗂️', 'Dividir en partes', 'Cada parte, con su título'] },
+    'simplificar-seleccion': { fila: ['simplificar-seleccion', '✂️', 'Simplificar selección', 'El mismo texto, con frases más fáciles'] },
+    'simplificar-pagina': { fila: ['simplificar', '✨', 'Simplificar página', 'Párrafo a párrafo, al leer'] },
+    palabras: { fila: ['vocab', '📚', 'Palabras difíciles', 'Las subraya y las explica'] },
     resaltar: { propio: resaltar },
-    comparar: { fila: ['comparar', '⇆', 'verde', 'Comparar con el original', 'El texto original y el adaptado, lado a lado'] },
-    escuchar: { acordeon: ['🔊', 'morado', 'Escuchar la página', escuchar] },
-    pictogramas: { acordeon: ['🧩', 'azul', 'Pictogramas', pictogramas] },
-    archivos: { acordeon: ['📄', 'morado', 'Leer y resumir archivos', zona] },
-    guardar: { acordeon: ['💾', 'rosa', 'Guardar resúmenes', historial] }
+    comparar: { fila: ['comparar', '⇆', 'Comparar con el original', 'Los dos textos, lado a lado'] },
+    escuchar: { acordeon: ['🔊', 'Escuchar la página', escuchar] },
+    pictogramas: { acordeon: ['🧩', 'Pictogramas', pictogramas] },
+    archivos: { acordeon: ['📄', 'Leer y resumir archivos', zona] },
+    guardar: { acordeon: ['💾', 'Guardar resúmenes', historial] }
   };
 
   function herramienta(id, pref, perfil, { destacada = false, grupo = '' } = {}) {
@@ -234,12 +234,12 @@
     if (!h) return '';
     if (h.propio) return h.propio(perfil);
     if (h.fila) {
-      const [accion, ico, col, tit, sub] = h.fila;
-      return fila(accion, ico, col, tit, typeof sub === 'function' ? sub(perfil) : sub, `data-herramienta="${id}"`);
+      const [accion, ico, tit, sub] = h.fila;
+      return fila(accion, ico, tit, typeof sub === 'function' ? sub(perfil) : sub, `data-herramienta="${id}"`);
     }
-    const [ico, col, tit, cuerpo] = h.acordeon;
+    const [ico, tit, cuerpo] = h.acordeon;
     // Destacada: abierta y fuera del grupo exclusivo (se ve su contenido sin pulsar)
-    return acordeon(`${pref}-${id}`, ico, col, tit, cuerpo(), destacada ? { open: true } : { grupo });
+    return acordeon(`${pref}-${id}`, ico, tit, cuerpo(), destacada ? { open: true } : { grupo });
   }
 
   // (0.4.10) «Tamaño de letra» y «Regla de lectura»: dentro de «Personalizar la lectura» o, con
@@ -254,7 +254,7 @@
 
   // «Personalizar la lectura»: lo mismo en los 3 perfiles (cada perfil trae sus valores al elegirlo)
   const personalizar = (pref, abierto, fuera = false) =>
-    acordeon(`${pref}-personalizar`, 'Tт', 'verde', 'Personalizar la lectura', `
+    acordeon(`${pref}-personalizar`, 'Tт', 'Personalizar la lectura', `
       ${toggle('typo.enabled', 'Aplicar la letra a la página')}
       ${fuera ? '' : tamanoLetra()}
       ${ajusteAncho()}
@@ -279,8 +279,10 @@
     const resto = (v.todas.length ? v.todas : Object.keys(HERRAMIENTAS)).filter((id) => HERRAMIENTAS[id] && !destacadas.includes(id));
     return `
       ${titulo('Herramientas')}
+      <div class="lista">
       ${destacadas.map((id) => herramienta(id, pref, perfil, { destacada: true })).join('')}
-      ${acordeon(`${pref}-mas`, '➕', 'azul', 'Más ayudas', resto.map((id) => herramienta(id, pref, perfil, { grupo: `${pref}-mas-g` })).join(''), { badge: `<span class="titulo-extra">${resto.length}</span>` })}
+      ${acordeon(`${pref}-mas`, '➕', 'Más ayudas', `<div class="lista">${resto.map((id) => herramienta(id, pref, perfil, { grupo: `${pref}-mas-g` })).join('')}</div>`, { badge: `<span class="titulo-extra">${resto.length}</span>` })}
+      </div>
       ${o.letraALaVista ? aLaVista(pref) : ''}
       ${personalizar(pref, !!o.personalizarAbierto, !!o.letraALaVista)}`;
   }
@@ -357,7 +359,7 @@
       main: `
         ${perfiles('contraste')}
         ${guia(ctx.guia)}
-        <p class="nota nota-caja">💾 Lo que elijas aquí se guarda solo y se aplica también a Lectura Fácil, Dislexia y Foco TDAH (en la página y en este panel).</p>
+        <p class="nota nota-caja">💾 Se guarda solo y vale para los 4 perfiles.</p>
         <section class="tarjeta seccion-num">
           <h2 class="sec-tit"><span>1. Esquema de color y contraste</span><span class="chip" id="con-nivel"></span></h2>
           ${toggle('contrast.enabled', 'Aplicar colores a la página')}
@@ -371,49 +373,47 @@
           </div>
           <div data-panel="plantillas" class="temas-grid" hidden>${Object.entries(temas).map(muestra).join('')}</div>
           <div data-panel="hex">
-            ${color('contrast.bg', 'Color de fondo', 'Lo que hay detrás del texto')}
+            ${color('contrast.bg', 'Color de fondo', 'Detrás del texto')}
             ${color('contrast.fg', 'Texto principal', 'La letra de la página')}
-            ${color('contrast.link', 'Enlaces', 'Los textos que llevan a otra página')}
+            ${color('contrast.link', 'Enlaces', 'Llevan a otra página')}
           </div>
           <div class="contraste-check" id="con-check" aria-live="polite"></div>
           <div class="nota-ajuste" id="con-ajuste" hidden></div>
           <div class="vista-previa" id="con-preview">Vista previa: <u>enlace resaltado</u> <mark class="pv-kw">palabra clave</mark> <span class="chip">En vivo</span></div>
-          ${acordeon('con-mas-color', '🎨', 'morado', 'Más opciones de color', `
+          ${acordeon('con-mas-color', '🎨', 'Más opciones de color', `
           <div class="opcion col">
-            <span class="opcion-txt" id="t-paleta">Color de acento<small>Para los enlaces, las palabras clave y lo que tienes seleccionado</small></span>
+            <span class="opcion-txt" id="t-paleta">Color de acento<small>Enlaces y palabras clave</small></span>
             <div class="paletas" role="radiogroup" aria-labelledby="t-paleta">
               ${Object.entries(PALETAS).map(([id, p]) => `<button type="button" role="radio" class="paleta" data-paleta="${id}" aria-checked="false" tabindex="-1"><span class="pal-muestra" style="background:${p.oscuro.acento}" aria-hidden="true"></span>${esc(p.nombre)}</button>`).join('')}
             </div>
           </div>
-          ${toggle('estilos.tarjetas', 'Tarjetas de noticia', 'Enmarca las noticias relacionadas (foto y titular) con un recuadro')}
-          ${toggle('estilos.coloresWeb', 'Adaptar colores de la web', 'Conserva los colores de la web (p. ej. el rojo de un periódico) con contraste suficiente')}`)}
+          ${toggle('estilos.tarjetas', 'Tarjetas de noticia', 'Con un recuadro alrededor')}
+          ${toggle('estilos.coloresWeb', 'Adaptar colores de la web', 'Por ejemplo, el rojo de un diario')}`)}
         </section>
-        <section class="tarjeta seccion-num">
-          <h2 class="sec-tit">2. Tamaño y tipo de letra</h2>
+        <div class="lista lista-secciones">
+        ${acordeon('con-letra', '🔠', '2. Tamaño y tipo de letra', `
           ${seg('typo.size', [[100, '100%'], [130, '130%'], [160, '160%'], [200, '200%']], 'Tamaño', { num: true })}
           ${ajusteAncho()}
           ${seg('typo.font', [['original', 'Original'], ['atkinson', 'Atkinson'], ['arial', 'Sans legible'], ['opendyslexic', 'Dyslexic']], 'Tipo de letra')}
           ${seg('typo.weight', [['normal', 'Normal'], ['semi', 'Seminegrita'], ['negrita', 'Negrita']], 'Grosor de la letra')}
           ${rango('typo.lineHeight', 1.2, 2.4, 0.1, 'Interlineado', 'x')}
           ${toggle('typo.spacing', 'Espaciado amplio', 'Letras y palabras más separadas')}
-        </section>
-        <section class="tarjeta seccion-num">
-          <h2 class="sec-tit">3. Grosor de líneas y bordes</h2>
+`)}
+        ${acordeon('con-bordes', '▦', '3. Grosor de líneas y bordes', `
           ${seg('contrast.border', [['normal', 'Normal'], ['marcado', 'Marcado'], ['ultra', 'Ultra reforzado']])}
-        </section>
-        <section class="tarjeta seccion-num">
-          <h2 class="sec-tit">4. Puntero y navegación</h2>
+`)}
+        ${acordeon('con-puntero', '🖱️', '4. Puntero y navegación', `
           ${seg('visual.cursor', [['normal', 'Normal'], ['grande', 'Grande'], ['enorme', 'Muy grande']], 'Tamaño del puntero del ratón')}
-          ${toggle('visual.anilloFoco', 'Marcar mucho el elemento activo', 'Borde grueso al navegar con el teclado (Tab)')}
-          ${toggle('visual.subrayarEnlaces', 'Subrayar siempre los enlaces', 'Para distinguirlos sin depender del color')}
-        </section>
-        <section class="tarjeta seccion-num">
-          <h2 class="sec-tit"><span>5. Filtro antirreflejo y brillo</span><span class="chip" data-out="filtro.brillo" data-fmt="confort"></span></h2>
+          ${toggle('visual.anilloFoco', 'Marcar mucho el elemento activo', 'Borde grueso al usar el teclado')}
+          ${toggle('visual.subrayarEnlaces', 'Subrayar siempre los enlaces', 'Para verlos sin depender del color')}
+`)}
+        ${acordeon('con-brillo', '🔅', '5. Filtro antirreflejo y brillo', `
           <input type="range" data-set="filtro.brillo" min="50" max="100" step="5" aria-label="Brillo de la página">
           <div class="rango-leyenda"><span>50% (más oscuro)</span><span>100% (brillo normal)</span></div>
           ${toggle('filtro.antirreflejo', 'Tono cálido antirreflejo', 'Reduce la luz azul')}
-          ${toggle('visual.grises', 'Escala de grises', 'Quita los colores de imágenes y fondos')}
-        </section>
+          ${toggle('visual.grises', 'Escala de grises', 'Deja la página sin colores')}
+`, { badge: '<span class="chip" data-out="filtro.brillo" data-fmt="confort"></span>' })}
+        </div>
         ${boton('guardar-tema', '💾 Guardar mis colores', 'btn-pri btn-ancho')}
         <dialog class="confirmar" id="confirmar-tema" aria-labelledby="confirmar-tit" aria-describedby="confirmar-txt">
           <h2 id="confirmar-tit">¿Sustituir «Mi tema»?</h2>

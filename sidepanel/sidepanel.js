@@ -131,8 +131,8 @@
     ],
     dislexia: [
       'Pulsa «Reproducir» para escuchar el texto mientras lo lees.',
-      'En «Personalizar la lectura» puedes cambiar la fuente, el tamaño y el espacio.',
-      'Ahí mismo puedes encender la regla de lectura: una banda de color que acompaña cada línea.',
+      'Debajo de las herramientas puedes cambiar el tamaño de letra y encender la regla de lectura: una banda de color que acompaña cada línea.',
+      'En «Personalizar la lectura» puedes cambiar el tipo de letra y el espacio.',
       '«↺ Restablecer vista» deja la página como estaba.'
     ],
     tdah: [
@@ -375,10 +375,9 @@
     const chips = [
       fuente,
       `Interlineado ${Number(t.lineHeight).toFixed(1)}×`,
-      t.spacing ? 'Tracking +15%' : 'Tracking normal',
+      t.spacing ? 'Letras separadas' : 'Letras sin separar',
       ajustes.ruler ? `Regla: ${ajustes.regla.color} ${ajustes.regla.lineas} lín.` : 'Sin regla',
-      t.align === 'izquierda' ? 'Alineado a la izquierda' : 'Alineación original',
-      'Sin guiones silábicos'
+      t.align === 'izquierda' ? 'Alineado a la izquierda' : 'Alineado como la página'
     ];
     box.innerHTML = chips.map((c) => `<span class="chip chip-suave">✓ ${c}</span>`).join('');
   }

@@ -18,7 +18,7 @@ Los mensajes de esta página se han copiado del código de la versión 0.4.10 (s
   - pie: en Lectura Fácil, Dislexia y Foco TDAH, «↺ Restablecer vista» y la etiqueta «🔒 En tu equipo»; en Alto Contraste, solo la etiqueta;
   - la primera vez que se abre cada perfil sale una guía de 4 pasos con «Siguiente» y «Saltar tutorial». Se vuelve a ver con «Ver guía de CLYAR» (botón derecho sobre el icono de CLYAR).
 - **Página web**: el artículo que se lee, con lo que CLYAR le añade (párrafos adaptados, tarjetas de resultado).
-- **Mismo panel en Lectura Fácil, Dislexia y Foco TDAH** (0.4.7): las mismas 12 herramientas con los mismos nombres; cada perfil pone arriba las suyas («Herramientas») y el resto va plegado en «Más ayudas». La letra, la regla, el Modo Teatro y el aviso de descanso están en «Personalizar la lectura», igual en los 3. (0.4.10) En Lectura Fácil y Foco TDAH, «Tamaño de letra» y «Regla de lectura» salen de esa sección y quedan a la vista justo bajo las herramientas; el resto sigue plegado. En Dislexia, «Personalizar la lectura» sale abierta con todo dentro, como antes.
+- **Mismo panel en Lectura Fácil, Dislexia y Foco TDAH** (0.4.7): las mismas 12 herramientas con los mismos nombres; cada perfil pone arriba las suyas («Herramientas») y el resto va plegado en «Más ayudas». La letra, la regla, el Modo Teatro y el aviso de descanso están en «Personalizar la lectura», igual en los 3. (0.4.10) En Lectura Fácil y Foco TDAH, «Tamaño de letra» y «Regla de lectura» salen de esa sección y quedan a la vista justo bajo las herramientas; el resto sigue plegado. (0.4.11) En Dislexia, igual: antes salía abierta con todo dentro.
 - **Nada se hace solo** (0.4.6): elegir un perfil solo cambia el aspecto (letra, espaciado, colores). Simplificar, resumir o marcar palabras se hace siempre al pulsar su botón.
 
 ---
@@ -120,7 +120,7 @@ Si CLYAR no está aplicado en la pestaña, «Simplificar página» funciona igua
 
 ### Pasos
 1. Abre el panel y pulsa la tarjeta **Alto Contraste**.
-2. En **1. Esquema de color y contraste**, pestaña «Elegir mis colores». (0.4.10) Es la primera y ya está elegida al entrar: los tres colores se ven sin pulsar nada. «Plantillas y daltonismo» es la segunda pestaña.
+2. En **1. Esquema de color y contraste**, la única sección abierta al entrar (0.4.11: las secciones 2 a 5 salen plegadas), pestaña «Elegir mis colores». (0.4.10) Es la primera y ya está elegida al entrar: los tres colores se ven sin pulsar nada. «Plantillas y daltonismo» es la segunda pestaña.
 3. Cambia «Color de fondo», «Texto principal» o «Enlaces». Puede usar el selector de color o escribir el código en el campo de texto (6 cifras hexadecimales).
 4. Mira la comprobación en vivo y la vista previa.
 5. Si le gusta, pulsa «💾 Guardar mis colores». Si no, «↶ Deshacer» o «↺ Restablecer».
@@ -146,7 +146,7 @@ Si CLYAR no está aplicado en la pestaña, «Simplificar página» funciona igua
 - La vista previa y la página cambian al momento.
 - Guardar: «Colores guardados ✓ Los tienes en «Plantillas y daltonismo», con el nombre «Mi tema».» (`sidepanel/sidepanel.js`)
 - Deshacer: «Último cambio deshecho ↶». Restablecer: «Vista restablecida: la página está como al principio ✓» (o «Ajustes restablecidos ✓» si la página no responde).
-- Los colores elegidos se aplican también a los otros 3 perfiles. El panel lo avisa: «💾 Lo que elijas aquí se guarda solo y se aplica también a Lectura Fácil, Dislexia y Foco TDAH (en la página y en este panel).»
+- Los colores elegidos se aplican también a los otros 3 perfiles. El panel lo avisa: «💾 Se guarda solo y vale para los 4 perfiles.»
 
 ---
 

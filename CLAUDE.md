@@ -208,6 +208,22 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - **Sustituye a «cabecera = solo logo + un botón» de la 0.4.6 · C**, que era decisión del usuario; `test-c.mjs` comprueba ya los tres elementos.
   - Sin `aria-live` (el cambio de perfil ya se anuncia en `#toast`). «Perfil:» solo lo lee el lector de pantalla (`.solo-lector`): escrito, no cabía en una línea a 320 px.
   - Medido a 320 y 420 px en las 5 vistas: cabecera de 61-63 a 83-85 px; contraste del texto 7,6:1 o más; sin desborde; el botón sigue ≥ 44×44. `scroll-margin-top` del resultado, de 76 a 100 px.
+- **D · panel menos cargado** (commit «0.4.11 · D»). Se aplican los 5 cambios: ninguno alarga un panel ni baja un contraste de 4,5:1. H2, H3 y H4 no se tocan.
+  1. Iconos de herramientas y secciones en un solo color neutro; las 4 tarjetas de perfil conservan el suyo.
+  2. Herramientas en una lista con separadores (`.lista`), sin tarjeta por cada una; también dentro de «Más ayudas».
+  3. Dislexia: «Personalizar la lectura» plegado (`personalizarAbierto: false`), con tamaño de letra y regla a la vista (`letraALaVista: true`), como LF y TDAH. **Sustituye a la excepción de Dislexia de la 0.4.10 · 1.4.**
+  4. Alto Contraste: secciones 2-5 en acordeones plegados `con-letra`, `con-bordes`, `con-puntero` y `con-brillo`; la 1 sigue abierta.
+  5. Ayudas más cortas y nota «💾 Se guarda solo y vale para los 4 perfiles.». A 320 px siguen en dos líneas las de los dos resúmenes (media columna), la de «Simplificar selección» (H4) en Dislexia y TDAH, la de la regla (H3) y alguna plegada.
+  - Chips de Dislexia sin jerga: «Letras separadas / sin separar», «Alineado como la página»; fuera «Sin guiones silábicos». Siguen con sigla las etiquetas de las tarjetas de perfil («UNE 153101», «Alto C.»): sin tocar, porque el encargo era dejarlas igual.
+  - Altura del panel en px (`demo/articulo.html`, guía saltada). «Antes» = tras B; «después» incluye los 22 px de C:
+    | Perfil | 320 px | 420 px |
+    |---|---|---|
+    | Lectura Fácil | 1303 → 1255 | 1146 → 1134 |
+    | Dislexia | 3088 → 1920 | 2601 → 1671 |
+    | Foco TDAH | 1430 → 1407 | 1268 → 1263 |
+    | Alto Contraste | 2649 → 1635 | 2227 → 1387 |
+  - Contraste mínimo del texto con todo desplegado: 5,17:1 (LF y TDAH), 5,04:1 (Dislexia) y 8,55:1 (Alto Contraste). Sin desborde.
+  - Capturas: `clyar-pruebas\capturas\k11-<perfil>-<320|420>-{antes,despues}.png` y `k11-hoja-320.png`. Pruebas nuevas en `unit.js` («0.4.11 · D») y `p14-check.mjs` (contraste mínimo y desborde con todo abierto).
 
 ## Versión 0.4.10 (26/12/2026, `manifest.json` 0.4.10) · arreglos tras la evaluación de EcoPantry
 - Plan y orden: ver «Evaluación EcoPantry y plan 0.4.10». Sin permisos nuevos y sin tocar el motor de texto (`ClyarConfig.version` sigue en 12).

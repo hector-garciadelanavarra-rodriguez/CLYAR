@@ -512,14 +512,14 @@ prueba('paridad: los 3 perfiles de lectura tienen los mismos controles y nombres
     }
   }
 });
-prueba('0.4.10 · H2: tamaño de letra y regla a la vista en LF y TDAH; Dislexia igual', () => {
+prueba('0.4.10 · H2: tamaño de letra y regla a la vista en LF y TDAH (0.4.11: también en Dislexia)', () => {
   const V = ctxPanel.ClyarVistas;
   const partes = (html, pref) => {
     const acc = html.slice(html.indexOf(`id="${pref}-personalizar"`), html.indexOf('</details>', html.indexOf(`id="${pref}-personalizar"`)));
     const vista = html.includes(`id="${pref}-a-la-vista"`) ? html.slice(html.indexOf(`id="${pref}-a-la-vista"`), html.indexOf('</section>', html.indexOf(`id="${pref}-a-la-vista"`))) : '';
     return { acc, vista, k: (t) => html.indexOf(t) };
   };
-  for (const [id, pref] of [['lectura', 'lf'], ['tdah', 'td']]) {
+  for (const [id, pref] of [['lectura', 'lf'], ['dislexia', 'dx'], ['tdah', 'td']]) {
     const html = V[id]({}).main;
     const { acc, vista, k } = partes(html, pref);
     for (const a of ['typo.size', 'ruler']) {
@@ -530,10 +530,14 @@ prueba('0.4.10 · H2: tamaño de letra y regla a la vista en LF y TDAH; Dislexia
     cierto(!/id="[a-z]+-personalizar" open/.test(html), `${id}: «Personalizar la lectura» sigue plegado`);
     for (const a of ['typo.font', 'typo.lineHeight', 'regla.color', 'regla.lineas', 'pausas']) cierto(acc.includes(`data-set="${a}"`), `${id}: «${a}» sigue en «Personalizar la lectura»`);
   }
-  const dx = V.dislexia({}).main;
-  const { acc, vista } = partes(dx, 'dx');
-  igual(vista, '', 'Dislexia: sin bloque a la vista');
-  cierto(acc.includes('data-set="typo.size"') && acc.includes('data-set="ruler"') && /id="dx-personalizar" open/.test(dx), 'Dislexia: todo en «Personalizar la lectura», abierto');
+});
+prueba('0.4.11 · D: iconos de un solo color, herramientas en lista y secciones 2-5 de Alto Contraste plegadas', () => {
+  const V = ctxPanel.ClyarVistas;
+  for (const id of ['inicio', 'lectura', 'dislexia', 'tdah', 'contraste']) cierto(!/ico-(azul|verde|naranja|rojo|morado|rosa)|undefined/.test(V[id]({ temasPropios: {} }).main), `${id}: iconos sin color propio`);
+  for (const id of ['lectura', 'dislexia', 'tdah']) cierto((V[id]({}).main.match(/class="lista"/g) || []).length === 2, `${id}: dos listas (arriba y en «Más ayudas»)`);
+  const c = V.contraste({ temasPropios: {} }).main;
+  for (const x of ['con-letra', 'con-bordes', 'con-puntero', 'con-brillo']) cierto(new RegExp(`<details class="acordeon" id="${x}"  ?>`).test(c), `${x} plegada`);
+  cierto(c.indexOf('data-set="contrast.bg"') < c.indexOf('id="con-letra"'), 'la sección 1 (colores) sigue a la vista');
 });
 prueba('0.4.10 · H3: Alto Contraste, «Elegir mis colores» primero y lo secundario plegado', () => {
   const html = ctxPanel.ClyarVistas.contraste({ temasPropios: {} }).main;
