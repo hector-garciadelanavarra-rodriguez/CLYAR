@@ -2,7 +2,7 @@
 
 > **Aviso importante.** Esto es una **autoevaluación previa del equipo**, hecha para preparar la evaluación. **No sustituye a la evaluación heurística de los 3 evaluadores expertos** que exige la Práctica 3. Esos evaluadores deben trabajar por separado, sin ver este documento, y sus resultados se juntan después.
 
-- **Versión revisada**: 0.4.9 (tag `p3-evaluacion-2`, que se crea tras la comprobación en Chrome). La autoevaluación de la 0.4.5 (tag `p3-evaluacion`) se puede ver en ese tag.
+- **Versión revisada**: 0.4.9 (tag `p3-evaluacion-2`, la que usó el equipo evaluador experto), con lo que cambia en la 0.4.10 (tag `p3-usuarios`, la que prueban los usuarios) en «Qué cambió en la 0.4.10». La autoevaluación de la 0.4.5 (tag `p3-evaluacion`) se puede ver en ese tag.
 - **Tareas**: T1 Resumir un texto seleccionado (README, tarea 1), T2 Simplificar una página web completa (README, tarea 3) y T3 Personalizar los colores y el contraste (README, tarea 5). Los pasos y los mensajes están en [`flujos.md`](flujos.md).
 - **Método**: se recorre cada tarea con las 10 heurísticas de Nielsen (1994). Cada problema se basa en el código o en el comportamiento de la versión 0.4.9 (la 0.4.6 más el resumen y el panel de la 0.4.7, los ajustes de la 0.4.8 y los resúmenes por apartados de la 0.4.9). Donde solo se ha visto en el código, se indica.
 - **Severidades**: todas son **propuestas del equipo**. Las marcadas como **PROPUESTA (severidad sin decidir)** las decide el responsable del equipo.
@@ -16,6 +16,15 @@
 | 2 | Menor: prioridad baja |
 | 3 | Mayor: prioridad alta |
 | 4 | Catastrófico: hay que arreglarlo antes de entregar |
+
+## Qué cambió en la 0.4.10 (desde la 0.4.9, tras la evaluación experta)
+La evaluación del equipo experto (14/12/2026) encontró 6 problemas (H1-H6 de la memoria). La 0.4.10 corrige H1-H4; H5 se trata en parte y H6 se deja como recomendación:
+- **H1 · El nombre del periódico desaparecía** con un tema claro (Alto Contraste, o Foco TDAH con los colores compartidos): el logo era una imagen blanca pintada como fondo de la cabecera y quedaba blanco sobre blanco. Ahora esos logos también reciben una placa oscura detrás cuando no se leerían (contraste de 3:1 o más). Problema de visibilidad: heurísticas #1 y #8.
+- **H2 · Colores propios difíciles de encontrar**: en Alto Contraste, «Personalizado (HEX)» es la primera pestaña y ya está elegida al entrar; el color de acento, «Tarjetas de noticia» y «Adaptar colores de la web» van en «Más opciones de color», plegado. La sección 1 pasa de 1104 a 655 px de alto en un panel de 320 px. Esto **resuelve en parte H8-T3** (sección 1 muy cargada) y cambia H6-T3: ahora se ven primero los colores HEX y las plantillas están en la segunda pestaña.
+- **H3 · Letra y regla poco visibles**: en Lectura Fácil y Foco TDAH, «Tamaño de letra» y «Regla de lectura» están a la vista justo bajo las herramientas (antes, dentro de «Personalizar la lectura», plegado). Cada control sale una sola vez. Dislexia no cambia.
+- **H4 · «Resumir selección» y «Simplificar selección» se confundían**: debajo de cada nombre se dice ahora qué se obtiene: «Solo las ideas principales» y «El mismo texto, con frases más fáciles».
+- **H5 · Poco intuitiva al principio**: H2-H4 la mejoran en parte; el resto (mensajes más claros para personas con dificultades) queda como recomendación.
+- **H6 · Resumen completo**: medido en las dos noticias, ocupa el 10,7 % y el 11,8 % de la noticia. No es demasiado largo: en noticias sale casi igual que el resumen corto. Se deja como recomendación (prioridad Media, heurística #2) sin cambiar el motor de resumen.
 
 ## Qué cambió en la 0.4.9 (desde la 0.4.8)
 - **Perfiles**: vuelven las 4 tarjetas de perfil siempre a la vista; la fila «Perfil: … Cambiar ▾» de la 0.4.8 desaparece (y con ella su observación de H8).
@@ -93,7 +102,7 @@
 |---|---|:-:|---|
 | T1 | Hay que recordar que primero se selecciona y después se pulsa. La nota del acordeón y la guía lo dicen, pero la guía solo sale la primera vez (o con «Ver guía de CLYAR»). | 1 | Dejar la nota visible en el propio botón (por ejemplo, desactivado con el texto «Selecciona primero un texto»). |
 | T2 | **PROPUESTA (severidad sin decidir).** Desde la 0.4.6, elegir Lectura Fácil no simplifica la página: el participante tiene que **encontrar** «Simplificar página». En la 0.4.7 es la primera fila de «Herramientas» en Lectura Fácil (en la 0.4.6 era la herramienta 3 de 10, plegada). En la 0.4.5 bastaba con elegir el perfil. ¿La encuentra sin ayuda? | ? | Observarlo en la prueba (tiempo hasta pulsar «Simplificar página», ayudas del moderador). Si cuesta: la guía podría nombrarla en el paso 1. |
-| T3 | Los colores HEX están en una pestaña aparte; las plantillas se ven primero. | 0 | — |
+| T3 | Los colores HEX están en una pestaña aparte; las plantillas se ven primero. (0.4.10: al revés, la pestaña HEX sale primero y elegida, porque al equipo experto le costó encontrarla: H2.) | 0 | — |
 | T1 | **PROPUESTA (0.4.9, severidad sin decidir).** Con la página entera hay dos botones, «📰 Resumen corto» y «📖 Resumen completo», y el completo se abre en una ventana aparte. ¿El participante distingue cuál le sirve para la tarea? ¿Le resulta cómoda la ventana aparte (encontrarla, volver al panel, cerrarla)? | ? | Observarlo en la prueba (qué botón pulsa primero, si se pierde entre ventanas). Si cuesta: el subtítulo de cada botón podría decir cuánto ocupa el resultado. |
 
 ## H7 · Flexibilidad y eficiencia de uso
@@ -109,7 +118,7 @@
 | T1 | La vista de Lectura Fácil (0.4.7) muestra 5 herramientas arriba y 7 plegadas en «Más ayudas», más «Personalizar la lectura». La 0.4.6 quitó la tarjeta de estado y dejó el pie y la tarjeta de anuncios en lo mínimo. En la 0.4.9 vuelven las 4 tarjetas de perfil a la vista (la fila de la 0.4.8 se quitó). | 1 | Vigilar en la prueba si los participantes encuentran «Resumir selección». |
 | T1-T3 | ~~(0.4.8, severidad 1) Para cambiar de perfil hay que pulsar «Cambiar ▾»: las 4 tarjetas no están a la vista con un perfil elegido.~~ **Desaparece en la 0.4.9**: las 4 tarjetas vuelven a estar siempre a la vista. | — | — |
 | T2 | La tarjeta «Idea clave» y el botón «Ver original» se añaden al texto sin taparlo. | 0 | — |
-| T3 | La sección 1 junta muchas cosas: plantillas, HEX, comprobación, aviso de ajuste, vista previa, paleta de acento y dos interruptores. | 2 | Llevar la paleta y los interruptores a un apartado «Más opciones». |
+| T3 | La sección 1 junta muchas cosas: plantillas, HEX, comprobación, aviso de ajuste, vista previa, paleta de acento y dos interruptores. **Resuelto en parte en la 0.4.10**: la paleta y los dos interruptores van en «Más opciones de color», plegado, y la pestaña HEX sale primero. | 2 → 1 (propuesta) | Comprobar con los usuarios si la sección 1 se entiende ahora. |
 
 ## H9 · Ayudar a reconocer, diagnosticar y recuperarse de los errores
 | Tarea | Observación | Sev. | Recomendación |
@@ -125,6 +134,9 @@
 
 ---
 
+## Resumen por severidad (0.4.10)
+Respecto a la 0.4.9: H8-T3 baja de severidad 2 a 1 (propuesta), al quedar resuelto en parte; el resto no cambia. Los problemas H1-H4 del equipo experto no estaban en esta autoevaluación y se corrigieron en la 0.4.10 (ver arriba).
+
 ## Resumen por severidad (0.4.9)
 | Severidad | Nº | Problemas |
 |---|:-:|---|
@@ -136,4 +148,4 @@
 | Resueltas en la 0.4.8 | 1 | H1-T1 resumen del apartado sin las frases largas que cuentan los cambios (en parte: entran 2 de las 3) |
 | Desaparecen | 3 | H1-T2 (contador que no se actualizaba) y H2-T2 (nombre «ARASAAC» en la tarjeta de estado), de la 0.4.5: la tarjeta ya no existe; H8 (0.4.8) perfiles plegados tras «Cambiar ▾»: vuelven las 4 tarjetas en la 0.4.9 |
 
-**Qué hacer con esto**: los problemas se dejan **sin arreglar en la versión que se evalúa** (tag `p3-evaluacion-2`), para no cambiar el prototipo antes de las pruebas. Sirven para contrastarlos con lo que encuentren los evaluadores expertos y los participantes. Lo que se decida corregir irá después, con su propio plan.
+**Qué hacer con esto**: los problemas se dejaron **sin arreglar en la versión que evaluó el equipo experto** (tag `p3-evaluacion-2`), para no cambiar el prototipo antes de esa evaluación. En la 0.4.10 se corrigió lo que encontraron los expertos (H1-H4); el resto de esta tabla sigue igual en la versión de los usuarios (tag `p3-usuarios`). Sirven para contrastarlos con lo que encuentren los evaluadores expertos y los participantes. Lo que se decida corregir irá después, con su propio plan.

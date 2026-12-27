@@ -8,7 +8,7 @@
 </head>
 <body>
   <header class="cabecera">
-    <p><strong>Prueba de usabilidad</strong> · Páginas de ejemplo locales (no usan internet)</p>
+    <p><strong>Prueba de usabilidad</strong> · Dos noticias reales (con internet) y páginas de reserva locales</p>
   </header>
   <main>
     <h1>Tus tareas</h1>
@@ -16,23 +16,55 @@
     <p class="aviso" id="aviso" role="status"></p>
     <p class="ultima" id="ultima"></p>
 
+    <p>Si al abrir una noticia sale un aviso de cookies, decide tú qué hacer con él.</p>
+
     <ol class="tareas">
       <li>
         <h2>Tarea 1</h2>
-        <p>Quieres saber, en pocas líneas, qué cambia en el préstamo digital de la biblioteca. Consigue un resumen de ese apartado sin tener que leerlo entero.</p>
-        <p><a class="ir" href="escenario-1.html">Abrir la noticia de la biblioteca</a></p>
+        <p>Quieres saber, en pocas líneas, cómo le va al sector editorial según la primera parte de la noticia, la que va antes del primer subtítulo. Consigue un resumen de esa parte sin tener que leerla entera.</p>
+        <p><a class="ir" href="https://www.elperiodico.com/es/ocio-y-cultura/20261214/sector-editorial-preve-crecer-3-137464953">Abrir la noticia del sector editorial</a></p>
       </li>
       <li>
         <h2>Tarea 2</h2>
-        <p>La nota sobre las ayudas al transporte te resulta difícil de leer. Haz que toda la nota sea más fácil de leer. Después, comprueba qué decía exactamente el texto original en el párrafo de los requisitos.</p>
-        <p><a class="ir" href="escenario-2.html">Abrir la nota de las ayudas</a></p>
+        <p>La noticia sobre la negociación entre el PP y Vox te resulta difícil de leer. Haz que toda la noticia sea más fácil de leer. Después, comprueba qué decía exactamente el texto original en el párrafo que empieza «El motivo que ha alegado Vox».</p>
+        <p><a class="ir" href="https://www.elmundo.es/espana/2026/12/14/6b203448fdddffd2478b4573.html">Abrir la noticia de la negociación</a></p>
       </li>
       <li>
         <h2>Tarea 3</h2>
-        <p>Tu asociación quiere que leas sus notas con sus colores. Los tienes en el recuadro del final de la nota de las ayudas. Pon esos colores en tu navegador y deja guardada una combinación que se lea bien.</p>
-        <p><a class="ir" href="escenario-2.html#colores">Abrir la nota de las ayudas</a></p>
+        <p>Tu asociación quiere que leas las noticias con sus colores. Los tienes en el recuadro de abajo. Abre la noticia de la tarea 2, pon esos colores en tu navegador y deja guardada una combinación que se lea bien.</p>
+        <aside class="recuadro" id="colores" aria-labelledby="colores-tit">
+          <h3 id="colores-tit">Colores de la asociación</h3>
+          <dl>
+            <dt>Fondo</dt><dd>FFF8E7</dd>
+            <dt>Texto</dt><dd>8A8A8A</dd>
+            <dt>Enlaces</dt><dd>4FA3D9</dd>
+          </dl>
+        </aside>
+        <p><a class="ir" href="https://www.elmundo.es/espana/2026/12/14/6b203448fdddffd2478b4573.html">Abrir la noticia de la negociación</a></p>
       </li>
     </ol>
+
+    <details class="reserva">
+      <summary>Páginas de reserva (solo si te lo indica el moderador)</summary>
+      <p>Páginas de ejemplo locales, sin internet. Se usan si las noticias no se abren o han cambiado.</p>
+      <ol class="tareas">
+        <li>
+          <h2>Tarea 1</h2>
+          <p>Quieres saber, en pocas líneas, qué cambia en el préstamo digital de la biblioteca. Consigue un resumen de ese apartado sin tener que leerlo entero.</p>
+          <p><a class="ir" href="escenario-1.html">Abrir la noticia de la biblioteca</a></p>
+        </li>
+        <li>
+          <h2>Tarea 2</h2>
+          <p>La nota sobre las ayudas al transporte te resulta difícil de leer. Haz que toda la nota sea más fácil de leer. Después, comprueba qué decía exactamente el texto original en el párrafo de los requisitos.</p>
+          <p><a class="ir" href="escenario-2.html">Abrir la nota de las ayudas</a></p>
+        </li>
+        <li>
+          <h2>Tarea 3</h2>
+          <p>Tu asociación quiere que leas sus notas con sus colores. Los tienes en el recuadro del final de la nota de las ayudas. Pon esos colores en tu navegador y deja guardada una combinación que se lea bien.</p>
+          <p><a class="ir" href="escenario-2.html#colores">Abrir la nota de las ayudas</a></p>
+        </li>
+      </ol>
+    </details>
   </main>
   <footer class="pie">
     <span>Para el moderador: entre participante y participante.</span>

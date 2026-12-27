@@ -55,6 +55,13 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 - **Tarjeta «Sin anuncios»**: solo el título y el interruptor. Los huecos se limpian siempre que está encendido (ver «Sin anuncios»); «Permitir anuncios en esta web» está en el menú del botón derecho.
 - **Sin tarjeta de estado**: Lectura Fácil y Foco TDAH ya no tienen la tarjeta «Estado del análisis ARASAAC» (nivel, párrafos adaptados, botón de pictogramas). Al simplificar, el panel avisa «Simplificando la página: los párrafos se adaptan según los lees.» y el botón pasa a «↺ Quitar simplificación». La ventana de pictogramas se abre desde «Pictogramas» (desde la 0.4.7, en «Más ayudas»).
 
+## Arreglos tras la evaluación experta (versión 0.4.10)
+- **Logos de los periódicos visibles con los temas claros**: el nombre de El Periódico es una imagen blanca pintada como fondo de la cabecera; con un tema claro quedaba blanco sobre blanco. Ahora esos logos también llevan detrás una placa clara u oscura cuando no se leerían (3:1 o más). Solo se usa con logos (nombre de archivo o clase con pistas como «negativo», «white» o «logo») en la cabecera. Prueba: `demo/estilos-test.html`, cabecera roja `#cabecera-roja`.
+- **«Resumir selección» y «Simplificar selección» se distinguen**: debajo de cada nombre dice qué se obtiene: «Solo las ideas principales» y «El mismo texto, con frases más fáciles».
+- **Tamaño de letra y regla a la vista**: en Lectura Fácil y Foco TDAH, «Tamaño de letra» y «Regla de lectura» están justo bajo las herramientas, sin desplegar nada. El resto de «Personalizar la lectura» sigue plegado. Dislexia no cambia (esa sección ya sale abierta). Se configura en `lib/config.js` → `vistas.orden.<perfil>.letraALaVista`.
+- **Alto Contraste más corto**: «Personalizado (HEX)» es la primera pestaña y ya está elegida al entrar; el color de acento, «Tarjetas de noticia» y «Adaptar colores de la web» van en «Más opciones de color», plegado. La sección 1 pasa de 1104 a 655 px de alto en un panel de 320 px.
+- **Resumen completo en noticias** (medido, sin cambios): en las dos noticias de la evaluación ocupa el 10,7 % y el 11,8 % del texto, y sale casi igual que el resumen corto (una frase por apartado). Queda como recomendación.
+
 ## Resúmenes por apartados y resumen completo (versión 0.4.9)
 - **Sin referencias**: al resumir una página se dejan fuera las referencias y notas («Consultado el…», «↑ …»), los apartados «Referencias», «Notas», «Bibliografía», «Enlaces externos», «Véase también» y «Fuentes», las fichas, el índice, los cuadros de navegación y los avisos del sitio. El texto va sin las llamadas «[1]» ni «[editar]». Prueba: `demo/referencias-test.html`.
 - **Frases enteras**: el corte de frases ya no se para en abreviaturas ni iniciales («Sr.», «art.», «p. ej.», «Real Madrid C. F.», «EE. UU.», «a. C.», «J. R. R. Tolkien»). Límite conocido: «… del grupo B. Courtois…» no se corta.
@@ -131,16 +138,17 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 Siempre: **↺ Restablecer vista** deja la página exactamente como estaba, y cada párrafo adaptado tiene su botón **Ver original**.
 
 ## Evaluación de usabilidad (Práctica 3)
-- **Versión evaluada**: 0.4.9, que se congela con el tag de git `p3-evaluacion-2` cuando el equipo la haya comprobado en su Chrome. El tag `p3-evaluacion` (0.4.5) se queda como registro y no se mueve. Si un participante usa otra versión, el informe lo indica. Qué hace y qué no: `docs/p3/alcance-version.md`.
+- **Versiones**: el equipo evaluador experto usó la 0.4.9 (tag `p3-evaluacion-2`, 14/12/2026). Los usuarios prueban la **0.4.10**, que corrige lo que encontraron los expertos y se congela con el tag `p3-usuarios` cuando el equipo la haya comprobado en su Chrome. El tag `p3-evaluacion` (0.4.5) se queda como registro. Ningún tag se mueve. Si un participante usa otra versión, el informe lo indica. Qué hace y qué no: `docs/p3/alcance-version.md`.
 - **3 tareas críticas**:
   - T1 Resumir un texto seleccionado (tarea 1 de la tabla de arriba);
   - T2 Simplificar una página web completa (tarea 3);
   - T3 Personalizar los colores y el contraste (tarea 5).
 
   Pasos, pantallas, validación y mensajes en `docs/p3/flujos.md`. Autoevaluación previa con las heurísticas de Nielsen en `docs/p3/autoevaluacion-heuristicas.md` (no sustituye a los 3 evaluadores expertos).
-- **Escenarios locales** (sin internet), **siempre por HTTP local y nunca como `file://`**:
+- **Noticias reales** (0.4.10): las tareas se hacen con las dos noticias que usó el equipo experto (T1 en El Periódico; T2 y T3 en El Mundo), enlazadas desde la hoja de tareas. El aviso de cookies lo decide siempre el participante.
+- **Escenarios locales de reserva** (sin internet), **siempre por HTTP local y nunca como `file://`**:
   - arranca el servidor desde la carpeta del proyecto con `& "$env:LOCALAPPDATA\clyar-node\node-v26.13.1-win-x64\node.exe" usabilidad\servir.js`;
-  - abre `http://localhost:8080/demo/usabilidad/`. Es la hoja de tareas del participante y no nombra botones;
+  - abre `http://localhost:8080/demo/usabilidad/`. Es la hoja de tareas del participante y no nombra botones; las páginas de reserva están plegadas al final;
   - los escenarios provocan de forma natural los mensajes de validación: selección muy corta (un pie de foto o un titular), código de color sin «#» y colores con poco contraste.
 
   Detalles en `usabilidad/guia-moderador.md`.

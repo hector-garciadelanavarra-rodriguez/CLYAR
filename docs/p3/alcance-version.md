@@ -1,8 +1,8 @@
 # CLYAR · Alcance de la versión que se evalúa (Práctica 3)
 
-- **Versión**: 0.4.9 (`manifest.json`).
-- **Tag de git `p3-evaluacion-2`**: las sesiones con participantes se hacen con la extensión de ese tag. Para volver a ella: `git checkout p3-evaluacion-2`.
-  - El tag se crea cuando el equipo haya comprobado la versión final en su Chrome (cabecera, pie, «Sin anuncios», ajustes guardados de antes, letras capitulares, de la 0.4.7 el resumen por perfil y el panel común, de la 0.4.8 el resultado arriba y ligado a su página y los iconos de Wikipedia, de la 0.4.9 las 4 tarjetas de perfil, el resumen sin referencias y por apartados, la ventana del resumen completo y «Opciones de la página»). Hasta entonces, la versión es la de `main` en el commit «0.4.9 · cierre».
+- **Versión de los usuarios**: 0.4.10 (`manifest.json`), con el tag de git **`p3-usuarios`**. Las sesiones con usuarios se hacen con la extensión de ese tag. Para volver a ella: `git checkout p3-usuarios`.
+  - El tag se crea cuando el equipo haya comprobado la 0.4.10 en su Chrome: el nombre del periódico visible con los temas claros (El Periódico), los subtítulos de «Resumir selección» y «Simplificar selección», el tamaño de letra y la regla a la vista en Lectura Fácil y Foco TDAH, y «Personalizado (HEX)» primero en Alto Contraste. Hasta entonces, la versión es la de `main` en el commit «0.4.10 · 1.6 regresiones y docs».
+- **Versión del equipo evaluador experto**: 0.4.9, tag **`p3-evaluacion-2`** (14/12/2026). La memoria indica la versión de cada participante.
   - **`p3-evaluacion` queda como registro de la 0.4.5** y no se mueve. Sus materiales (flujos y autoevaluación de la 0.4.5) se pueden ver en ese tag.
   - **Si algún participante usara otra versión**, el informe indica la versión de cada uno (ver `usabilidad/plantilla-informe.md`).
   - La Etapa 3 (0.5.0) se hará en una rama aparte, `etapa-3`, y no toca ni `main` ni los tags.
@@ -10,7 +10,7 @@
   - T1 Resumir un texto seleccionado (README, tarea 1);
   - T2 Simplificar una página web completa (README, tarea 3);
   - T3 Personalizar los colores y el contraste (README, tarea 5).
-- **Dónde**: los escenarios locales de `demo/usabilidad/`, en Chrome de escritorio con la extensión cargada. Los textos de los escenarios, la encuesta, la calculadora SUS y la plantilla de observación son los mismos que con la 0.4.5.
+- **Dónde**: en Chrome de escritorio con la extensión cargada, con **las dos noticias reales** que usó el equipo experto (T1 en N1, El Periódico; T2 y T3 en N2, El Mundo). Los escenarios locales de `demo/usabilidad/` quedan de reserva, si una noticia no se abre o ha cambiado (ver `usabilidad/guia-moderador.md`). La encuesta, la calculadora SUS y la plantilla de observación son las mismas que con la 0.4.5.
 
 ## Qué hace esta versión
 - **Panel lateral** con 4 perfiles: Lectura Fácil, Dislexia, Foco TDAH y Alto Contraste.
@@ -21,6 +21,7 @@
   - Las 4 tarjetas de perfil están siempre a la vista; pulsar la del perfil activo lo cierra. (La fila «Perfil: … Cambiar ▾» de la 0.4.8 se quitó en la 0.4.9.)
   - (0.4.8) Los resultados salen arriba de las herramientas, con «✕ Cerrar resultado»; cada resultado recuerda su página (se oculta en otra pestaña y se borra si la pestaña navega). «Sin anuncios» y «Cuándo se aplica CLYAR» van al final; desde la 0.4.9, juntos bajo el título «Opciones de la página», en las 5 vistas.
   - (0.4.9) «Resumir toda la página» pasa a ser una fila con dos botones: «📰 Resumen corto» (idea principal y puntos, en el panel) y «📖 Resumen completo» (un párrafo por apartado, en una ventana aparte).
+  - (0.4.10) Debajo de «Resumir selección» dice «Solo las ideas principales», y debajo de «Simplificar selección», «El mismo texto, con frases más fáciles». En Lectura Fácil y Foco TDAH, «Tamaño de letra» y «Regla de lectura» están a la vista bajo las herramientas.
 - **A petición, y nada se hace solo**: CLYAR no cambia ninguna página hasta que se pide en esa pestaña, desde el panel, el menú contextual o el atajo Alt+Mayús+L. Elegir un perfil solo cambia el aspecto; simplificar, resumir o marcar palabras se hace al pulsar su botón, y el mismo botón lo quita. Quitar CLYAR deja la página como estaba.
 - **T1 · Resumir la selección**, desde el panel o con el menú contextual:
   - resumen extractivo con la idea principal, los puntos y los datos importantes: solo frases del texto (como mucho sin un paréntesis o un inciso inicial), de 3 a 5 puntos en Lectura Fácil y Dislexia y 3 en Foco TDAH, sin repetir la idea y sin frases de más de 30 palabras, con una excepción (0.4.8): si con ese límite no se llega al mínimo de puntos del perfil, sube a 45 solo para los puntos;
@@ -37,7 +38,8 @@
   - «Ver original» por párrafo y tarjeta «Idea clave»;
   - aviso en las páginas donde CLYAR no puede actuar.
 - **T3 · Colores y contraste**:
-  - plantillas, incluidas tres de daltonismo, y colores propios en HEX;
+  - colores propios en HEX (desde la 0.4.10, la primera pestaña y ya elegida) y plantillas, incluidas tres de daltonismo; color de acento, «Tarjetas de noticia» y «Adaptar colores de la web» en «Más opciones de color», plegado;
+  - (0.4.10) los logos pintados como imagen de fondo (como el de El Periódico) reciben una placa detrás si con el tema no se leerían;
   - comprobación WCAG 2.2 en vivo y vista previa;
   - corrección automática del tono cuando un color no se leería;
   - «Guardar configuración» (crea «Mi tema»), «Deshacer» y «Restablecer»;
@@ -57,13 +59,19 @@
   - el mínimo de palabras es distinto en la página (8) y en el panel (12);
   - «Guardar configuración» sustituye sin aviso el «Mi tema» anterior;
   - el error de HEX es un aviso temporal;
-  - la sección 1 de Alto Contraste está muy cargada;
+  - la sección 1 de Alto Contraste está muy cargada (**resuelto en parte en la 0.4.10**: lo secundario va plegado en «Más opciones de color»);
   - sin la tarjeta de estado, no hay señal de cuándo está adaptada toda la página, y el motivo de «— No disponible» solo se lee al pulsar;
   - la guía solo se vuelve a ver desde el menú del icono;
   - ~~(0.4.8) con un perfil elegido, las tarjetas de perfil quedan plegadas tras «Cambiar ▾» (severidad 1)~~: **desaparece en la 0.4.9** (vuelven las 4 tarjetas a la vista);
   - **límite conocido de T1** (0.4.8): en el escenario 1, con el apartado entero de «Préstamo digital», la frase de los audiolibros y revistas (36 palabras) no entra en el resumen: no tiene cifras ni nombres y vale menos que las otras. Se deja así (decisión del 08/12/2026);
+  - **límite conocido del resumen completo** (0.4.10, H6 del equipo experto): en noticias de 700-850 palabras ocupa el 10,7-11,8 % de la noticia y sale casi igual que el resumen corto (un párrafo de una frase por apartado). No se cambia el motor de resumen antes de las pruebas; queda como recomendación de prioridad Media;
   - **a observar** (severidad sin decidir): si los participantes encuentran «Simplificar página», ahora que el perfil no simplifica solo; y en T1 (0.4.7), si entienden «Este texto ya es corto» y si el resumen del apartado, sin sus frases más largas, les basta; (0.4.9) si distinguen «📰 Resumen corto» de «📖 Resumen completo» y si la ventana aparte les resulta cómoda.
 - **Ya no aplican** (eran de la 0.4.5): el contador «Párrafos adaptados» que no se actualizaba y el nombre «Estado del análisis ARASAAC» de la tarjeta de estado. La tarjeta ya no existe.
+
+## Comprobado antes de congelar (27/12/2026, versión 0.4.10)
+- `node tests/unit.js`: 51 de 51 (incluye que cada ajuste sale una sola vez en cada perfil, la letra y la regla a la vista en Lectura Fácil y Foco TDAH, «Personalizado (HEX)» primero y «Más opciones de color» plegado, 0 palabras prohibidas y 0 datos personales); `contrastes.js` sin fallos; `colores.js` 13 de 13.
+- Con CDP (Chrome for Testing), versión 0.4.10: las 3 tareas en los escenarios de reserva con 0 fallos (30 comprobaciones; la hoja de tareas no hace peticiones fuera del servidor local); panel de los 4 perfiles a 320 y 420 px sin desborde y con controles de 24 px o más (85, y 39 de los cambios de esta versión); logo de El Periódico con placa oscura en los temas claros y sin placa en los oscuros, y 0 placas nuevas en marca.com, elmundo.es y Wikipedia con los 8 temas; estilos calculados de las demos iguales a la 0.4.9 salvo la placa del logo de prueba nuevo (21 casos, 1568 elementos, 1 diferencia).
+- **No comprobado**: la 0.4.10 en el Chrome del equipo (se hace antes de crear el tag `p3-usuarios`) y las tareas con las noticias reales hechas por una persona.
 
 ## Comprobado antes de congelar (09/12/2026, versión 0.4.9)
 - `node tests/unit.js`: 48 de 48 (4 tarjetas de perfil, abreviaturas, título sin el sitio, resumen por apartados, resumen completo, «Opciones de la página», 0 palabras prohibidas y 0 datos personales); `contrastes.js` sin fallos; `colores.js` 13 de 13.

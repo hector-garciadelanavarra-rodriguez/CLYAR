@@ -1,6 +1,6 @@
 # CLYAR · Flujos de las 3 tareas críticas (Práctica 3)
 
-Versión evaluada: **0.4.9** (tag `p3-evaluacion-2`, que se crea tras la comprobación en Chrome). Las tres tareas salen de la tabla «Cómo probar las 9 tareas críticas» del `README.md` y de las «Pantallas de flujo crítico» de `docs/justificacion-pantallas.md`. El equipo las confirmó el 03/12/2026. La versión 0.4.5 (tag `p3-evaluacion`) se queda como registro; qué cambió está en [`autoevaluacion-heuristicas.md`](autoevaluacion-heuristicas.md).
+Versión que prueban los usuarios: **0.4.10** (tag `p3-usuarios`, que se crea tras la comprobación en Chrome). El equipo evaluador experto usó la **0.4.9** (tag `p3-evaluacion-2`); la 0.4.10 corrige lo que encontró (H1-H4, ver [`autoevaluacion-heuristicas.md`](autoevaluacion-heuristicas.md)). Desde la 0.4.10 las tareas se hacen con las dos noticias reales que usó el equipo experto (T1 en N1, El Periódico; T2 y T3 en N2, El Mundo), con los escenarios locales de `demo/usabilidad/` de reserva. Las tres tareas salen de la tabla «Cómo probar las 9 tareas críticas» del `README.md` y de las «Pantallas de flujo crítico» de `docs/justificacion-pantallas.md`. El equipo las confirmó el 03/12/2026. La versión 0.4.5 (tag `p3-evaluacion`) se queda como registro; qué cambió está en [`autoevaluacion-heuristicas.md`](autoevaluacion-heuristicas.md).
 
 | P3 | Tarea | Número en el README | Perfil donde se prueba |
 |---|---|---|---|
@@ -8,7 +8,7 @@ Versión evaluada: **0.4.9** (tag `p3-evaluacion-2`, que se crea tras la comprob
 | **T2** | Simplificar una página web completa | tarea 3 | Lectura Fácil |
 | **T3** | Personalizar los colores y el contraste | tarea 5 | Alto Contraste |
 
-Los mensajes de esta página se han copiado del código de la versión 0.4.9 (se indica dónde). Ninguno es inventado. En el panel, los avisos breves salen en una zona `role="status"` con `aria-live="polite"` (`#toast`): los de éxito duran 3,5 s y los de error, 6 s.
+Los mensajes de esta página se han copiado del código de la versión 0.4.10 (se indica dónde; `sidepanel/sidepanel.js` no cambió desde la 0.4.9). Ninguno es inventado. En el panel, los avisos breves salen en una zona `role="status"` con `aria-live="polite"` (`#toast`): los de éxito duran 3,5 s y los de error, 6 s.
 
 **Pantallas que comparten las tres tareas**
 - **Panel lateral** (`sidepanel/`):
@@ -18,7 +18,7 @@ Los mensajes de esta página se han copiado del código de la versión 0.4.9 (se
   - pie: en Lectura Fácil, Dislexia y Foco TDAH, «↺ Restablecer vista» y la etiqueta «🔒 En tu equipo»; en Alto Contraste, solo la etiqueta;
   - la primera vez que se abre cada perfil sale una guía de 4 pasos con «Siguiente» y «Saltar tutorial». Se vuelve a ver con «Ver guía de CLYAR» (botón derecho sobre el icono de CLYAR).
 - **Página web**: el artículo que se lee, con lo que CLYAR le añade (párrafos adaptados, tarjetas de resultado).
-- **Mismo panel en Lectura Fácil, Dislexia y Foco TDAH** (0.4.7): las mismas 12 herramientas con los mismos nombres; cada perfil pone arriba las suyas («Herramientas») y el resto va plegado en «Más ayudas». La letra, la regla, el Modo Teatro y el aviso de descanso están en «Personalizar la lectura», igual en los 3.
+- **Mismo panel en Lectura Fácil, Dislexia y Foco TDAH** (0.4.7): las mismas 12 herramientas con los mismos nombres; cada perfil pone arriba las suyas («Herramientas») y el resto va plegado en «Más ayudas». La letra, la regla, el Modo Teatro y el aviso de descanso están en «Personalizar la lectura», igual en los 3. (0.4.10) En Lectura Fácil y Foco TDAH, «Tamaño de letra» y «Regla de lectura» salen de esa sección y quedan a la vista justo bajo las herramientas; el resto sigue plegado. En Dislexia, «Personalizar la lectura» sale abierta con todo dentro, como antes.
 - **Nada se hace solo** (0.4.6): elegir un perfil solo cambia el aspecto (letra, espaciado, colores). Simplificar, resumir o marcar palabras se hace siempre al pulsar su botón.
 
 ---
@@ -32,7 +32,7 @@ Los mensajes de esta página se han copiado del código de la versión 0.4.9 (se
    - Mensaje: «Perfil «Lectura Fácil» activado» (`sidepanel/sidepanel.js:471`). La página no se simplifica: solo cambia la letra.
 2. En la página, selecciona con el ratón uno o varios párrafos.
 3. Hay dos caminos:
-   - **Panel**: «Herramientas» → **«Resumir selección»** (tercera de Lectura Fácil; en Dislexia y Foco TDAH, también entre las de arriba).
+   - **Panel**: «Herramientas» → **«Resumir selección»** (tercera de Lectura Fácil; en Dislexia y Foco TDAH, también entre las de arriba). (0.4.10) Debajo del nombre dice «Solo las ideas principales»; el botón de al lado, «Simplificar selección», dice «El mismo texto, con frases más fáciles» (antes decían «Selecciona un texto en la página y pulsa aquí» y «Pasa a Lectura Fácil el texto seleccionado», y se confundían: H4).
    - **Página**: botón derecho sobre la selección → «Resumir con CLYAR».
 4. Lee el resultado. Desde ahí puede copiarlo, escucharlo, cerrarlo o, en la página, ver el original.
 
@@ -120,13 +120,13 @@ Si CLYAR no está aplicado en la pestaña, «Simplificar página» funciona igua
 
 ### Pasos
 1. Abre el panel y pulsa la tarjeta **Alto Contraste**.
-2. En **1. Esquema de color y contraste**, pestaña «Personalizado (HEX)».
+2. En **1. Esquema de color y contraste**, pestaña «Personalizado (HEX)». (0.4.10) Es la primera y ya está elegida al entrar: los tres colores se ven sin pulsar nada. «Plantillas y daltonismo» es la segunda pestaña.
 3. Cambia «Color de fondo», «Texto principal» o «Hipervínculos». Puede usar el selector de color o escribir el código en el campo de texto (6 cifras hexadecimales).
 4. Mira la comprobación en vivo y la vista previa.
 5. Si le gusta, pulsa «💾 Guardar configuración en el navegador». Si no, «↶ Deshacer» o «↺ Restablecer».
 
 ### Pantallas
-- Panel → vista de Alto Contraste → sección 1: pestañas «Plantillas y daltonismo» / «Personalizado (HEX)», comprobación `#con-check` (`aria-live="polite"`), aviso de ajuste `#con-ajuste` (`aria-live="polite"`) y vista previa `#con-preview`.
+- Panel → vista de Alto Contraste → sección 1: pestañas «Personalizado (HEX)» / «Plantillas y daltonismo» (en este orden desde la 0.4.10), comprobación `#con-check` (`aria-live="polite"`), aviso de ajuste `#con-ajuste` (`aria-live="polite"`) y vista previa `#con-preview`. (0.4.10) Color de acento, «Tarjetas de noticia» y «Adaptar colores de la web» van en «Más opciones de color» (`#con-mas-color`), plegado.
 - Página: se repinta con los colores elegidos.
 
 ### Validación
@@ -166,6 +166,11 @@ Si CLYAR no está aplicado en la pestaña, «Simplificar página» funciona igua
 - `p3-escenarios.mjs`: 30 comprobaciones, 0 fallos (T1 con el título nuevo «Resumen de tu selección en «…»»).
 - Panel (`c-panel.mjs`, 85 comprobaciones): Lectura Fácil, Dislexia, Foco TDAH y Alto Contraste a 320 y 420 px con la fila «Perfil: … Cambiar ▾», la lista plegada, sin desborde, «Cambiar», «✕ Cerrar resultado» y «Pausar» de 44 px; con teclado, Enter en «Cambiar» abre la lista con el foco en la tarjeta activa y Escape la pliega; el resumen sale arriba, el foco va a su título y al cerrarlo vuelve a «Resumir toda la página»; tras un clic, «Pausar» no pinta el anillo de foco, y con el teclado sí.
 - Resultado ligado a su página (`b-origen.mjs`, 12): se oculta en otra pestaña y vuelve al regresar; se borra si la pestaña navega; «Ir al texto» no actúa en otra página.
+
+## Comprobado con CDP (Chrome for Testing, 27/12/2026, versión 0.4.10)
+- `p3-escenarios.mjs`: 30 comprobaciones, 0 fallos (escenarios de reserva; la hoja de tareas nueva, con las dos noticias, no hace peticiones fuera del servidor local).
+- Panel (`c-panel.mjs` 85, `p6-panel.mjs` 24, `p14-check.mjs` 39): a 320 y 420 px, sin desborde y con controles de 24 px o más; «Tamaño de letra» y «Regla de lectura» a la vista en Lectura Fácil y Foco TDAH, cada uno una sola vez, y al pulsarlos se guardan y la regla sale en la página; en Alto Contraste, los tres colores HEX a la vista al entrar; la pestaña «Plantillas», la paleta y «Tarjetas de noticia» dentro de «Más opciones de color» funcionan.
+- No se ha hecho con CDP ninguna tarea en las noticias reales: el aviso de cookies no se toca en nombre de nadie y el contenido puede cambiar. Lo hacen las personas en la prueba.
 
 ## Comprobado con CDP (Chrome for Testing, 09/12/2026, versión 0.4.9)
 - `p3-escenarios.mjs`: 30 comprobaciones, 0 fallos (las 3 tareas con sus mensajes, 0 peticiones fuera del servidor local, reinicio de 3 pasos con el escenario 2 idéntico).
