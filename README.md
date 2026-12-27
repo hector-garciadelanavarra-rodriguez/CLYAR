@@ -140,7 +140,7 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 Siempre: **↺ Restablecer vista** deja la página exactamente como estaba, y cada párrafo adaptado tiene su botón **Ver original**.
 
 ## Evaluación de usabilidad (Práctica 3)
-- **Versiones**: el equipo evaluador experto usó la 0.4.9 (tag `p3-evaluacion-2`, 14/12/2026). Los usuarios prueban la **0.4.10**, que corrige lo que encontraron los expertos y se congela con el tag `p3-usuarios` cuando el equipo la haya comprobado en su Chrome. El tag `p3-evaluacion` (0.4.5) se queda como registro. Ningún tag se mueve. Si un participante usa otra versión, el informe lo indica. Qué hace y qué no: `docs/p3/alcance-version.md`.
+- **Versiones**: el equipo evaluador experto usó la 0.4.9 (tag `p3-evaluacion-2`, 14/12/2026). Los usuarios prueban la **0.4.10**, que corrige lo que encontraron los expertos y está congelada con el tag `p3-usuarios`, comprobada por el equipo en su Chrome. El tag `p3-evaluacion` (0.4.5) se queda como registro. Ningún tag se mueve. Si un participante usa otra versión, el informe lo indica. Qué hace y qué no: `docs/p3/alcance-version.md`.
 - **3 tareas críticas**:
   - T1 Resumir un texto seleccionado (tarea 1 de la tabla de arriba);
   - T2 Simplificar una página web completa (tarea 3);

@@ -1,7 +1,7 @@
 # CLYAR · Alcance de la versión que se evalúa (Práctica 3)
 
 - **Versión de los usuarios**: 0.4.10 (`manifest.json`), con el tag de git **`p3-usuarios`**. Las sesiones con usuarios se hacen con la extensión de ese tag. Para volver a ella: `git checkout p3-usuarios`.
-  - El tag se crea cuando el equipo haya comprobado la 0.4.10 en su Chrome: el nombre del periódico visible con los temas claros (El Periódico), los subtítulos de «Resumir selección» y «Simplificar selección», el tamaño de letra y la regla a la vista en Lectura Fácil y Foco TDAH, «Personalizado (HEX)» primero en Alto Contraste, los errores de color junto a su campo y la pregunta antes de sustituir «Mi tema». Hasta entonces, la versión es la de `main` en el commit «0.4.10 · cierre».
+  - El tag se creó el 27/12/2026, después de que el equipo comprobara la 0.4.10 en su Chrome: el nombre del periódico visible con los temas claros (El Periódico), los subtítulos de «Resumir selección» y «Simplificar selección», el tamaño de letra y la regla a la vista en Lectura Fácil y Foco TDAH, «Personalizado (HEX)» primero en Alto Contraste, los errores de color junto a su campo y la pregunta antes de sustituir «Mi tema». Es el commit `51971b6` («0.4.10 · cierre»).
 - **Versión del equipo evaluador experto**: 0.4.9, tag **`p3-evaluacion-2`** (14/12/2026). La memoria indica la versión de cada participante.
   - **`p3-evaluacion` queda como registro de la 0.4.5** y no se mueve. Sus materiales (flujos y autoevaluación de la 0.4.5) se pueden ver en ese tag.
   - **Si algún participante usara otra versión**, el informe indica la versión de cada uno (ver `usabilidad/plantilla-informe.md`).
@@ -71,7 +71,7 @@
 - `node tests/unit.js`: todas correctas (incluye que cada ajuste sale una sola vez en cada perfil, la letra y la regla a la vista en Lectura Fácil y Foco TDAH, «Personalizado (HEX)» primero y «Más opciones de color» plegado, 0 palabras prohibidas y 0 datos personales); `contrastes.js` sin fallos; `colores.js` 13 de 13.
 - Con CDP (Chrome for Testing), versión 0.4.10: las 3 tareas en los escenarios de reserva con 0 fallos (30 comprobaciones; la hoja de tareas no hace peticiones fuera del servidor local); panel de los 4 perfiles a 320 y 420 px sin desborde y con controles de 24 px o más (85, y 39 de los cambios de esta versión); logo de El Periódico con placa oscura en los temas claros y sin placa en los oscuros, y 0 placas nuevas en marca.com, elmundo.es y Wikipedia con los 8 temas; estilos calculados de las demos iguales a la 0.4.9 salvo la placa del logo de prueba nuevo (21 casos, 1568 elementos, 1 diferencia).
 - Errores de color y «Mi tema» (0.4.10 · 1.8): 22 comprobaciones a 320 px y 22 a 420 px, con teclado, sin fallos.
-- **No comprobado**: la 0.4.10 en el Chrome del equipo (se hace antes de crear el tag `p3-usuarios`) y las tareas con las noticias reales hechas por una persona.
+- **No comprobado**: las tareas con las noticias reales hechas por una persona.
 
 ## Comprobado antes de congelar (09/12/2026, versión 0.4.9)
 - `node tests/unit.js`: 48 de 48 (4 tarjetas de perfil, abreviaturas, título sin el sitio, resumen por apartados, resumen completo, «Opciones de la página», 0 palabras prohibidas y 0 datos personales); `contrastes.js` sin fallos; `colores.js` 13 de 13.
