@@ -171,6 +171,40 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - **La medida cambia** (`tests/resumen.js`, `medirCompleto`): un dato quitado de una frase ya no cuenta como perdido si sale en otra del mismo resumen. Eran falsas alarmas («El Niño» en el 26, «Tudela» en el 31). El margen de longitud de `unit.js` pasa de 8-25 % a 8-30 %, y la columna de `RESUMEN.md`, a «En 10-30 %».
   - Corpus: `34_general_noticia_larga.txt` (ficticia, 761 palabras): completo 144 palabras (18,9 %), corto 69 / 79 / 53. Prueba nueva en `unit.js` (54/54). `REVISION_MANUAL.md` regenerado, con 6 textos y sin puntuar (tampoco lo estaba). `r-ventana` 0 fallos.
 
+- **B · mensajes claros (H5)** (commit «0.4.11 · B»):
+  - Regla: qué ha pasado y qué hacer, sin tecnicismos. Los errores escritos por CLYAR llevan la marca `claro` (`aviso()` en `sidepanel.js`); cualquier otro (fallos internos de Chrome) sale como `FALLO`: «Algo ha fallado. Recarga la página y prueba otra vez.» (`explicar()`; en `content.js`, en `alMensaje`).
+  - `lib/config.js` → `seleccion: { minResumir: 12, minSimplificar: 8 }`, para el menú y el panel. Fuera de la huella. **Cambia**: resumir desde el menú pide 12 palabras (antes 8) y «Simplificar selección» del panel pide 8 (antes no tenía mínimo).
+  - Mismos ids y `data-accion`. Los mensajes que ya eran claros no se tocan («Simplificando la página…», «✗ Se lee mal sobre este fondo…»). `demo/usabilidad/index.html` no citaba ningún texto cambiado.
+  - Los docs de `docs/p3/flujos.md` citan el archivo sin número de línea (se quedaban viejos en cada versión).
+
+  | Dónde | Antes | Después |
+  |---|---|---|
+  | Panel, ventanas: página que no se puede leer | «Esta página no es apta: … páginas internas de Chrome…» / «Página no apta» | «CLYAR no puede leer esta página. Abre una noticia o un artículo y prueba ahí.» |
+  | Cualquier fallo interno | El error de Chrome tal cual | «Algo ha fallado. Recarga la página y prueba otra vez.» |
+  | Menú, resumir una selección corta | «…muy corto para simplificarlo.» | «⚠️ El texto es muy corto para resumirlo.» + «Selecciona un párrafo entero y prueba otra vez.» |
+  | Panel, selección corta | «…para resumirlo («…»). Selecciona al menos un párrafo.» | «…para resumirlo: «…». Selecciona un párrafo entero y prueba otra vez.» (y su versión para simplificar) |
+  | Panel, sin selección | «Primero selecciona con el ratón el texto que quieres resumir en la página.» | «Primero selecciona en la página, con el ratón, el texto que quieres resumir. Después pulsa otra vez el botón.» |
+  | Panel, texto corto | «…leyéndolo entero. El resumen solo dejaría fuera una o dos frases.» | «Este texto ya es corto: se entiende mejor leyéndolo entero.» (igual en los 3 sitios) |
+  | Resumen con pocos puntos | «Este texto tiene frases muy largas: el resumen solo recoge las que se pueden leer de un vistazo.» | «El resumen tiene pocos puntos porque muchas frases del texto son muy largas.» |
+  | Página con poco texto | «No hay texto para analizar…» / «no tiene texto suficiente…» | «Esta página tiene muy poco texto… Abre una noticia o un artículo.» |
+  | Resultado de otra página | «Este resultado es de otra página («…»).» | «Este resultado es de otra página: «…». Vuelve a ella para ir al texto.» |
+  | Alto Contraste, pestaña | «Personalizado (HEX)» | «Elegir mis colores» |
+  | Alto Contraste, comprobación | «✓ Cumple / ✗ No cumple WCAG 2.2 · Texto 7.1:1 (AAA)…» | «✓ Se lee bien / ✗ Se lee mal» + en pequeño «(WCAG 2.2, 4,5:1) · Texto 7,1:1 · Enlaces 5,2:1» |
+  | Alto Contraste, etiqueta | «WCAG AAA / WCAG AA / Sin nivel» | «Se lee muy bien / Se lee bien / Se lee mal» |
+  | Código de color sin «#» | «✗ Color no válido: falta «#» delante. Escribe #…» | «✗ A este código de color le falta «#» delante. Escribe #…» |
+  | Código de color mal escrito | «✗ Color no válido. Escribe 6 cifras hexadecimales, por ejemplo #1A2B3C.» | «✗ Este código de color no vale. Escribe # y 6 números o letras de la A a la F, por ejemplo #1A2B3C.» |
+  | Color de los enlaces | «Hipervínculos» | «Enlaces» |
+  | Guardar colores | «💾 Guardar configuración en el navegador» → «Configuración guardada en el navegador ✓…» | «💾 Guardar mis colores» → «Colores guardados ✓ Los tienes en «Plantillas y daltonismo», con el nombre «Mi tema».» |
+  | Dislexia, tarjeta de estado | «Perfil Dislexia Friendly en curso» | «Tu letra ahora» |
+  | Quitar CLYAR de la pestaña | «CLYAR quitado de esta pestaña: … su aspecto original» | «CLYAR en pausa en esta pestaña: la página vuelve a verse como antes» |
+  | Sin anuncios | «…huecos de anuncios ocultos… Para no descargarlos, recarga las páginas abiertas.» | «Anuncios ocultos en todas las páginas. Si aún ves alguno, recarga la página.» |
+  | Copiar | «Copiado al portapapeles ✓» | «Copiado ✓ Ya puedes pegarlo donde quieras.» |
+  | Archivos | «Formatos admitidos…», «¿es un PDF escaneado como imagen?», «No se pudo leer el archivo: (error)» | «Usa un archivo PDF, TXT o MD…», «Puede ser un documento escaneado, que es una foto…», «Puede estar dañado o tener contraseña…» |
+  | Sin sitio para guardar | «El almacenamiento está lleno…» | «No queda sitio para guardar más resúmenes. Borra alguno de la lista y prueba otra vez.» |
+  | Voz | «No hay ninguna voz en español instalada… voces locales…» | «Tu ordenador no tiene ninguna voz en español. Puedes instalar una en…» |
+  | Pictogramas | «CLYAR no está aplicado en esta pestaña.», «ARASAAC no ha devuelto pictogramas…» | «CLYAR no está activo en esta pestaña. Pulsa «▶ Usar aquí»…», «No hay pictogramas para las palabras de esta página. Busca otra palabra arriba.» |
+  | Versión nueva | «↻ Recarga esta página para aplicar la versión nueva de CLYAR.» | «CLYAR se ha actualizado. Recarga esta página para usar la versión nueva.» |
+
 ## Versión 0.4.10 (26/12/2026, `manifest.json` 0.4.10) · arreglos tras la evaluación de EcoPantry
 - Plan y orden: ver «Evaluación EcoPantry y plan 0.4.10». Sin permisos nuevos y sin tocar el motor de texto (`ClyarConfig.version` sigue en 12).
 - **1.1 · Banco de pruebas** (sin commit: queda fuera del repo). Carpeta estable **`%LOCALAPPDATA%\clyar-pruebas\`**: copia de los scripts de la sesión de la 0.4.9 (`Temp\claude\s\377429986905\scratchpad\`), con los `import` y las rutas apuntando a la carpeta nueva. Las capturas van a `clyar-pruebas\capturas\`. `test-igual.mjs` guarda y escribe ahora la versión que carga de verdad el service worker (`VERSION CARGADA … desde …`; claves `__version` y `__proyecto` en el JSON) y `cmp-igual.mjs` las muestra y se salta esas claves. Comprobado: Chrome for Testing 158 y el Node portable responden; `test-igual` sobre `main` da 21 casos sin errores con la 0.4.9.

@@ -12,7 +12,7 @@ Los mensajes de esta página se han copiado del código de la versión 0.4.10 (s
 
 **Pantallas que comparten las tres tareas**
 - **Panel lateral** (`sidepanel/`):
-  - cabecera con el logo y un solo botón que dice lo que hará al pulsarlo: «▶ Activar» (CLYAR no está aplicado en la pestaña), «⏸ Pausar» (aplicado) o «— No disponible» (página no apta, botón desactivado); su `aria-label` es «Activar CLYAR en esta pestaña», «Pausar CLYAR en esta pestaña» o «No disponible: CLYAR no se puede usar en esta página» (`sidepanel/sidepanel.js:664-668`);
+  - cabecera con el logo y un solo botón que dice lo que hará al pulsarlo: «▶ Activar» (CLYAR no está aplicado en la pestaña), «⏸ Pausar» (aplicado) o «— No disponible» (página no apta, botón desactivado); su `aria-label` es «Activar CLYAR en esta pestaña», «Pausar CLYAR en esta pestaña» o «No disponible: CLYAR no se puede usar en esta página» (`sidepanel/sidepanel.js`);
   - debajo, las 4 tarjetas de perfil, siempre a la vista (la activa con ✓ «Activo ahora»; al elegir otra, el foco va a su tarjeta; 0.4.9: se quitó la fila «Perfil: … Cambiar ▾» de la 0.4.8); después, la vista del perfil abierto y, al final, «Opciones de la página» (0.4.9) con la tarjeta «🚫 Sin anuncios» (solo el interruptor) y «Cuándo se aplica CLYAR»;
   - (0.4.8) los resultados (resumen, Lectura Fácil de la selección, partes) salen arriba de las herramientas: el panel se desplaza hasta ellos, el foco va a su título y «✕ Cerrar resultado» (arriba a la derecha) los cierra y devuelve el foco al botón que los pidió;
   - pie: en Lectura Fácil, Dislexia y Foco TDAH, «↺ Restablecer vista» y la etiqueta «🔒 En tu equipo»; en Alto Contraste, solo la etiqueta;
@@ -29,7 +29,7 @@ Los mensajes de esta página se han copiado del código de la versión 0.4.10 (s
 
 ### Pasos
 1. Abre el panel de CLYAR (icono de la barra o Alt+Mayús+L) y pulsa la tarjeta **Lectura Fácil**.
-   - Mensaje: «Perfil «Lectura Fácil» activado» (`sidepanel/sidepanel.js:506`). La página no se simplifica: solo cambia la letra.
+   - Mensaje: «Perfil «Lectura Fácil» activado» (`sidepanel/sidepanel.js`). La página no se simplifica: solo cambia la letra.
 2. En la página, selecciona con el ratón uno o varios párrafos.
 3. Hay dos caminos:
    - **Panel**: «Herramientas» → **«Resumir selección»** (tercera de Lectura Fácil; en Dislexia y Foco TDAH, también entre las de arriba). (0.4.10) Debajo del nombre dice «Solo las ideas principales»; el botón de al lado, «Simplificar selección», dice «El mismo texto, con frases más fáciles» (antes decían «Selecciona un texto en la página y pulsa aquí» y «Pasa a Lectura Fácil el texto seleccionado», y se confundían: H4).
@@ -43,19 +43,19 @@ Los mensajes de esta página se han copiado del código de la versión 0.4.10 (s
 ### Validación
 | Caso | Camino | Mensaje (literal) | Dónde está |
 |---|---|---|---|
-| Nada seleccionado | Panel | «Primero selecciona con el ratón el texto que quieres resumir en la página.» | `sidepanel/sidepanel.js:844` |
-| Selección de menos de 12 palabras | Panel | «El texto es muy corto para resumirlo («…»). Selecciona al menos un párrafo.» | `sidepanel/sidepanel.js:845` |
-| (0.4.7) Texto con pocas frases (las del resumen más una, sin contar los rótulos desde la 0.4.8; en un solo párrafo largo, por ejemplo) | Panel | «Este texto ya es corto: se entiende mejor leyéndolo entero. El resumen solo dejaría fuera una o dos frases.» | `sidepanel/sidepanel.js:748` (`MSG_CORTO`) |
-| (0.4.7) Texto con pocas frases | Menú contextual | «Este texto ya es corto: se entiende mejor leyéndolo entero.» | `content/content.js:308` |
-| Selección de menos de 8 palabras | Menú contextual | «⚠️ El texto seleccionado es muy corto para simplificarlo.» + «Has seleccionado: «…». Selecciona al menos una frase completa y vuelve a probar.» | `content/content.js:297-298` (`tarjetaSeleccion`) |
-| Página interna de Chrome | Panel | «Esta página no es apta: CLYAR no puede trabajar en páginas internas de Chrome. Abre una noticia o un artículo.» | `sidepanel/sidepanel.js:56` |
+| Nada seleccionado | Panel | «Primero selecciona en la página, con el ratón, el texto que quieres resumir. Después pulsa otra vez el botón.» | `sidepanel/sidepanel.js` |
+| Selección de menos de 12 palabras | Panel | «El texto es muy corto para resumirlo: «…». Selecciona un párrafo entero y prueba otra vez.» | `sidepanel/sidepanel.js` |
+| (0.4.7) Texto con pocas frases (las del resumen más una, sin contar los rótulos desde la 0.4.8; en un solo párrafo largo, por ejemplo) | Panel | «Este texto ya es corto: se entiende mejor leyéndolo entero.» | `sidepanel/sidepanel.js` (`MSG_CORTO`) |
+| (0.4.7) Texto con pocas frases | Menú contextual | «Este texto ya es corto: se entiende mejor leyéndolo entero.» | `content/content.js` |
+| Selección de menos de 12 palabras (8 si se pide simplificar) | Menú contextual | «⚠️ El texto es muy corto para resumirlo.» (o «para simplificarlo.») + «Has seleccionado: «…». Selecciona un párrafo entero y prueba otra vez.» | `content/content.js` (`tarjetaSeleccion`) |
+| Página interna de Chrome | Panel | «CLYAR no puede leer esta página. Abre una noticia o un artículo y prueba ahí.» | `sidepanel/sidepanel.js` |
 
 Los errores del panel salen dentro de la propia sección «Resultado», en la misma zona donde se esperaba el resumen, con el motivo y lo que hay que hacer.
 
-Inconsistencia detectada: con el menú contextual, el aviso de «muy corto» dice «para simplificarlo» aunque se haya pedido resumir. Se recoge en la autoevaluación (`autoevaluacion-heuristicas.md`).
+(0.4.11) El mínimo es el mismo en el menú y en el panel: 12 palabras para resumir y 8 para simplificar (`lib/config.js`, `seleccion`), y el aviso del menú dice lo que se pidió. Hasta la 0.4.10 decía «simplificarlo» también al resumir.
 
 ### Retroalimentación en el éxito
-- **Panel**: título «Resumen de tu selección en «título de la página»» (0.4.8: el resultado va ligado a su página; con otra pestaña activa se oculta y, si la pestaña navega a otra dirección, se borra), «💡 Idea principal», los puntos del resumen (0.4.7: frases copiadas del texto, como mucho sin un paréntesis o un inciso inicial; Lectura Fácil y Dislexia de 3 a 5 puntos, Foco TDAH 3; la idea no se repite como punto), «Datos importantes» (cifras y nombres que no entraron en los puntos o que salían en lo que se quitó) y la nota «✓ Se conservan X de Y cifras y nombres del texto original.». Si con el techo de 30 palabras no se llega al mínimo de puntos del perfil, los puntos se vuelven a elegir con un techo de 45 (0.4.8; la idea no cambia); si aun así faltan, la nota «Este texto tiene frases muy largas: el resumen solo recoge las que se pueden leer de un vistazo.» (`sidepanel/sidepanel.js:808`). Botones «Copiar» («Copiado al portapapeles ✓») y «🔊 Escuchar» al pie, y «✕ Cerrar resultado» arriba (0.4.8). «Ir al texto ›» de cada punto (resumen de la página) solo actúa en su página; desde otra avisa «Este resultado es de otra página («título»).».
+- **Panel**: título «Resumen de tu selección en «título de la página»» (0.4.8: el resultado va ligado a su página; con otra pestaña activa se oculta y, si la pestaña navega a otra dirección, se borra), «💡 Idea principal», los puntos del resumen (0.4.7: frases copiadas del texto, como mucho sin un paréntesis o un inciso inicial; Lectura Fácil y Dislexia de 3 a 5 puntos, Foco TDAH 3; la idea no se repite como punto), «Datos importantes» (cifras y nombres que no entraron en los puntos o que salían en lo que se quitó) y la nota «✓ Se conservan X de Y cifras y nombres del texto original.». Si con el techo de 30 palabras no se llega al mínimo de puntos del perfil, los puntos se vuelven a elegir con un techo de 45 (0.4.8; la idea no cambia); si aun así faltan, la nota «El resumen tiene pocos puntos porque muchas frases del texto son muy largas.» (`sidepanel/sidepanel.js`). Botones «Copiar» («Copiado ✓ Ya puedes pegarlo donde quieras.») y «🔊 Escuchar» al pie, y «✕ Cerrar resultado» arriba (0.4.8). «Ir al texto ›» de cada punto (resumen de la página) solo actúa en su página; desde otra avisa «Este resultado es de otra página: «título». Vuelve a ella para ir al texto.».
 - **Página**: tarjeta con «Procesando…» y, al terminar, la idea, los puntos y «Datos importantes:». Botones «Ver original» / «Ocultar original», «🔊 Escuchar» y «Cerrar ✕».
 
 ### Con la página entera (0.4.9)
@@ -64,17 +64,17 @@ La tarea T1 se evalúa con la selección, pero en la misma vista el participante
 - **«📖 Resumen completo»**: abre una ventana aparte y el panel lo anuncia: «Resumen completo abierto en una ventana nueva» (`sidepanel/sidepanel.js`, acción `resumen-completo`). En la ventana (`resumen/resumen.js`):
   - mientras calcula: «Resumiendo la página en tu equipo…»;
   - «De qué trata» (la idea del resumen corto), «Lectura de X min en lugar de Y min» (o «N palabras en lugar de M» si el texto es de 1 minuto), «Apartados» (índice con enlaces), un párrafo por apartado con «Ir al texto ›», «Datos importantes» y la nota «Frases copiadas del texto original, sin palabras nuevas. Procesado en tu equipo.»;
-  - pie: «📋 Copiar» («Resumen copiado ✓»), «🔊 Escuchar todo» (pasa a «⏹ Parar»), «💾 Guardar» («Resumen descargado ✓») y «✕ Cerrar»;
+  - pie: «📋 Copiar» («Copiado ✓ Ya puedes pegarlo donde quieras.»), «🔊 Escuchar todo» (pasa a «⏹ Parar»), «💾 Guardar» («Resumen guardado ✓ Está en tus descargas.») y «✕ Cerrar»;
   - Lectura Fácil: una frase por línea; Dislexia: «🔊 Escuchar» en cada apartado; Foco TDAH: apartados plegables (el primero abierto) y «Apartado n de m».
 - **Mensajes de la ventana**:
 
 | Caso | Mensaje (literal) |
 |---|---|
 | Texto con pocas frases (las del resumen más una) | «Este texto ya es corto: se entiende mejor leyéndolo entero.» |
-| Menos de 12 frases | «Este texto tiene pocas frases: el «📰 Resumen corto» del panel ya recoge sus ideas.» |
+| Menos de 12 frases | «Este texto tiene pocas frases. Usa el «📰 Resumen corto» del panel: ya recoge sus ideas.» |
 | Otra pestaña activa | «Este resumen es de «título»: vuelve a esa pestaña para verlo, o resume la página que estás leyendo.» + «▶ Resumir esta página» |
-| «Ir al texto ›» con otra pestaña activa | «Este resumen es de otra página («título»).» |
-| Página interna de Chrome, PDF o pestaña vacía | «Esta página no se puede resumir (páginas internas de Chrome, PDF o pestañas vacías). Abre una noticia o un artículo.» |
+| «Ir al texto ›» con otra pestaña activa | «Este resumen es de otra página: «título». Vuelve a ella para ir al texto.» |
+| Página interna de Chrome, PDF o pestaña vacía | «CLYAR no puede leer esta página. Abre una noticia o un artículo y prueba ahí.» |
 | Sin voz en español instalada | el mensaje de siempre de `lib/voz.js` (solo voces locales) |
 
 ---
@@ -98,19 +98,19 @@ La tarea T1 se evalúa con la selección, pero en la misma vista el participante
 ### Validación
 | Caso | Mensaje (literal) | Dónde está |
 |---|---|---|
-| Página interna de Chrome (`chrome://…`) | Cabecera «— No disponible» (botón desactivado); al pulsar «Simplificar página», «Esta página no es apta: CLYAR no puede trabajar en páginas internas de Chrome. Abre una noticia o un artículo.» | `sidepanel/sidepanel.js:53, 585` |
-| Página sin párrafos de texto | «Esta página no tiene texto suficiente para adaptarla. Prueba en un artículo o noticia.» | `content/content.js:189` (`simplificarPagina`) |
-| Fallo al simplificar (sin motivo concreto) | «No se pudo simplificar la página.» | `sidepanel/sidepanel.js:899` |
+| Página interna de Chrome (`chrome://…`) | Cabecera «— No disponible» (botón desactivado); al pulsar «Simplificar página», «CLYAR no puede leer esta página. Abre una noticia o un artículo y prueba ahí.» | `sidepanel/sidepanel.js` |
+| Página sin párrafos de texto | «Esta página tiene muy poco texto para simplificarla. Abre una noticia o un artículo.» | `content/content.js` (`simplificarPagina`) |
+| Fallo al simplificar (sin motivo concreto) | «Algo ha fallado. Recarga la página y prueba otra vez.» | `sidepanel/sidepanel.js` |
 
 Si CLYAR no está aplicado en la pestaña, «Simplificar página» funciona igual: carga CLYAR en ella solo para simplificar, sin cambiar la letra ni los colores. La cabecera sigue diciendo «▶ Activar».
 
 ### Retroalimentación en el éxito
-- Aviso (`aria-live`): «Simplificando la página: los párrafos se adaptan según los lees.» (`sidepanel/sidepanel.js:901`). No da un número: la adaptación se hace al leer, y un «N de M» tomado al pulsar se quedaría viejo.
+- Aviso (`aria-live`): «Simplificando la página: los párrafos se adaptan según los lees.» (`sidepanel/sidepanel.js`). No da un número: la adaptación se hace al leer, y un «N de M» tomado al pulsar se quedaría viejo.
 - El botón pasa a «↺ Quitar simplificación».
 - Mientras se calcula, el párrafo lleva la clase `clyar-cargando`. Al terminar, el texto adaptado y «Ver original».
-- Al quitar la simplificación: «Simplificación quitada: los párrafos vuelven a su texto original.» (`sidepanel/sidepanel.js:896`) y el botón vuelve a «Simplificar página».
-- Al restablecer: «Vista restablecida: la página está como al principio ✓» (`sidepanel/sidepanel.js:1065`).
-- Al cerrar el perfil: «Perfil «Lectura Fácil» cerrado» (`sidepanel/sidepanel.js:520`).
+- Al quitar la simplificación: «Simplificación quitada: vuelves a ver el texto original.» (`sidepanel/sidepanel.js`) y el botón vuelve a «Simplificar página».
+- Al restablecer: «Vista restablecida: la página está como al principio ✓» (`sidepanel/sidepanel.js`).
+- Al cerrar el perfil: «Perfil «Lectura Fácil» cerrado» (`sidepanel/sidepanel.js`).
 
 ---
 
@@ -120,31 +120,31 @@ Si CLYAR no está aplicado en la pestaña, «Simplificar página» funciona igua
 
 ### Pasos
 1. Abre el panel y pulsa la tarjeta **Alto Contraste**.
-2. En **1. Esquema de color y contraste**, pestaña «Personalizado (HEX)». (0.4.10) Es la primera y ya está elegida al entrar: los tres colores se ven sin pulsar nada. «Plantillas y daltonismo» es la segunda pestaña.
-3. Cambia «Color de fondo», «Texto principal» o «Hipervínculos». Puede usar el selector de color o escribir el código en el campo de texto (6 cifras hexadecimales).
+2. En **1. Esquema de color y contraste**, pestaña «Elegir mis colores». (0.4.10) Es la primera y ya está elegida al entrar: los tres colores se ven sin pulsar nada. «Plantillas y daltonismo» es la segunda pestaña.
+3. Cambia «Color de fondo», «Texto principal» o «Enlaces». Puede usar el selector de color o escribir el código en el campo de texto (6 cifras hexadecimales).
 4. Mira la comprobación en vivo y la vista previa.
-5. Si le gusta, pulsa «💾 Guardar configuración en el navegador». Si no, «↶ Deshacer» o «↺ Restablecer».
+5. Si le gusta, pulsa «💾 Guardar mis colores». Si no, «↶ Deshacer» o «↺ Restablecer».
 
 ### Pantallas
-- Panel → vista de Alto Contraste → sección 1: pestañas «Personalizado (HEX)» / «Plantillas y daltonismo» (en este orden desde la 0.4.10), comprobación `#con-check` (`aria-live="polite"`), error de cada color bajo su fila (`#err-contrast-bg`, `-fg` y `-link`, con `aria-live="polite"` y enlazado con `aria-describedby`; 0.4.10), aviso de ajuste `#con-ajuste` y vista previa `#con-preview`. (0.4.10) Color de acento, «Tarjetas de noticia» y «Adaptar colores de la web» van en «Más opciones de color» (`#con-mas-color`), plegado.
+- Panel → vista de Alto Contraste → sección 1: pestañas «Elegir mis colores» / «Plantillas y daltonismo» (en este orden desde la 0.4.10), comprobación `#con-check` (`aria-live="polite"`), error de cada color bajo su fila (`#err-contrast-bg`, `-fg` y `-link`, con `aria-live="polite"` y enlazado con `aria-describedby`; 0.4.10), aviso de ajuste `#con-ajuste` y vista previa `#con-preview`. (0.4.10) Color de acento, «Tarjetas de noticia» y «Adaptar colores de la web» van en «Más opciones de color» (`#con-mas-color`), plegado.
 - Página: se repinta con los colores elegidos.
 
 ### Validación
 | Caso | Mensaje (literal) | Dónde está |
 |---|---|---|
-| Código HEX mal escrito (p. ej. «#12345» o «azul») | (0.4.10 · 1.8) Junto al campo, hasta que se corrige: «✗ Color no válido. Escribe 6 cifras hexadecimales, por ejemplo #1A2B3C.»; el campo queda con `aria-invalid="true"`, lo escrito se conserva y el color no cambia. Hasta la 0.4.9 era un aviso de 6 s | `sidepanel/sidepanel.js:314` |
-| Código HEX sin la almohadilla | Junto al campo, hasta que se corrige: «✗ Color no válido: falta «#» delante. Escribe #» y lo que escribió la persona | `sidepanel/sidepanel.js:313` |
-| Texto o enlaces con menos de 4,5:1 sobre el fondo | Junto a ese color: «✗ Se lee mal sobre este fondo: X:1. Hace falta 4,5:1 o más: elige un color más oscuro.» (o «más claro»), hasta que se corrige. Se puede guardar igual: el error sigue a la vista | `sidepanel/sidepanel.js:306` |
-| Guardar con un código mal escrito | No guarda y lleva el foco a ese campo, que ya dice qué falla | `sidepanel/sidepanel.js:1013` |
-| Guardar con otro «Mi tema» ya guardado | Diálogo «¿Sustituir «Mi tema»?» con los colores guardados y los nuevos. «Cancelar» (foco inicial) y Escape no cambian nada: «No se ha cambiado «Mi tema».»; «Sustituir» guarda. Con los mismos colores no pregunta | `sidepanel/vistas.js` (`#confirmar-tema`), `sidepanel/sidepanel.js:1027` |
-| Contraste por debajo de 4,5:1 | Comprobación en rojo: «✗ No cumple WCAG 2.2 · Texto X:1 (insuficiente) · Enlaces Y:1 (…)»; la etiqueta de la sección pasa a «Sin nivel» | `sidepanel/sidepanel.js:331, 346` |
-| Color que la página tiene que corregir para que se lea | «⚙️ Tu color de texto (…) no se leería bien sobre este fondo: en la página se usa … , del mismo tono pero más claro/más oscuro.» | `sidepanel/sidepanel.js:338` |
-| «Deshacer» sin cambios pendientes | «No hay más cambios que deshacer.» | `sidepanel/sidepanel.js:1031` |
+| Código HEX mal escrito (p. ej. «#12345» o «azul») | (0.4.10 · 1.8) Junto al campo, hasta que se corrige: «✗ Este código de color no vale. Escribe # y 6 números o letras de la A a la F, por ejemplo #1A2B3C.»; el campo queda con `aria-invalid="true"`, lo escrito se conserva y el color no cambia. Hasta la 0.4.9 era un aviso de 6 s | `sidepanel/sidepanel.js` |
+| Código HEX sin la almohadilla | Junto al campo, hasta que se corrige: «✗ A este código de color le falta «#» delante. Escribe #» y lo que escribió la persona | `sidepanel/sidepanel.js` |
+| Texto o enlaces con menos de 4,5:1 sobre el fondo | Junto a ese color: «✗ Se lee mal sobre este fondo: X:1. Hace falta 4,5:1 o más: elige un color más oscuro.» (o «más claro»), hasta que se corrige. Se puede guardar igual: el error sigue a la vista | `sidepanel/sidepanel.js` |
+| Guardar con un código mal escrito | No guarda y lleva el foco a ese campo, que ya dice qué falla | `sidepanel/sidepanel.js` |
+| Guardar con otro «Mi tema» ya guardado | Diálogo «¿Sustituir «Mi tema»?» con los colores guardados y los nuevos. «Cancelar» (foco inicial) y Escape no cambian nada: «No se ha cambiado «Mi tema».»; «Sustituir» guarda. Con los mismos colores no pregunta | `sidepanel/vistas.js` (`#confirmar-tema`), `sidepanel/sidepanel.js` |
+| Contraste por debajo de 4,5:1 | Comprobación en rojo: «✗ Se lee mal (WCAG 2.2, 4,5:1) · Texto X:1 · Enlaces Y:1»; la etiqueta de la sección pasa a «Se lee mal» | `sidepanel/sidepanel.js` |
+| Color que la página tiene que corregir para que se lea | «⚙️ Tu color de texto (…) no se leería bien sobre este fondo: en la página se usa … , del mismo tono pero más claro/más oscuro.» | `sidepanel/sidepanel.js` |
+| «Deshacer» sin cambios pendientes | «No hay más cambios que deshacer.» | `sidepanel/sidepanel.js` |
 
 ### Retroalimentación en el éxito
-- Comprobación en verde: «✓ Cumple WCAG 2.2 · Texto X:1 (AA o AAA) · Enlaces Y:1 (…)», con la etiqueta «WCAG AA» o «WCAG AAA».
+- Comprobación en verde: «✓ Se lee bien (WCAG 2.2, 4,5:1) · Texto X:1 · Enlaces Y:1», con la etiqueta «Se lee bien» o, desde 7:1, «Se lee muy bien».
 - La vista previa y la página cambian al momento.
-- Guardar: «Configuración guardada en el navegador ✓ Aparece como «Mi tema» en las plantillas.» (`sidepanel/sidepanel.js:532`)
+- Guardar: «Colores guardados ✓ Los tienes en «Plantillas y daltonismo», con el nombre «Mi tema».» (`sidepanel/sidepanel.js`)
 - Deshacer: «Último cambio deshecho ↶». Restablecer: «Vista restablecida: la página está como al principio ✓» (o «Ajustes restablecidos ✓» si la página no responde).
 - Los colores elegidos se aplican también a los otros 3 perfiles. El panel lo avisa: «💾 Lo que elijas aquí se guarda solo y se aplica también a Lectura Fácil, Dislexia y Foco TDAH (en la página y en este panel).»
 
@@ -152,7 +152,7 @@ Si CLYAR no está aplicado en la pestaña, «Simplificar página» funciona igua
 
 ## Salidas comunes (control y libertad)
 - Volver a pulsar la tarjeta del perfil lo cierra: la pestaña vuelve a su aspecto original («Perfil «…» cerrado»).
-- El botón de la cabecera, «⏸ Pausar», quita CLYAR de la pestaña: «CLYAR quitado de esta pestaña: la página vuelve a su aspecto original» (`sidepanel/sidepanel.js:566`). El foco se queda en el botón, que pasa a «▶ Activar».
+- El botón de la cabecera, «⏸ Pausar», quita CLYAR de la pestaña: «CLYAR en pausa en esta pestaña: la página vuelve a verse como antes» (`sidepanel/sidepanel.js`). El foco se queda en el botón, que pasa a «▶ Activar».
 - Cada ayuda se quita con el mismo botón que la puso («↺ Quitar simplificación», «↺ Quitar palabras difíciles», «✕ Cerrar ventana de pictogramas»).
 - «Ver guía de CLYAR» (botón derecho sobre el icono de CLYAR) vuelve a mostrar la guía del perfil abierto desde el paso 1.
 

@@ -186,7 +186,7 @@
   // ------------------------------------------------ Tarea 3: simplificar página
   async function simplificarPagina() {
     const ps = parrafos();
-    if (!ps.length) return { ok: false, error: 'Esta página no tiene texto suficiente para adaptarla. Prueba en un artículo o noticia.' };
+    if (!ps.length) return { ok: false, error: 'Esta página tiene muy poco texto para simplificarla. Abre una noticia o un artículo.' };
     marcarParrafos(ps);
 
     if (!document.querySelector('.clyar-idea')) {
@@ -291,11 +291,12 @@
     const cuerpo = t.querySelector('.clyar-tarjeta-cuerpo');
 
     const nPalabras = texto.split(/\s+/).filter(Boolean).length;
-    if (nPalabras < 8) {
+    const { minResumir, minSimplificar } = ClyarConfig.seleccion;
+    if (nPalabras < (tarea === 'resumir' ? minResumir : minSimplificar)) {
       cuerpo.innerHTML = '';
       cuerpo.append(
-        el('p', 'clyar-error', '⚠️ El texto seleccionado es muy corto para simplificarlo.'),
-        el('p', '', `Has seleccionado: «${texto}». Selecciona al menos una frase completa y vuelve a probar.`)
+        el('p', 'clyar-error', `⚠️ El texto es muy corto para ${tarea === 'resumir' ? 'resumirlo' : 'simplificarlo'}.`),
+        el('p', '', `Has seleccionado: «${texto}». Selecciona ${tarea === 'resumir' ? 'un párrafo entero' : 'al menos una frase entera'} y prueba otra vez.`)
       );
       t.querySelector('[data-a="original"]').remove();
       t.querySelector('[data-a="voz"]').remove();
@@ -361,7 +362,7 @@
 
   async function resaltar(reanalizar = false) {
     const ps = parrafos();
-    if (!ps.length) return { ok: false, error: 'No hay texto para analizar en esta página.' };
+    if (!ps.length) return { ok: false, error: 'Esta página tiene muy poco texto. Abre una noticia o un artículo.' };
     marcarParrafos(ps);
     desenvolver('.clyar-kw');
     if (reanalizar) palabrasClave = null;
@@ -381,7 +382,7 @@
   let tooltip = null;
   async function vocabulario() {
     const ps = parrafos();
-    if (!ps.length) return { ok: false, error: 'No hay texto para analizar en esta página.' };
+    if (!ps.length) return { ok: false, error: 'Esta página tiene muy poco texto. Abre una noticia o un artículo.' };
     marcarParrafos(ps);
     desenvolver('.clyar-vocab');
     const r = await calcular('vocabulario', textoPagina());
@@ -449,7 +450,7 @@
 
   async function palabrasParaPictos(density) {
     const ps = parrafos();
-    if (!ps.length) return { ok: false, error: 'Esta página no tiene texto suficiente.' };
+    if (!ps.length) return { ok: false, error: 'Esta página tiene muy poco texto. Abre una noticia o un artículo.' };
     const palabras = density === 'todas' ? await obtenerClaveAmplia() : await obtenerClave();
     // lugares y nombres propios (p. ej. «España»: ARASAAC tiene su bandera)
     const yaEsta = new Set(palabras.map((w) => w.toLowerCase()));
@@ -2212,7 +2213,7 @@
     if (retirado) return false;
     const t = msg && msg.type;
     const async = (p) => {
-      Promise.resolve(p).then(responder, (e) => responder({ ok: false, error: String(e.message || e) }));
+      Promise.resolve(p).then(responder, (e) => responder({ ok: false, error: 'Algo ha fallado. Recarga la página y prueba otra vez.' }));
       return true;
     };
     switch (t) {
@@ -2261,7 +2262,7 @@
         if (sel) return async(leer([sel], [], false));
         const ps = foco ? foco.ps.slice(foco.i) : parrafos();
         if (!ps.length) {
-          responder({ ok: false, error: 'No hay texto para leer en esta página.' });
+          responder({ ok: false, error: 'Esta página no tiene texto para leer en voz alta. Abre una noticia o un artículo.' });
           return false;
         }
         return async(leer(ps.map(textoLimpio), ps, false));
@@ -2272,7 +2273,7 @@
         return false;
       case 'reset':
         restablecer();
-        aviso('Página restablecida: todo vuelve a estar como al principio.', 'ok');
+        aviso('La página vuelve a estar como al principio.', 'ok');
         responder({ ok: true });
         return false;
       case 'stats':

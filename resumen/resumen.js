@@ -8,9 +8,9 @@
 (async () => {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const NO_APTA = 'Esta página no se puede resumir (páginas internas de Chrome, PDF o pestañas vacías). Abre una noticia o un artículo.';
+  const NO_APTA = 'CLYAR no puede leer esta página. Abre una noticia o un artículo y prueba ahí.';
   const MSG_CORTO = 'Este texto ya es corto: se entiende mejor leyéndolo entero.';
-  const MSG_POCAS = 'Este texto tiene pocas frases: el «📰 Resumen corto» del panel ya recoge sus ideas.';
+  const MSG_POCAS = 'Este texto tiene pocas frases. Usa el «📰 Resumen corto» del panel: ya recoge sus ideas.';
 
   let ajustes = await ClyarStorage.leerAjustes();
   let origen = null; // { tabId, windowId, url sin «#», titulo }
@@ -102,7 +102,7 @@
       return verEstado('resumen');
     }
     if (!esApta(t)) {
-      $('pagina').textContent = 'Página no apta';
+      $('pagina').textContent = 'CLYAR no puede leer esta página';
       $('resumir').hidden = true;
       return verEstado('neutro', origen ? `Este resumen es de «${origen.titulo}». Vuelve a esa pestaña para verlo. ${NO_APTA}` : NO_APTA);
     }
@@ -288,7 +288,7 @@
 
   async function irAlTexto(i) {
     const t = await pestanaLectura();
-    if (!esOrigen(t)) return toast(`Este resumen es de otra página («${origen ? origen.titulo : ''}»).`);
+    if (!esOrigen(t)) return toast(`Este resumen es de otra página: «${origen ? origen.titulo : ''}». Vuelve a ella para ir al texto.`);
     try {
       await chrome.runtime.sendMessage({ type: 'clyar-inyectar', tabId: t.id });
       await chrome.tabs.sendMessage(t.id, { type: 'irAParrafo', i }, { frameId: 0 });
@@ -310,9 +310,9 @@
     } else if (b.id === 'copiar') {
       try {
         await navigator.clipboard.writeText(textoPlano());
-        toast('Resumen copiado ✓');
+        toast('Copiado ✓ Ya puedes pegarlo donde quieras.');
       } catch (err) {
-        toast('No se ha podido copiar.');
+        toast('No se ha podido copiar. Prueba otra vez.');
       }
     } else if (b.id === 'escuchar') {
       escuchar([res.idea, ...res.apartados.flatMap((a) => [a.titulo, ...a.frases.map((f) => f.texto)])], b);
@@ -322,9 +322,9 @@
       const nombre = (origen.tituloEntero || 'resumen').replace(/[\\/:*?"<>|]+/g, '').slice(0, 60).trim() || 'resumen';
       try {
         await chrome.downloads.download({ url: URL.createObjectURL(blob), filename: `CLYAR - Resumen completo - ${nombre}.html` });
-        toast('Resumen descargado ✓');
+        toast('Resumen guardado ✓ Está en tus descargas.');
       } catch (err) {
-        toast('No se ha podido descargar.');
+        toast('No se ha podido guardar. Prueba otra vez.');
       }
     } else if (b.dataset.oir !== undefined) {
       const a = res.apartados[Number(b.dataset.oir)];

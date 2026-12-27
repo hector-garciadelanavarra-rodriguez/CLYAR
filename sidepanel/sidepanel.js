@@ -53,15 +53,20 @@
     return t;
   }
 
-  const NO_APTA = 'Esta página no es apta: CLYAR no puede trabajar en páginas internas de Chrome. Abre una noticia o un artículo.';
+  const NO_APTA = 'CLYAR no puede leer esta página. Abre una noticia o un artículo y prueba ahí.';
+  // (0.4.11) Los mensajes escritos por CLYAR se enseñan tal cual; los fallos internos de Chrome
+  // (en inglés y con tecnicismos), con esta frase
+  const FALLO = 'Algo ha fallado. Recarga la página y prueba otra vez.';
+  const aviso = (texto) => Object.assign(new Error(texto), { claro: true });
+  const explicar = (e) => (e && e.claro ? e.message : FALLO);
   const esApta = (t) => !!(t && t.url && /^(https?|file):/.test(t.url));
 
   // Órdenes al service worker sobre la pestaña activa (él tiene la única lista de archivos)
   async function ordenar(type, extra = {}) {
     const t = await pestana();
-    if (!esApta(t)) throw new Error(NO_APTA);
+    if (!esApta(t)) throw aviso(NO_APTA);
     const r = await chrome.runtime.sendMessage({ type, tabId: t.id, ...extra });
-    if (!r || !r.ok) throw new Error(r && r.error === 'no-apta' ? NO_APTA : (r && r.error) || NO_APTA);
+    if (!r || !r.ok) throw aviso(NO_APTA);
     return r;
   }
   const aplicarAqui = (extra) => ordenar('clyar-aplicar', extra);
@@ -72,12 +77,12 @@
   // del panel ({ inyectar: false }) nunca cargan nada en la página.
   async function enviar(msg, { inyectar = true } = {}) {
     const t = await pestana();
-    if (!esApta(t)) throw new Error(NO_APTA);
+    if (!esApta(t)) throw aviso(NO_APTA);
     if (inyectar) await ordenar('clyar-inyectar');
     try {
       return await chrome.tabs.sendMessage(t.id, msg, { frameId: 0 });
     } catch (e) {
-      throw new Error(NO_APTA);
+      throw aviso(NO_APTA);
     }
   }
 
@@ -86,7 +91,7 @@
     try {
       return await fn();
     } catch (e) {
-      toast(e.message || String(e), 'error');
+      toast(explicar(e), 'error');
     } finally {
       boton && boton.classList.remove('ocupado');
     }
@@ -137,9 +142,9 @@
       'Si quieres un aviso para descansar, actívalo en «Personalizar la lectura».'
     ],
     contraste: [
-      'Ajusta colores, grosor y tamaño en vivo. Los cambios se ven al momento.',
-      'Elige una plantilla (también para daltonismo) o crea tus colores en «Personalizado».',
-      'El aviso verde confirma que el contraste cumple WCAG.',
+      'Cambia los colores, el grosor y el tamaño. Los cambios se ven al momento.',
+      'Elige una plantilla (también para daltonismo) o pon los tuyos en «Elegir mis colores».',
+      '«✓ Se lee bien» quiere decir que el texto se distingue bien del fondo.',
       'Todo lo que cambies se guarda solo y se aplica también a los otros 3 perfiles.'
     ]
   };
@@ -167,7 +172,7 @@
       ajustes.sinAnuncios = !!valor;
       await guardar({ aplicar: false });
       // (0.4.6 · F2) Los huecos se ocultan y vuelven al momento; lo que ya se descargó, al recargar
-      toast(valor ? 'Sin anuncios: huecos de anuncios ocultos en todas las páginas. Para no descargarlos, recarga las páginas abiertas.' : 'Anuncios otra vez en todas las páginas. Recarga las páginas abiertas para que se descarguen.', 'ok');
+      toast(valor ? 'Anuncios ocultos en todas las páginas. Si aún ves alguno, recarga la página.' : 'Los anuncios vuelven a verse. Recarga la página si falta alguno.', 'ok');
       return;
     }
     guardarDeshacer();
@@ -296,13 +301,14 @@
     const [l1, l2] = [luminancia(a), luminancia(b)].sort((x, y) => y - x);
     return (l1 + 0.05) / (l2 + 0.05);
   }
+  const cifraContraste = (r) => (r < 4.5 ? Math.min(r, 4.4) : r).toFixed(1).replace('.', ','); // 4,46 no se enseña como 4,5
   // Error de cada color junto a su campo: primero el código mal escrito; si no, el poco contraste
   function pintarErroresColor() {
     const c = ajustes.contrast;
     const poco = (color) => {
       const r = ratio(c.bg, color);
       if (r >= 4.5) return '';
-      const n = Math.min(r, 4.4).toFixed(1).replace('.', ','); // 4,46 no se anuncia como 4,5
+      const n = cifraContraste(r);
       return `✗ Se lee mal sobre este fondo: ${n}:1. Hace falta 4,5:1 o más: elige un color más ${luminancia(c.bg) > 0.18 ? 'oscuro' : 'claro'}.`;
     };
     document.querySelectorAll('[data-error]').forEach((p) => {
@@ -310,8 +316,8 @@
       const mal = erroresHex.get(path);
       const txt = mal
         ? /^[0-9a-f]{6}$/i.test(mal.texto)
-          ? `✗ Color no válido: falta «#» delante. Escribe #${mal.texto.toUpperCase()}.`
-          : '✗ Color no válido. Escribe 6 cifras hexadecimales, por ejemplo #1A2B3C.'
+          ? `✗ A este código de color le falta «#» delante. Escribe #${mal.texto.toUpperCase()}.`
+          : '✗ Este código de color no vale. Escribe # y 6 números o letras de la A a la F, por ejemplo #1A2B3C.'
         : path === 'contrast.bg' ? '' : poco(leer(ajustes, path));
       if (p.textContent !== txt) p.textContent = txt; // solo se anuncia si cambia
       const campo = document.querySelector(`.hex[data-set="${path}"]`);
@@ -326,9 +332,8 @@
     const c = ajustes.contrast;
     const rt = ratio(c.bg, c.fg);
     const rl = ratio(c.bg, c.link);
-    const nivel = (r) => (r >= 7 ? 'AAA' : r >= 4.5 ? 'AA' : 'insuficiente');
     const min = Math.min(rt, rl);
-    box.textContent = `${min >= 4.5 ? '✓ Cumple' : '✗ No cumple'} WCAG 2.2 · Texto ${rt.toFixed(1)}:1 (${nivel(rt)}) · Enlaces ${rl.toFixed(1)}:1 (${nivel(rl)})`;
+    box.innerHTML = `${min >= 4.5 ? '✓ Se lee bien' : '✗ Se lee mal'} <small>(WCAG 2.2, 4,5:1) · Texto ${cifraContraste(rt)}:1 · Enlaces ${cifraContraste(rl)}:1</small>`;
     box.className = `contraste-check ${min >= 4.5 ? 'bien' : 'mal'}`;
     // Colores elegidos que la página corrige sola (mismo tono, más claro u oscuro): se avisa
     const aviso = $('con-ajuste');
@@ -343,7 +348,7 @@
     }
     const chip = $('con-nivel');
     if (chip) {
-      chip.textContent = min >= 7 ? 'WCAG AAA' : min >= 4.5 ? 'WCAG AA' : 'Sin nivel';
+      chip.textContent = min >= 7 ? 'Se lee muy bien' : min >= 4.5 ? 'Se lee bien' : 'Se lee mal';
       chip.className = `chip ${min >= 4.5 ? 'chip-ok' : 'chip-off'}`;
     }
     const prev = $('con-preview');
@@ -529,7 +534,7 @@
     await recordarPersonal({ 'contrast.bg': c.bg, 'contrast.fg': c.fg, 'contrast.link': c.link, 'contrast.theme': 'personal', 'contrast.enabled': true });
     montarVista();
     document.querySelector('[data-accion="guardar-tema"]')?.focus(); // la vista se vuelve a pintar
-    toast('Configuración guardada en el navegador ✓ Aparece como «Mi tema» en las plantillas.', 'ok');
+    toast('Colores guardados ✓ Los tienes en «Plantillas y daltonismo», con el nombre «Mi tema».', 'ok');
   }
 
   async function aplicarTema(id) {
@@ -563,9 +568,9 @@
     try {
       if (on) await aplicarAqui();
       else await desactivarAqui();
-      toast(on ? 'CLYAR aplicado en esta pestaña' : 'CLYAR quitado de esta pestaña: la página vuelve a su aspecto original', 'ok');
+      toast(on ? 'CLYAR aplicado en esta pestaña' : 'CLYAR en pausa en esta pestaña: la página vuelve a verse como antes', 'ok');
     } catch (e) {
-      toast(e.message, 'error');
+      toast(explicar(e), 'error');
     }
     await pintarActivo();
     pintarEstado();
@@ -600,7 +605,7 @@
     toast(
       fijar
         ? `CLYAR se aplicará solo cada vez que abras ${nombreSitio(sitio)} (también con «www.»).`
-        : `${nombreSitio(sitio)} ya no está fijado. Las pestañas abiertas siguen igual hasta que las recargues o quites CLYAR.`,
+        : `${nombreSitio(sitio)} ya no está fijado: CLYAR no se aplicará solo al abrirlo.`,
       'ok'
     );
     pintarOpciones();
@@ -745,7 +750,7 @@
   }
 
   // (0.4.7) Mensaje cuando el texto tiene tan pocas frases que el resumen sería casi el texto entero
-  const MSG_CORTO = 'Este texto ya es corto: se entiende mejor leyéndolo entero. El resumen solo dejaría fuera una o dos frases.';
+  const MSG_CORTO = 'Este texto ya es corto: se entiende mejor leyéndolo entero.';
   // Párrafos que entran en el resumen y su posición en la página. Fuera: los bloques de enlaces
   // (0.4.7) y (0.4.9) las referencias, notas, fichas y citas (`fuera`); el texto va sin «[1]».
   function textosParaResumir(parrafos) {
@@ -805,7 +810,7 @@
     const cob = ClyarMock.cobertura(original, [res.idea, ...(res.puntos || []), ...(res.datos || [])].join(' '));
     if (cob.total) c.append(nodo('p', 'nota ok', `✓ Se conservan ${cob.presentes} de ${cob.total} cifras y nombres del texto original.`));
     // (0.4.7) El resumen no inventa frases: si las demás son muy largas, tiene menos puntos
-    if (res.incompleto) c.append(nodo('p', 'nota', 'Este texto tiene frases muy largas: el resumen solo recoge las que se pueden leer de un vistazo.'));
+    if (res.incompleto) c.append(nodo('p', 'nota', 'El resumen tiene pocos puntos porque muchas frases del texto son muy largas.'));
     // (0.4.9) Del resumen corto de la página al completo (de la misma página)
     if (indices) {
       const b = nodo('button', 'btn-link', '📖 Ver resumen completo');
@@ -841,8 +846,8 @@
       conEspera(b, async () => {
         const r = await enviar({ type: 'getSelection' });
         const texto = (r && r.text) || '';
-        if (!texto) return mostrarError('Resumen', 'Primero selecciona con el ratón el texto que quieres resumir en la página.');
-        if (texto.split(/\s+/).length < 12) return mostrarError('Resumen', `El texto es muy corto para resumirlo («${texto}»). Selecciona al menos un párrafo.`);
+        if (!texto) return mostrarError('Resumen', 'Primero selecciona en la página, con el ratón, el texto que quieres resumir. Después pulsa otra vez el botón.');
+        if (texto.split(/\s+/).length < ClyarConfig.seleccion.minResumir) return mostrarError('Resumen', `El texto es muy corto para resumirlo: «${texto}». Selecciona un párrafo entero y prueba otra vez.`);
         const origen = await origenActual(r && r.titulo);
         const res = await Motor.resumir(texto, opcionesMotor());
         mostrarResumen(res.resultado, texto, origen ? `Resumen de tu selección en «${origen.titulo}»` : 'Resumen del texto seleccionado', undefined, origen);
@@ -853,7 +858,8 @@
       conEspera(b, async () => {
         const r = await enviar({ type: 'getSelection' });
         const texto = (r && r.text) || '';
-        if (!texto) return mostrarError('Lectura Fácil', 'Primero selecciona con el ratón el texto que quieres simplificar en la página.');
+        if (!texto) return mostrarError('Lectura Fácil', 'Primero selecciona en la página, con el ratón, el texto que quieres simplificar. Después pulsa otra vez el botón.');
+        if (texto.split(/\s+/).length < ClyarConfig.seleccion.minSimplificar) return mostrarError('Lectura Fácil', `El texto es muy corto para simplificarlo: «${texto}». Selecciona al menos una frase entera y prueba otra vez.`);
         const origen = await origenActual(r && r.titulo);
         const res = await Motor.simplificar(texto, opcionesMotor());
         const c = abrirResultado(origen ? `Lectura Fácil de tu selección en «${origen.titulo}»` : 'Texto seleccionado en Lectura Fácil', origen);
@@ -864,10 +870,10 @@
     'resumir-pagina': (b) =>
       conEspera(b, async () => {
         const d = await enviar({ type: 'getPageData' });
-        if (!d || !d.parrafos || !d.parrafos.length) throw new Error('Esta página no tiene texto suficiente para resumirla.');
+        if (!d || !d.parrafos || !d.parrafos.length) throw aviso('Esta página tiene muy poco texto para resumirla. Abre una noticia o un artículo.');
         // (0.4.7) Sin los bloques de enlaces; cada punto recuerda su párrafo para «Ir al texto»
         const { textos, indices } = textosParaResumir(d.parrafos);
-        if (!textos.length) throw new Error('Esta página no tiene texto suficiente para resumirla.');
+        if (!textos.length) throw aviso('Esta página tiene muy poco texto para resumirla. Abre una noticia o un artículo.');
         const origen = await origenActual(d.titulo);
         const res = await Motor.resumir(textos, opcionesMotor());
         mostrarResumen(res.resultado, textos.map((t) => (typeof t === 'string' ? t : t.texto)).join('\n'), origen ? `Resumen de «${origen.titulo}»` : 'Resumen de la página', indices, origen);
@@ -876,7 +882,7 @@
     esquema: (b) =>
       conEspera(b, async () => {
         const d = await enviar({ type: 'getPageData' });
-        if (!d || !d.parrafos || d.parrafos.length < 2) throw new Error('El texto es demasiado corto para dividirlo en partes.');
+        if (!d || !d.parrafos || d.parrafos.length < 2) throw aviso('Este texto es muy corto para dividirlo en partes. Prueba con uno más largo.');
         const origen = await origenActual(d.titulo);
         const r = await Motor.esquema(d.parrafos.map((p) => p.original), opcionesMotor());
         mostrarEsquema(r.resultado, origen);
@@ -884,8 +890,8 @@
 
     // (0.4.8) Solo en la página de la que sale el resultado
     'ir-parte': async (b) => {
-      if (origenResultado && !esOrigen(await pestana())) return toast(`Este resultado es de otra página («${origenResultado.titulo}»).`, 'error');
-      return enviar({ type: 'irAParrafo', i: Number(b.dataset.i) }, { inyectar: false }).catch((e) => toast(e.message, 'error'));
+      if (origenResultado && !esOrigen(await pestana())) return toast(`Este resultado es de otra página: «${origenResultado.titulo}». Vuelve a ella para ir al texto.`, 'error');
+      return enviar({ type: 'irAParrafo', i: Number(b.dataset.i) }, { inyectar: false }).catch((e) => toast(explicar(e), 'error'));
     },
 
     // (0.4.6) El mismo botón pone y quita la simplificación de la página
@@ -893,10 +899,10 @@
       conEspera(b, async () => {
         if (estadoAcc.simplificada) {
           await enviar({ type: 'unsimplify' }, { inyectar: false });
-          toast('Simplificación quitada: los párrafos vuelven a su texto original.', 'ok');
+          toast('Simplificación quitada: vuelves a ver el texto original.', 'ok');
         } else {
           const r = await enviar({ type: 'simplifyPage' });
-          if (!r || !r.ok) throw new Error((r && r.error) || 'No se pudo simplificar la página.');
+          if (!r || !r.ok) throw aviso((r && r.error) || FALLO);
           // (0.4.6 · F1) Sin contador en el panel: la adaptación es perezosa y un «N de M» se quedaría viejo
           toast('Simplificando la página: los párrafos se adaptan según los lees.', 'ok');
         }
@@ -912,7 +918,7 @@
           toast('Palabras difíciles quitadas.', 'ok');
         } else {
           const r = await enviar({ type: 'vocab' });
-          if (!r || !r.ok) throw new Error((r && r.error) || 'No se pudo analizar el vocabulario.');
+          if (!r || !r.ok) throw aviso((r && r.error) || FALLO);
           toast(r.total ? `${r.total} palabras difíciles subrayadas. Pasa el ratón por encima.` : 'No hay palabras difíciles en esta página.', 'ok');
         }
         await pintarEstadoYa();
@@ -936,7 +942,7 @@
           hablando = false;
         } else {
           const r = await enviar({ type: 'tts' });
-          if (r && r.ok === false) throw new Error(r.error);
+          if (r && r.ok === false) throw aviso(r.error);
           hablando = true;
         }
         pintarControles();
@@ -950,7 +956,7 @@
     },
     'res-copiar': async () => {
       await navigator.clipboard.writeText($('resultado-cuerpo').innerText);
-      toast('Copiado al portapapeles ✓', 'ok');
+      toast('Copiado ✓ Ya puedes pegarlo donde quieras.', 'ok');
     },
     'res-voz': async () => {
       const r = await ClyarVoz.hablar(ClyarMock.frases($('resultado-cuerpo').innerText.replace(/\n+/g, '. ')), { rate: ajustes.voice.rate });
@@ -983,7 +989,7 @@
         await ClyarVentanas.abrirVentanaResumen(tabId);
         toast('Resumen completo abierto en una ventana nueva', 'ok');
       } catch (e) {
-        toast(`No se pudo abrir la ventana del resumen: ${e.message || e}`, 'error');
+        toast('No se ha podido abrir la ventana del resumen. Prueba otra vez.', 'error');
       }
     },
 
@@ -992,7 +998,7 @@
         if (await ClyarVentanas.ventanaPictosAbierta()) await ClyarVentanas.cerrarVentanaPictos();
         else await ClyarVentanas.abrirVentanaPictos();
       } catch (e) {
-        toast(`No se pudo abrir la ventana de pictogramas: ${e.message || e}`, 'error');
+        toast('No se ha podido abrir la ventana de pictogramas. Prueba otra vez.', 'error');
       }
       pintarBotonesAcciones();
     },
@@ -1117,12 +1123,12 @@
   async function accionResaltar(on, silencioso = false) {
     try {
       const r = await enviar({ type: 'highlight', off: !on }, { inyectar: on });
-      if (r && r.ok === false) throw new Error(r.error);
+      if (r && r.ok === false) throw aviso(r.error);
       resaltando = on;
       if (on && r.palabras && !silencioso) toast(`Ideas clave: ${r.palabras.slice(0, 6).join(', ')}…`, 'ok');
     } catch (e) {
       resaltando = false;
-      if (!silencioso) toast(e.message, 'error');
+      if (!silencioso) toast(explicar(e), 'error');
     }
     pintarControles();
     pintarEstado();
@@ -1192,7 +1198,7 @@
     const t = await pestana();
     if (!t || avisadasVersion.has(t.id)) return;
     avisadasVersion.add(t.id);
-    toast('↻ Recarga esta página para aplicar la versión nueva de CLYAR.');
+    toast('CLYAR se ha actualizado. Recarga esta página para usar la versión nueva.');
   }
 
   // Tarjeta "Tu lectura" del perfil TDAH
@@ -1284,14 +1290,14 @@
   async function procesarArchivo(file) {
     const ext = (file.name.split('.').pop() || '').toLowerCase();
     if (!['pdf', 'txt', 'md'].includes(ext)) {
-      return estadoArchivo(`⚠️ «${file.name}» no se puede leer. Formatos admitidos: PDF, TXT y MD. Si es un Word, guárdalo como PDF.`, 'error');
+      return estadoArchivo(`⚠️ CLYAR no puede leer «${file.name}». Usa un archivo PDF, TXT o MD. Si es un Word, guárdalo antes como PDF.`, 'error');
     }
-    if (file.size > 20 * 1024 * 1024) return estadoArchivo('⚠️ El archivo pesa más de 20 MB. Prueba con uno más pequeño.', 'error');
+    if (file.size > 20 * 1024 * 1024) return estadoArchivo('⚠️ Este archivo es muy grande (más de 20 MB). Prueba con uno más pequeño.', 'error');
     try {
       estadoArchivo('⏳ Leyendo el archivo…');
       const texto = ext === 'pdf' ? await leerPDF(file) : await file.text();
       const ps = aParrafos(texto);
-      if (!ps.length) return estadoArchivo('⚠️ No se ha encontrado texto en el archivo (¿es un PDF escaneado como imagen?).', 'error');
+      if (!ps.length) return estadoArchivo('⚠️ Este archivo no tiene texto que se pueda leer. Puede ser un documento escaneado, que es una foto. Prueba con otro.', 'error');
       const entrada = await crearEntrada({ title: file.name, url: '', source: 'archivo', textos: ps }, (n, t) =>
         estadoArchivo(`⏳ Simplificando ${n} de ${t} párrafos…`)
       );
@@ -1300,7 +1306,7 @@
       pintarHistorial();
     } catch (e) {
       estadoArchivo(
-        e.message === 'ALMACENAMIENTO_LLENO' ? '⚠️ El almacenamiento está lleno. Borra resúmenes del historial.' : `⚠️ No se pudo leer el archivo: ${e.message}`,
+        e.message === 'ALMACENAMIENTO_LLENO' ? '⚠️ No queda sitio para guardar más resúmenes. Borra alguno de la lista y prueba otra vez.' : '⚠️ No se ha podido leer el archivo. Puede estar dañado o tener contraseña. Prueba con otro.',
         'error'
       );
     }
@@ -1326,7 +1332,7 @@
 
   async function entradaDePagina() {
     const d = await enviar({ type: 'getPageData' });
-    if (!d || !d.parrafos || !d.parrafos.length) throw new Error('Esta página no tiene texto suficiente para resumirla.');
+    if (!d || !d.parrafos || !d.parrafos.length) throw aviso('Esta página tiene muy poco texto para resumirla. Abre una noticia o un artículo.');
     return crearEntrada(
       { title: d.titulo || d.title || d.url, url: d.url, source: 'web', textos: d.parrafos.map((p) => p.original), adaptados: d.parrafos.map((p) => p.adaptado), enlaces: d.parrafos.map((p) => !!(p.enlaces || p.fuera)) },
       (n, t) => toast(`Preparando resumen: párrafo ${n} de ${t}…`)
@@ -1338,7 +1344,7 @@
     try {
       entrada = await entradaDePagina();
     } catch (err) {
-      if (err.message === 'ALMACENAMIENTO_LLENO') throw new Error('El almacenamiento está lleno. Borra algún resumen del historial e inténtalo otra vez.');
+      if (err.message === 'ALMACENAMIENTO_LLENO') throw aviso('No queda sitio para guardar más resúmenes. Borra alguno de la lista y prueba otra vez.');
       throw err;
     }
     const blob = new Blob([ClyarExport.exportarHTML(entrada)], { type: 'text/html' });
@@ -1349,13 +1355,13 @@
       /* si falla la descarga, al menos queda en el historial */
     }
     pintarHistorial();
-    toast('Resumen guardado en el historial y descargado ✓', 'ok');
+    toast('Resumen guardado ✓ Está en la lista y en tus descargas.', 'ok');
   }
 
   async function compararPagina() {
     const t = await pestana();
     const d = await enviar({ type: 'getPageData' });
-    if (!d || !d.parrafos || !d.parrafos.length) throw new Error('Esta página no tiene texto que comparar.');
+    if (!d || !d.parrafos || !d.parrafos.length) throw aviso('Esta página no tiene texto para comparar. Abre una noticia o un artículo.');
     let entrada = null;
     if (!d.parrafos.some((p) => p.adaptado)) entrada = (await S.leerHistorial()).find((h) => h.url === t.url);
     if (!entrada) entrada = await entradaDePagina();
@@ -1390,7 +1396,7 @@
         if (a === 'borrar') {
           if (e.target.dataset.confirmar) {
             await S.borrarEntrada(h.id);
-            toast('Resumen borrado del historial ✓', 'ok');
+            toast('Resumen borrado de la lista ✓', 'ok');
             pintarHistorial();
           } else {
             e.target.dataset.confirmar = '1';

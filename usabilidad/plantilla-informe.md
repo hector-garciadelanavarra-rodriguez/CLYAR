@@ -19,7 +19,7 @@
 - **Criterio de éxito por tarea**:
   - T1: obtiene un resumen de ese fragmento;
   - T2: la página se simplifica, ve el original de un párrafo y quita la simplificación;
-  - T3: guarda unos colores con la comprobación «✓ Cumple WCAG 2.2»;
+  - T3: guarda unos colores con la comprobación «✓ Se lee bien»;
   - parcial: resultado distinto del pedido o tras varios errores; no: no la completa en 3 minutos o no sabe seguir.
 
 ## 3. Participantes

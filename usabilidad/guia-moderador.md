@@ -46,13 +46,13 @@ Asigna el código del participante (U1, U2…) y apúntalo **solo** así en la h
 - **Criterios de éxito** (los mismos que usó el equipo experto):
   - T1: obtiene un resumen de ese fragmento;
   - T2: la página se simplifica, ve el original de un párrafo y quita la simplificación;
-  - T3: guarda unos colores con la comprobación «✓ Cumple WCAG 2.2»;
+  - T3: guarda unos colores con la comprobación «✓ Se lee bien»;
   - **parcial**: completa la tarea con un resultado distinto del pedido (por ejemplo, resume solo un párrafo) o tras varios errores;
   - **no** (fracaso): no la completa en **3 minutos** o no sabe seguir. A los 3 minutos se para y se pasa a la siguiente.
 - Mensajes que pueden salir de forma natural (están en [`../docs/p3/flujos.md`](../docs/p3/flujos.md)):
   - T1: «El texto es muy corto para resumirlo…», si selecciona el pie de foto, el titular o un solo párrafo corto;
-  - T3: «✗ Color no válido: falta «#» delante…», si escribe el código sin «#». Se queda junto al campo hasta que lo corrige;
-  - T3: «✗ Se lee mal sobre este fondo…» junto al texto y a los enlaces, y «✗ No cumple WCAG 2.2…», con los colores de la asociación tal cual;
+  - T3: «✗ A este código de color le falta «#» delante…», si escribe el código sin «#». Se queda junto al campo hasta que lo corrige;
+  - T3: «✗ Se lee mal sobre este fondo…» junto al texto y a los enlaces, y «✗ Se lee mal (WCAG 2.2, 4,5:1)…» bajo los tres colores, con los colores de la asociación tal cual;
   - T3: «¿Sustituir «Mi tema»?», si guarda por segunda vez con otros colores.
 - Al terminar las tareas, el participante rellena [`encuesta.md`](encuesta.md). El SUS se calcula con [`calculadora-sus.html`](calculadora-sus.html), que también se puede abrir en `http://localhost:8080/usabilidad/calculadora-sus.html`.
 

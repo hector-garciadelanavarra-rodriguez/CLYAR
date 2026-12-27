@@ -28,7 +28,7 @@
 |---|---|
 | T1 (tarea 4 de los expertos) | Obtiene un resumen de ese fragmento |
 | T2 (tarea 5) | La página se simplifica, ve el original de un párrafo y quita la simplificación |
-| T3 (tarea 6) | Guarda unos colores con la comprobación «Cumple WCAG 2.2» |
+| T3 (tarea 6) | Guarda unos colores con la comprobación «✓ Se lee bien» (hasta la 0.4.10, «✓ Cumple WCAG 2.2») |
 
   - **Éxito parcial**: completa la tarea con un resultado distinto del pedido (por ejemplo, resume solo un párrafo) o tras varios errores.
   - **Fracaso**: no la completa en 3 minutos o no sabe seguir.
@@ -142,7 +142,7 @@ Además de las heurísticas de Nielsen, el panel y los cambios de color se han c
 |---|---|---|---|
 | 1.4.3 Contraste (mínimo) | Texto, enlaces y palabras clave en cada tema de color con cada color de acento | 4,5:1 o más en todas las combinaciones | `tests/contrastes.js`, `tests/CONTRASTES.md` |
 | 1.4.11 Contraste de lo que no es texto | Foco y bordes de los controles en los temas; logos de cabecera | 3:1 o más; un logo que no llega recibe una placa detrás | `tests/contrastes.js`, [`alcance-version.md`](alcance-version.md) |
-| 1.4.1 Uso del color | Enlaces del texto, comprobación de contraste, errores y perfil activo | Enlaces subrayados; «✓ Cumple / ✗ No cumple»; errores en texto; perfil activo con «✓ Activo ahora» | [`flujos.md`](flujos.md) |
+| 1.4.1 Uso del color | Enlaces del texto, comprobación de contraste, errores y perfil activo | Enlaces subrayados; «✓ Se lee bien / ✗ Se lee mal»; errores en texto; perfil activo con «✓ Activo ahora» | [`flujos.md`](flujos.md) |
 | 1.4.10 Reajuste | Panel de los 4 perfiles a 320 y 420 px de ancho | Sin desplazamiento horizontal | [`flujos.md`](flujos.md) |
 | 2.1.1 Teclado, 2.4.3 Orden y 2.4.7 Foco visible | Elegir perfil, abrir y cerrar un resultado, colores y diálogo de «Mi tema» solo con teclado | Se completan; el foco se ve y vuelve al botón que abrió cada cosa | [`flujos.md`](flujos.md) |
 | 2.5.8 Tamaño del objetivo (mínimo) | Botones, campos y barras del panel | 24 px de alto o más; los botones principales, 44 px | [`flujos.md`](flujos.md) |

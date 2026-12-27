@@ -38,7 +38,7 @@
 
   const e = await ClyarStorage.leerEntrada(params.get('id'));
   if (!e) {
-    main.innerHTML = '<div class="error">No se ha encontrado este resumen. Puede que se haya borrado del historial.</div>';
+    main.innerHTML = '<div class="error">Este resumen ya no está guardado. Abre la página o el archivo y resúmelo otra vez.</div>';
     document.querySelector('.acciones').hidden = true;
     return;
   }
@@ -66,7 +66,7 @@
       const filas = e.parrafos
         .map(
           (p) => `<div class="celda o">${esc(p.original)}</div>
-                  <div class="celda a">${p.adaptado ? esc(p.adaptado) : '<span class="sin">(Párrafo no adaptado: el documento es muy largo)</span>'}</div>`
+                  <div class="celda a">${p.adaptado ? esc(p.adaptado) : '<span class="sin">(Este párrafo no se ha simplificado: el documento es muy largo)</span>'}</div>`
         )
         .join('');
       main.innerHTML = `<div class="papel">${cabecera()}

@@ -93,7 +93,7 @@ Una ayuda que sirve a un perfil puede **molestar** a otro. Por eso no se activan
 | **Texto alineado a la izquierda**, sin justificar ni cursivas | El texto justificado crea "ríos" de espacio en blanco que despistan. Con el borde izquierdo recto es más fácil encontrar el inicio de la siguiente línea |
 | **Espaciado de letras +15 %** e interlineado de 1,9× | Separa letras y líneas para que no se "mezclen" |
 | **Fondo cálido antirreflejo** | Reduce el estrés visual del blanco brillante |
-| **Chips de "Perfil Dislexia Friendly en curso"** | Muestran de un vistazo qué ajustes están activos, sin tener que abrir menús |
+| **Chips de "Tu letra ahora"** | Muestran de un vistazo qué ajustes están activos, sin tener que abrir menús |
 | **Botones de al menos 52 px** | Zonas de clic grandes y fáciles de leer, con menos errores al pulsar |
 
 **Lo que no tiene y por qué**
@@ -131,7 +131,7 @@ Una ayuda que sirve a un perfil puede **molestar** a otro. Por eso no se activan
 | **Solo opciones visuales, en 5 secciones numeradas** (colores, letra, bordes, puntero, brillo) | Sus usuarios no necesitan resumir ni simplificar. Quitar esas herramientas deja un panel más corto y fácil de recorrer con una lupa o con el teclado |
 | **El panel también es de alto contraste**: fondo oscuro, acento amarillo, bordes gruesos | El usuario tiene que poder usar el panel antes de configurar nada |
 | **Modo claro u oscuro y plantillas**, incluidas tres para **daltonismo** (protanopía, deuteranopía y tritanopía) | Puntos de partida rápidos (configuración cero). Las plantillas de daltonismo evitan los pares de colores que esa persona confunde |
-| **Colores personalizados en HEX** con **comprobación WCAG en vivo** y vista previa | Cada caso de baja visión es distinto, así que el usuario elige. El aviso "Cumple WCAG AAA" evita que elija combinaciones ilegibles. Si escribe un código no válido, se le avisa (gestión de errores) |
+| **Colores personalizados en HEX** con **comprobación WCAG en vivo** y vista previa | Cada caso de baja visión es distinto, así que el usuario elige. El aviso "✓ Se lee bien" evita que elija combinaciones ilegibles. Si escribe un código no válido, se le avisa (gestión de errores) |
 | **Tamaño hasta el 200 %, tipo y grosor de letra** | El criterio 1.4.4 de WCAG (cambiar el tamaño del texto) pide llegar al 200 %. La seminegrita mejora la legibilidad con baja visión |
 | **Puntero grande** | Con baja visión es fácil perder el puntero en la pantalla |
 | **Marcar mucho el elemento activo** (borde grueso al usar Tab) | Navegación por teclado (WCAG 2.4.7 y 2.4.11, foco visible), uno de los puntos que pide el enunciado |

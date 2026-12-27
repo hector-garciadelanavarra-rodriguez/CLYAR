@@ -242,6 +242,7 @@ function huellaMotor(textos, config) {
   delete c.debug;
   delete c.estilos;
   delete c.vistas;
+  delete c.seleccion;
   if (c.motor) delete c.motor.largoSegundoPlano;
   const h = crypto.createHash('sha256');
   for (const t of textos) h.update(t.replace(/\r\n/g, '\n'));
@@ -297,7 +298,7 @@ prueba('voz: sin voces locales no habla y devuelve el mensaje claro', async () =
   const s = sintesisFalsa([voz('Google español', 'es-ES', false)]);
   const r = await V.hablar(['Hola.', 'Adiós.'], {}, s);
   igual(r.ok, false);
-  cierto(/No hay ninguna voz en español instalada/.test(r.error) && /voces locales/.test(r.error), r.error);
+  cierto(/no tiene ninguna voz en español/.test(r.error) && /voces de tu ordenador/.test(r.error), r.error);
   igual(s.habladas.length, 0);
 });
 prueba('voz: con voz local, cada frase lleva esa voz de forma explícita', async () => {
@@ -534,7 +535,7 @@ prueba('0.4.10 · H2: tamaño de letra y regla a la vista en LF y TDAH; Dislexia
   igual(vista, '', 'Dislexia: sin bloque a la vista');
   cierto(acc.includes('data-set="typo.size"') && acc.includes('data-set="ruler"') && /id="dx-personalizar" open/.test(dx), 'Dislexia: todo en «Personalizar la lectura», abierto');
 });
-prueba('0.4.10 · H3: Alto Contraste, «Personalizado (HEX)» primero y lo secundario plegado', () => {
+prueba('0.4.10 · H3: Alto Contraste, «Elegir mis colores» primero y lo secundario plegado', () => {
   const html = ctxPanel.ClyarVistas.contraste({ temasPropios: {} }).main;
   const sec1 = html.slice(html.indexOf('1. Esquema de color'), html.indexOf('2. Tamaño y tipo de letra'));
   cierto(sec1.indexOf('data-tab="hex" aria-selected="true"') >= 0 && sec1.indexOf('data-tab="hex"') < sec1.indexOf('data-tab="plantillas"'), 'HEX primero y elegida');
@@ -543,6 +544,23 @@ prueba('0.4.10 · H3: Alto Contraste, «Personalizado (HEX)» primero y lo secun
   cierto(sec1.includes('id="con-mas-color" ') && !/id="con-mas-color" open/.test(sec1), '«Más opciones de color» plegado');
   for (const t of ['data-paleta=', 'data-set="estilos.tarjetas"', 'data-set="estilos.coloresWeb"']) cierto(mas.includes(t), `«${t}» dentro de «Más opciones de color»`);
   for (const t of ['contrast.bg', 'contrast.fg', 'contrast.link']) cierto(sec1.indexOf(`data-set="${t}"`) < sec1.indexOf('id="con-mas-color"'), `«${t}» a la vista`);
+});
+prueba('0.4.11 · B: mensajes sin tecnicismos ni errores internos, y un solo mínimo de palabras', () => {
+  const panel = leer('sidepanel/sidepanel.js');
+  const pagina = leer('content/content.js');
+  const vistas = leer('sidepanel/vistas.js');
+  for (const [n, t] of [['panel', panel], ['página', pagina]]) {
+    cierto(t.includes('ClyarConfig.seleccion'), `${n}: el mínimo sale de lib/config.js`);
+    cierto(!/length < 12|nPalabras < 8/.test(t), `${n}: sin mínimos sueltos`);
+  }
+  cierto(ctxPanel.ClyarConfig.seleccion.minResumir > ctxPanel.ClyarConfig.seleccion.minSimplificar, 'mínimos');
+  cierto(/tarea === 'resumir' \? 'resumirlo' : 'simplificarlo'/.test(pagina), 'el aviso dice lo que se pidió');
+  cierto(!/toast\([^)]*e\.message|\$\{e\.message/.test(panel), 'ningún error interno llega a la persona');
+  cierto(/>Elegir mis colores</.test(vistas) && !/HEX\)|hexadecimal|Hipervínculos|AAA/.test(vistas.replace(/\/\/.*/g, '')), 'panel sin jerga de color');
+  for (const f of ['sidepanel/sidepanel.js', 'resumen/resumen.js', 'pictos/pictos.js', 'content/content.js']) {
+    const t = leer(f).replace(/\/\/.*/g, '');
+    cierto(!/no es apta|no apta'|insuficiente|portapapeles|páginas internas/i.test(t), `${f}: sin textos antiguos`);
+  }
 });
 prueba('0.4.10 · 1.9: hoja de observación con las mismas columnas en todas las filas', () => {
   const filas = leer('usabilidad/plantilla-observacion.csv').replace(/^\uFEFF/, '').trim().split(/\r?\n/).map((l) => l.split(';'));

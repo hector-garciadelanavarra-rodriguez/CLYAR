@@ -59,7 +59,7 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 - **Logos de los periódicos visibles con los temas claros**: el nombre de El Periódico es una imagen blanca pintada como fondo de la cabecera; con un tema claro quedaba blanco sobre blanco. Ahora esos logos también llevan detrás una placa clara u oscura cuando no se leerían (3:1 o más). Solo se usa con logos (nombre de archivo o clase con pistas como «negativo», «white» o «logo») en la cabecera. Prueba: `demo/estilos-test.html`, cabecera roja `#cabecera-roja`.
 - **«Resumir selección» y «Simplificar selección» se distinguen**: debajo de cada nombre dice qué se obtiene: «Solo las ideas principales» y «El mismo texto, con frases más fáciles».
 - **Tamaño de letra y regla a la vista**: en Lectura Fácil y Foco TDAH, «Tamaño de letra» y «Regla de lectura» están justo bajo las herramientas, sin desplegar nada. El resto de «Personalizar la lectura» sigue plegado. Dislexia no cambia (esa sección ya sale abierta). Se configura en `lib/config.js` → `vistas.orden.<perfil>.letraALaVista`.
-- **Alto Contraste más corto**: «Personalizado (HEX)» es la primera pestaña y ya está elegida al entrar; el color de acento, «Tarjetas de noticia» y «Adaptar colores de la web» van en «Más opciones de color», plegado. La sección 1 pasa de 1104 a 655 px de alto en un panel de 320 px.
+- **Alto Contraste más corto**: «Elegir mis colores» (en la 0.4.10, «Personalizado (HEX)») es la primera pestaña y ya está elegida al entrar; el color de acento, «Tarjetas de noticia» y «Adaptar colores de la web» van en «Más opciones de color», plegado. La sección 1 pasa de 1104 a 655 px de alto en un panel de 320 px.
 - **Errores de color junto a su campo**: en Alto Contraste, un código mal escrito o un color con poco contraste deja su aviso debajo, en texto, hasta que se corrige (antes desaparecía a los 6 segundos). Si solo falta la «#», lo dice. Con un código mal escrito no se guarda.
 - **«Mi tema» no se pierde sin querer**: al guardar otros colores, CLYAR pregunta «¿Sustituir «Mi tema»?» y enseña el guardado y el nuevo. «Cancelar» o Escape no cambian nada.
 - **Resumen completo en noticias** (medido, sin cambios): en las dos noticias de la evaluación ocupa el 10,7 % y el 11,8 % del texto, y sale casi igual que el resumen corto (una frase por apartado). Queda como recomendación.
@@ -127,7 +127,7 @@ Después de cambiar código: botón ↻ de la extensión en `chrome://extensions
 ## Cómo probar las 9 tareas críticas
 | # | Tarea | Cómo probarla | Caso de error |
 |---|---|---|---|
-| 1 | Resumir texto | Selecciona un párrafo → panel **Resumir selección** / **Simplificar selección**, o botón derecho → *Resumir con CLYAR* | Selecciona 2-3 palabras → aviso "muy corto" |
+| 1 | Resumir texto | Selecciona un párrafo → panel **Resumir selección** / **Simplificar selección**, o botón derecho → *Resumir con CLYAR* | Selecciona 2-3 palabras → aviso "muy corto" (menos de 12 palabras para resumir u 8 para simplificar) |
 | 2 | Leer archivos | Panel → *Leer y resumir documentos* → arrastra un PDF o TXT | Sube un `.docx` o `.exe` → aviso con formatos válidos |
 | 3 | Simplificar web | Panel → *Simplificar página web completa* → *Simplificar página* (se adapta al bajar; el mismo botón pasa a *↺ Quitar simplificación*) | Ábrelo en `chrome://settings` → "página no apta" |
 | 4 | Guardar resumen | Panel → *Guardar resumen de esta página* (historial + descarga .html) | Almacenamiento lleno → aviso |

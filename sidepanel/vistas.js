@@ -47,7 +47,7 @@
     <div class="color-fila">
       <input type="color" data-set="${path}" aria-label="${tit}" aria-describedby="${idError(path)}">
       <span class="opcion-txt">${tit}<small>${sub}</small></span>
-      <input type="text" class="hex" data-set="${path}" data-hex maxlength="7" spellcheck="false" aria-label="${tit} en hexadecimal" aria-describedby="${idError(path)}">
+      <input type="text" class="hex" data-set="${path}" data-hex maxlength="7" spellcheck="false" aria-label="${tit}: código de color" aria-describedby="${idError(path)}">
     </div>
     <p class="campo-error" id="${idError(path)}" data-error="${path}" aria-live="polite"></p>`;
 
@@ -118,12 +118,12 @@
       <small id="zona-ayuda">Archivos permitidos: PDF, TXT y MD (hasta 20 MB)</small>
       <span class="btn btn-pri">Explorar archivo</span>
     </div>
-    <p class="nota">🔒 Tus documentos se procesan en tu equipo con privacidad segura.</p>
+    <p class="nota">🔒 Tus documentos no salen de tu equipo.</p>
     <div id="archivo-estado" class="nota" aria-live="polite"></div>`;
 
   const historial = () => `
     ${boton('guardar', '💾 Guardar resumen de esta página')}
-    <p class="nota">Se guarda en el historial y se descarga como archivo.</p>
+    <p class="nota">Se guarda en esta lista y en tus descargas.</p>
     <ul id="historial" class="historial"></ul>`;
 
   // Ajuste al ancho (0.4.6): el aumento de letra se recorta en ventanas estrechas
@@ -159,7 +159,7 @@
         <p class="nota">CLYAR solo cambia una página cuando tú lo pides en esa pestaña.</p>
         <div id="opciones-sitio"></div>
         <ul id="sitios-fijados" class="historial"></ul>
-        ${interruptor('id="arranque-auto"', 'Aplicar CLYAR automáticamente en todas las páginas', 'Como antes de la versión 0.4.4. Vale desde la próxima página que cargues.')}
+        ${interruptor('id="arranque-auto"', 'Aplicar CLYAR automáticamente en todas las páginas', 'Empieza en la próxima página que abras.')}
       </div>
     </details>`;
 
@@ -316,7 +316,7 @@
         ${guia(ctx.guia)}
         ${resultado()}
         <section class="tarjeta perfil-en-curso">
-          <strong>Perfil Dislexia Friendly en curso</strong>
+          <strong>Tu letra ahora</strong>
           <div class="estado-chips" id="chips-dislexia"></div>
         </section>
         ${herramientas('dislexia', 'dx')}
@@ -359,28 +359,28 @@
         ${guia(ctx.guia)}
         <p class="nota nota-caja">💾 Lo que elijas aquí se guarda solo y se aplica también a Lectura Fácil, Dislexia y Foco TDAH (en la página y en este panel).</p>
         <section class="tarjeta seccion-num">
-          <h2 class="sec-tit"><span>1. Esquema de color y contraste</span><span class="chip" id="con-nivel">AAA</span></h2>
+          <h2 class="sec-tit"><span>1. Esquema de color y contraste</span><span class="chip" id="con-nivel"></span></h2>
           ${toggle('contrast.enabled', 'Aplicar colores a la página')}
           <div class="botones dos">
             <button type="button" class="btn btn-sec" data-preset="claro">☀️ Modo claro</button>
             <button type="button" class="btn btn-sec" data-preset="oscuro">🌙 Modo oscuro</button>
           </div>
           <div class="pestanas" role="tablist">
-            <button type="button" role="tab" data-tab="hex" aria-selected="true">Personalizado (HEX)</button>
+            <button type="button" role="tab" data-tab="hex" aria-selected="true">Elegir mis colores</button>
             <button type="button" role="tab" data-tab="plantillas" aria-selected="false">Plantillas y daltonismo</button>
           </div>
           <div data-panel="plantillas" class="temas-grid" hidden>${Object.entries(temas).map(muestra).join('')}</div>
           <div data-panel="hex">
-            ${color('contrast.bg', 'Color de fondo', 'Superficie de lectura')}
-            ${color('contrast.fg', 'Texto principal', 'Cuerpo del contenido')}
-            ${color('contrast.link', 'Hipervínculos', 'Enlaces y referencias')}
+            ${color('contrast.bg', 'Color de fondo', 'Lo que hay detrás del texto')}
+            ${color('contrast.fg', 'Texto principal', 'La letra de la página')}
+            ${color('contrast.link', 'Enlaces', 'Los textos que llevan a otra página')}
           </div>
           <div class="contraste-check" id="con-check" aria-live="polite"></div>
           <div class="nota-ajuste" id="con-ajuste" hidden></div>
           <div class="vista-previa" id="con-preview">Vista previa: <u>enlace resaltado</u> <mark class="pv-kw">palabra clave</mark> <span class="chip">En vivo</span></div>
           ${acordeon('con-mas-color', '🎨', 'morado', 'Más opciones de color', `
           <div class="opcion col">
-            <span class="opcion-txt" id="t-paleta">Color de acento<small>Foco, enlaces del texto, palabras clave y colores que no se pueden ajustar</small></span>
+            <span class="opcion-txt" id="t-paleta">Color de acento<small>Para los enlaces, las palabras clave y lo que tienes seleccionado</small></span>
             <div class="paletas" role="radiogroup" aria-labelledby="t-paleta">
               ${Object.entries(PALETAS).map(([id, p]) => `<button type="button" role="radio" class="paleta" data-paleta="${id}" aria-checked="false" tabindex="-1"><span class="pal-muestra" style="background:${p.oscuro.acento}" aria-hidden="true"></span>${esc(p.nombre)}</button>`).join('')}
             </div>
@@ -414,7 +414,7 @@
           ${toggle('filtro.antirreflejo', 'Tono cálido antirreflejo', 'Reduce la luz azul')}
           ${toggle('visual.grises', 'Escala de grises', 'Quita los colores de imágenes y fondos')}
         </section>
-        ${boton('guardar-tema', '💾 Guardar configuración en el navegador', 'btn-pri btn-ancho')}
+        ${boton('guardar-tema', '💾 Guardar mis colores', 'btn-pri btn-ancho')}
         <dialog class="confirmar" id="confirmar-tema" aria-labelledby="confirmar-tit" aria-describedby="confirmar-txt">
           <h2 id="confirmar-tit">¿Sustituir «Mi tema»?</h2>
           <p id="confirmar-txt">Ya tienes un «Mi tema» guardado. Si lo sustituyes, se pierden sus colores.</p>

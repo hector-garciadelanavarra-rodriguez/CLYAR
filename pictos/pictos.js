@@ -5,7 +5,7 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const TAMANOS = { pequeno: 64, mediano: 96, grande: 140 };
-  const NO_APTA = 'Esta página no es apta (páginas internas de Chrome, PDF o pestañas vacías). Abre una noticia o un artículo.';
+  const NO_APTA = 'CLYAR no puede leer esta página. Abre una noticia o un artículo y prueba ahí.';
 
   let ajustes = await ClyarStorage.leerAjustes();
   let pestanaActual = null;
@@ -117,8 +117,9 @@
   }
 
   // ARASAAC es la única función de CLYAR que usa internet: solo se le envía una palabra suelta
-  const SIN_CONEXION = 'Sin conexión: los pictogramas de ARASAAC necesitan internet. El resto de CLYAR funciona sin conexión.';
-  const SIN_SERVICIO = 'ARASAAC no responde ahora mismo. Prueba más tarde. El resto de CLYAR funciona igual.';
+  const NO_AQUI = 'CLYAR no está activo en esta pestaña. Pulsa «▶ Usar aquí» para ver sus pictogramas.';
+  const SIN_CONEXION = 'Sin conexión: los pictogramas necesitan internet. Conéctate y pulsa «↻ Actualizar». El resto de CLYAR funciona sin conexión.';
+  const SIN_SERVICIO = 'La web de los pictogramas (ARASAAC) no responde. Prueba más tarde. El resto de CLYAR funciona igual.';
 
   // Rellena la imagen: ARASAAC (vía service worker, con caché; llega como data:) o icono estándar.
   // Devuelve 'si' | 'no' | 'sin-conexion' | 'servicio'
@@ -190,7 +191,7 @@
       if (e.message === NO_APLICADO) {
         // estado neutro: sin contadores ni pictogramas de la página
         estado.className = 'estado';
-        estado.textContent = 'CLYAR no está aplicado en esta pestaña. ';
+        estado.textContent = `${NO_AQUI} `;
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'btn';
@@ -211,7 +212,7 @@
     }
     pintarIconos(r.iconos || []);
     if (!r.palabras.length) {
-      estado.textContent = 'No se han encontrado palabras clave en esta página.';
+      estado.textContent = 'No hay palabras con pictograma en esta página. Busca una palabra arriba.';
       return;
     }
     const explicaciones = new Map((r.vocab || []).map((v) => [String(v.palabra).toLowerCase(), v.explicacion]));
@@ -236,7 +237,7 @@
       estado.textContent = cuenta.si ? `${mensajeDeFallo(cuenta)} Se ven los ${cuenta.si} pictogramas que ya estaban guardados.` : mensajeDeFallo(cuenta);
     } else if (!cuenta.si && ajustes.pictos.type === 'arasaac') {
       estado.className = 'estado error';
-      estado.textContent = 'ARASAAC no ha devuelto pictogramas para estas palabras.';
+      estado.textContent = 'No hay pictogramas para las palabras de esta página. Busca otra palabra arriba.';
     }
   }
 
@@ -288,7 +289,7 @@
     sec.hidden = false;
     rejilla.innerHTML = '';
     const palabras = palabrasDe(q);
-    if (!palabras.length) return toast('Escribe una palabra (solo letras).');
+    if (!palabras.length) return toast('Escribe una palabra, solo con letras.');
     const pendientes = palabras.map((p) => {
       const { boton, caja } = crearTarjeta(p);
       rejilla.append(boton);
@@ -307,7 +308,7 @@
       try {
         await enviar({ type: 'resaltarIcono', i: Number(icono.dataset.icono) });
       } catch (err) {
-        toast(err.message === NO_APLICADO ? 'CLYAR no está aplicado en esta pestaña.' : err.message);
+        toast(err.message === NO_APLICADO ? NO_AQUI : err.message);
       }
       return;
     }
@@ -317,7 +318,7 @@
         const r = await enviar({ type: 'resaltarPalabra', palabra: tarjeta.dataset.palabra });
         if (!r || !r.ok) toast(`«${tarjeta.dataset.palabra}» no aparece en esta página.`);
       } catch (err) {
-        toast(err.message === NO_APLICADO ? 'CLYAR no está aplicado en esta pestaña.' : err.message);
+        toast(err.message === NO_APLICADO ? NO_AQUI : err.message);
       }
       return;
     }

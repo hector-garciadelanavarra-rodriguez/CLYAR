@@ -42,7 +42,7 @@
   - (0.4.10) los logos pintados como imagen de fondo (como el de El Periódico) reciben una placa detrás si con el tema no se leerían;
   - comprobación WCAG 2.2 en vivo y vista previa;
   - corrección automática del tono cuando un color no se leería;
-  - «Guardar configuración» (crea «Mi tema»), «Deshacer» y «Restablecer»;
+  - «Guardar mis colores» (crea «Mi tema»), «Deshacer» y «Restablecer»;
   - los colores se comparten con los otros 3 perfiles.
 - **Otras funciones disponibles, fuera de las 3 tareas**: leer y resumir archivos (PDF y TXT), guardar resúmenes e historial, vista «Comparar», palabras difíciles, ideas clave, regla de lectura, modo foco con progreso y pausas, lectura en voz alta con voces locales, ventana de pictogramas ARASAAC, «Sin anuncios» (un interruptor: bloqueo de red y huecos ocultos en todas las páginas) y letra ajustada al ancho de la ventana.
 - **Privacidad**: el texto se procesa en el equipo con el motor de CLYAR (algoritmos y reglas fijas). La única función con red es la búsqueda de pictogramas ARASAAC, que envía solo una palabra suelta. No hay telemetría.

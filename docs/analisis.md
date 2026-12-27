@@ -105,7 +105,7 @@ Después, cada frase pasa por la simplificación a Lectura Fácil:
     3. Tamaño y tipo de letra.
     4. Pictogramas.
     5. Filtro de brillo y tono cálido antirreflejo.
-  - «Guardar configuración» crea la plantilla «Mi tema», y «Deshacer» permite volver atrás paso a paso.
+  - «Guardar mis colores» crea la plantilla «Mi tema», y «Deshacer» permite volver atrás paso a paso.
 
 ## Referencias
 - Luhn, H. P. (1958). *The automatic creation of literature abstracts*. IBM Journal.

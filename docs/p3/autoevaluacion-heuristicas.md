@@ -75,7 +75,7 @@ La evaluación del equipo experto (14/12/2026) encontró 6 problemas (H1-H6 de l
 |---|---|:-:|---|
 | T1 | Las etiquetas son de uso cotidiano («Resumir selección», «Idea principal», «Datos importantes»). | 0 | — |
 | T2 | ~~0.4.5: la tarjeta «Estado del análisis ARASAAC» y «Nivel A2».~~ **Desaparece con la 0.4.6** (ya no hay tarjeta). | — | — |
-| T3 | «HEX», «WCAG 2.2» y «AA/AAA» son jerga técnica. Se compensa con la vista previa y con «✓ Cumple / ✗ No cumple». | 1 | Añadir una ayuda corta: «Se lee bien / No se lee bien». |
+| T3 | «HEX», «WCAG 2.2» y «AA/AAA» son jerga técnica. Se compensaba con la vista previa y con «✓ Cumple / ✗ No cumple». **Resuelta en la 0.4.11**: la pestaña se llama «Elegir mis colores» y la comprobación dice «✓ Se lee bien / ✗ Se lee mal»; la norma queda en letra pequeña. | 1 → 0 (propuesta) | — |
 
 ## H3 · Control y libertad del usuario
 | Tarea | Observación | Sev. | Recomendación |
@@ -87,7 +87,7 @@ La evaluación del equipo experto (14/12/2026) encontró 6 problemas (H1-H6 de l
 ## H4 · Consistencia y estándares
 | Tarea | Observación | Sev. | Recomendación |
 |---|---|:-:|---|
-| T1 | Con el menú contextual, «Resumir con CLYAR» sobre una selección corta responde «El texto seleccionado es muy corto **para simplificarlo**». Además, el mínimo es de 8 palabras en la página y de 12 en el panel. | 2 | Que el mensaje dependa de la acción («para resumirlo») y usar el mismo mínimo en los dos caminos. |
+| T1 | Con el menú contextual, «Resumir con CLYAR» sobre una selección corta responde «El texto seleccionado es muy corto **para simplificarlo**». Además, el mínimo es de 8 palabras en la página y de 12 en el panel. **Resuelta en la 0.4.11**: el aviso dice lo que se pidió y el mínimo es el mismo en los dos caminos (12 para resumir, 8 para simplificar). | 2 → 0 (propuesta) | — |
 | T2 | El botón se llama «↺ Restablecer vista» en el pie de Lectura Fácil y «↺ Restablecer» en el cuerpo de Alto Contraste. | 1 | Usar el mismo nombre. |
 | T3 | Los colores se aplican también a los otros perfiles. El panel lo dice, pero es distinto de lo que hacen los demás ajustes. | 1 | Mantener el aviso; recordarlo al guardar. |
 
