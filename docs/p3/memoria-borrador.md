@@ -132,7 +132,7 @@ El resumen completo no es largo: en noticias de este tamaño sale **casi igual q
 | Media | Informar mejor de los errores (ítem 14: 2,7): dejar el error de un color junto a su campo (H9-T3) y preguntar antes de sustituir «Mi tema» (H3-T3) | #3, #9 | **Corregida en parte** en la 0.4.10: colores y «Mi tema». Los demás errores siguen como avisos breves |
 | Media | Que se sepa siempre dónde se está (ítem 11: 1,7): por ejemplo, el nombre del perfil activo siempre visible en la cabecera del panel | #1 | Pendiente: decidirlo con el dato «¿sabía en qué perfil estaba?» de los usuarios |
 | Media | Bajar la saturación del panel en los cuatro perfiles (E3, tarea 6). E3 lo escribió al no encontrar los colores personalizados, así que puede referirse al color o a la cantidad de elementos | #8 | Pendiente: decidirlo con los datos de los usuarios (qué buscan primero, ítems 12 y 17, preguntas abiertas) |
-| Baja | En El Periódico, con un tema claro, el icono de menú y el de usuario también desaparecen (son imágenes blancas sin pista de logo en su nombre) | #8 | Visto al corregir H1; pendiente |
+| Baja | En El Periódico, con un tema claro, el icono de menú y el de usuario también desaparecen | #8 | **Corregida en parte** en la 0.4.11: el icono de menú (barras blancas) se ve en todos los temas. Quedan como límite el icono de usuario (una imagen de otro servidor, que no se puede medir) y, con un tema oscuro, el texto «Suscríbete y accede…» (contenido de otra web incrustado) |
 | Baja | Reorganizar las herramientas de arriba de cada perfil según lo que usen los usuarios (respuesta abierta 2) | #7, #8 | Pendiente: decidirlo con el dato «qué buscó primero en el panel» de los usuarios, no con la tabla de frecuencias del informe |
 
 ## 8. Guías de diseño universal (WCAG)

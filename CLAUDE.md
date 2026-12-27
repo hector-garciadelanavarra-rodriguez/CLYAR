@@ -224,6 +224,13 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
     | Alto Contraste | 2649 → 1635 | 2227 → 1387 |
   - Contraste mínimo del texto con todo desplegado: 5,17:1 (LF y TDAH), 5,04:1 (Dislexia) y 8,55:1 (Alto Contraste). Sin desborde.
   - Capturas: `clyar-pruebas\capturas\k11-<perfil>-<320|420>-{antes,despues}.png` y `k11-hoja-320.png`. Pruebas nuevas en `unit.js` («0.4.11 · D») y `p14-check.mjs` (contraste mínimo y desborde con todo abierto).
+- **E · El Periódico y los iconos de menú** (commit «0.4.11 · E»). Diagnóstico con CDP en N1 (cookies sin decidir; `e11-diag.mjs`, `e11-sus.mjs`):
+  - **☰ (arreglado)**: `span.ft-org-masthead__menu-buttonIcon` + `::before`/`::after` blancos de 25×3 px. El tema no pinta los pseudoelementos, `adaptarColoresWeb` no los lee y no son logos: con tema claro, blanco sobre blanco.
+    - Arreglo general, sin regla por sitio: `marcarIconosBarras()` en `content.js` (interruptor `estilos.iconosBarras`, fuera de la huella). Elemento vacío dentro de `button, a, label, summary, [role=button]` con `::before` **y** `::after` lisos de 1-6 px de alto y 8-64 de ancho; solo si las dos barras quedan por debajo de 3:1 → `.clyar-icono-barras` (barras en `--clyar-texto`). El color de la web se lee una vez (`barrasOriginal`), porque con una transición CSS se leía el del tema anterior.
+    - **La barra central no se toca** (es el propio elemento): el icono queda con dos barras. Al abrir el menú, las webs suelen esconderla para formar una X.
+  - **«Suscríbete y accede…» (límite)**: es un iframe de otro origen (piano.io), transparente y con letra oscura. Con tema oscuro no se lee. CLYAR no puede entrar, y poner fondo a todos los iframes dejaría cajas blancas donde no toca.
+  - **Icono de usuario (límite)**: `::before` con `icon-user-dark.svg`, blanco pese a su nombre y de otro origen: ni se puede medir ni el nombre sirve de pista.
+  - Comprobado (`e11-check.mjs`): demo (`#iconos-barras` de `demo/estilos-test.html`) en los 8 temas, barras ≥ 13,6:1, la raya suelta fuera de un botón no se marca y desactivar deja la página idéntica; N1 en los 8 temas, ≥ 13,6:1. En marca.com y Wikipedia, 0 marcados. **En elmundo.es y N2, 1 marcado en los 6 temas oscuros: su propio ☰, negro sobre oscuro, que tampoco se veía**; en los claros, 0.
 
 ## Versión 0.4.10 (26/12/2026, `manifest.json` 0.4.10) · arreglos tras la evaluación de EcoPantry
 - Plan y orden: ver «Evaluación EcoPantry y plan 0.4.10». Sin permisos nuevos y sin tocar el motor de texto (`ClyarConfig.version` sigue en 12).

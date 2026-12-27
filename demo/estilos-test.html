@@ -66,6 +66,11 @@
   #primera-linea::first-line { color: #111; font-weight: 700; }
   /* 0.4.8 · iconos dibujados con máscara (patrón de Wikipedia, Vector 2022): el color del icono es el
      background-color del propio elemento y la forma, mask-image */
+  /* ☰ de barras (0.4.11): la del centro es el elemento; las otras, ::before y ::after */
+  .icono-barras { position: relative; display: block; width: 20px; height: 3px; background: currentColor; }
+  .icono-barras::before, .icono-barras::after { content: ""; position: absolute; left: 0; width: 20px; height: 3px; background-color: #111; transition: background-color .3s; }
+  .icono-barras::before { top: -7px; } .icono-barras::after { top: 7px; }
+  .icono-barras.blancas { background: #fff; } .icono-barras.blancas::before, .icono-barras.blancas::after { background-color: #fff; }
   .boton-icono { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid #a2a9b1; border-radius: 2px; background: #fff; }
   .icono-mascara { display: inline-block; width: 20px; height: 20px; background-color: #404244; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M1 3h18v2H1zm0 6h18v2H1zm0 6h18v2H1z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M1 3h18v2H1zm0 6h18v2H1zm0 6h18v2H1z'/%3E%3C/svg%3E"); -webkit-mask-size: 100%; mask-size: 100%; }
   .icono-mascara.lupa { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M12.2 13.6a7 7 0 1 1 1.4-1.4l5.4 5.4-1.4 1.4zM3 8a5 5 0 1 0 10 0A5 5 0 0 0 3 8'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M12.2 13.6a7 7 0 1 1 1.4-1.4l5.4 5.4-1.4 1.4zM3 8a5 5 0 1 0 10 0A5 5 0 0 0 3 8'/%3E%3C/svg%3E"); }
@@ -152,6 +157,13 @@
       <button type="button" class="boton-icono" id="boton-lupa" aria-label="Buscar"><span class="icono-mascara lupa" id="icono-lupa"></span></button>
       <a href="#iconos-mascara" id="enlace-idiomas"><span class="icono-mascara progresivo" id="icono-idiomas"></span> 82 idiomas</a>
       <button type="button" class="boton-icono" id="icono-antes" aria-label="Menú (máscara en ::before)"></button>
+    </section>
+    <section id="iconos-barras">
+      <h2>Iconos de menú hechos con barras</h2>
+      <p>El icono de menú de El Periódico: tres barras de color, dos de ellas en ::before y ::after.</p>
+      <button type="button" class="boton-icono" style="background:#c00" aria-label="Menú (barras blancas)"><span class="icono-barras blancas" id="barras-blancas"></span></button>
+      <button type="button" class="boton-icono" aria-label="Menú (barras negras)"><span class="icono-barras" id="barras-negras"></span></button>
+      <p id="no-barras">Una raya decorativa fuera de un botón no se toca: <span class="icono-barras" id="raya-suelta"></span></p>
     </section>
     <section id="capitulares">
       <h2>Letras capitulares</h2>

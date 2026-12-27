@@ -691,6 +691,7 @@
           marcarCapas(n.parentElement && n.parentElement !== document.body ? n.parentElement : n);
           marcarLogos(n);
           marcarIconosMascara(n);
+          marcarIconosBarras(n);
           marcarVelos(n);
           marcarPasantes(n);
           marcarTarjetas(n.parentElement && n.parentElement !== document.body ? n.parentElement : n);
@@ -709,6 +710,7 @@
     quitarClase('clyar-velo-web');
     quitarClase('clyar-pasante');
     quitarClase('clyar-icono-mascara');
+    quitarClase('clyar-icono-barras');
     quitarPlacas();
     quitarTarjetas();
     quitarColoresWeb();
@@ -1465,6 +1467,37 @@
     }
   }
 
+  // (0.4.11) Icono de menú (☰) dibujado con barras: un elemento vacío dentro de un botón o enlace, con
+  // ::before y ::after de color liso. El tema no pinta los pseudoelementos, así que unas barras blancas
+  // desaparecen con un tema claro (El Periódico) y unas negras con uno oscuro. Solo se marcan si no
+  // llegan a 3:1. La barra del centro (el propio elemento) no se toca: al abrir el menú suele
+  // desaparecer para formar una X.
+  // Los colores de las barras se leen una vez, sin la marca: con una transición CSS de la web, al
+  // cambiar de tema se leería aún el color anterior.
+  const barrasOriginal = new WeakMap(); // elemento -> [luminancia ::before, ::after] o null
+  function marcarIconosBarras(raizBusqueda) {
+    if (!opcion('iconosBarras') || !tokensActuales || !raizBusqueda || !raizBusqueda.querySelectorAll) return;
+    if (raizBusqueda === document.body) quitarClase('clyar-icono-barras');
+    const fondo = ClyarPerfiles.luminancia(tokensActuales.superficie);
+    const barra = (e, cual) => {
+      const cs = getComputedStyle(e, cual);
+      if (cs.content === 'none' || cs.content === 'normal' || cs.backgroundImage !== 'none') return null;
+      const alto = parseFloat(cs.height);
+      const ancho = parseFloat(cs.width);
+      const c = colorCss(cs.backgroundColor);
+      return alto >= 1 && alto <= 6 && ancho >= 8 && ancho <= MAX_ICONO && c && c.a >= 0.9 ? lumRgb(c.rgb) : null;
+    };
+    for (const e of raizBusqueda.querySelectorAll(':is(button, a, label, summary, [role="button"]) :empty')) {
+      if (e instanceof SVGElement || e.closest('.clyar-ui, .clyar-capa, .clyar-medio')) continue;
+      if (!barrasOriginal.has(e)) {
+        const l = [barra(e, '::before'), barra(e, '::after')];
+        barrasOriginal.set(e, l.includes(null) ? null : l);
+      }
+      const l = barrasOriginal.get(e);
+      if (l && l.every((x) => ratioLum(x, fondo) < 3)) e.classList.add('clyar-icono-barras');
+    }
+  }
+
   function quitarPlacas() {
     document.querySelectorAll('[data-clyar-placa]').forEach((e) => {
       e.classList.remove('clyar-placa-clara', 'clyar-placa-oscura');
@@ -1502,6 +1535,7 @@
     vigilarMedios();
     enEspera(() => tokensActuales === k && marcarLogos(document.body));
     enEspera(() => tokensActuales === k && marcarIconosMascara(document.body));
+    enEspera(() => tokensActuales === k && marcarIconosBarras(document.body));
     enEspera(() => tokensActuales === k && marcarTarjetas(document.body));
     // (0.4.4) La primera vez que se pone el tema, los colores de la web se leen ANTES de escribir su
     // hoja, aunque «Adaptar colores» esté apagado: si luego se enciende en caliente no hay que
@@ -1537,6 +1571,7 @@
       : '';
     // (0.4.8) Iconos con máscara: la forma la da mask-image y el color, background-color
     const iconosCss = opcion('iconosMascara') ? 'html.clyar-contraste body .clyar-icono-mascara:not(#clyar-nunca) { background-color: var(--clyar-texto) !important; }' : '';
+    const barrasCss = opcion('iconosBarras') ? 'html.clyar-contraste body .clyar-icono-barras:is(#clyar-nunca, *)::before, html.clyar-contraste body .clyar-icono-barras:is(#clyar-nunca, *)::after { background-color: var(--clyar-texto) !important; }' : '';
     const noPintar = `img, video, svg, picture, canvas, iframe, .clyar-regla, .clyar-velo, .clyar-medio, .clyar-sin-tema${opcion('iconosMascara') ? ', .clyar-icono-mascara' : ''}${opcion('respetarCapas') ? ', .clyar-capa, .clyar-capa *, .clyar-velo-web' : ''}`;
     const A = 'html.clyar-contraste body a:not(.clyar-capa):not(.clyar-sin-tema)';
     const enlaces = limpios
@@ -1578,7 +1613,8 @@
        html.clyar-contraste body :not(.clyar-sin-tema):not(#clyar-nunca)::first-line { color: inherit !important; -webkit-text-fill-color: currentcolor !important; }
        ${tarjetasCss}
        ${coloresCss}
-       ${iconosCss}`
+       ${iconosCss}
+       ${barrasCss}`
     );
   }
 

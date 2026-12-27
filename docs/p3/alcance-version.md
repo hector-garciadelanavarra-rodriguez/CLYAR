@@ -65,6 +65,7 @@
   - **límite conocido de T1** (0.4.8): en el escenario 1, con el apartado entero de «Préstamo digital», la frase de los audiolibros y revistas (36 palabras) no entra en el resumen: no tiene cifras ni nombres y vale menos que las otras. Se deja así (decisión del 08/12/2026);
   - **límite conocido del resumen completo** (0.4.10, H6 del equipo experto): en noticias de 700-850 palabras ocupa el 10,7-11,8 % de la noticia y sale casi igual que el resumen corto (un párrafo de una frase por apartado). No se cambia el motor de resumen antes de las pruebas; queda como recomendación de prioridad Media;
   - **a observar** (severidad sin decidir): si los participantes encuentran «Simplificar página», ahora que el perfil no simplifica solo; y en T1 (0.4.7), si entienden «Este texto ya es corto» y si el resumen del apartado, sin sus frases más largas, les basta; (0.4.9) si distinguen «📰 Resumen corto» de «📖 Resumen completo» y si la ventana aparte les resulta cómoda.
+  - **límites conocidos en El Periódico** (0.4.11): con un tema oscuro no se lee «Suscríbete y accede…», que es contenido de otra web incrustado, y con un tema claro no se ve el icono de usuario, una imagen blanca de otro servidor que CLYAR no puede medir. El icono de menú sí se ve desde la 0.4.11, con dos de sus tres barras.
 - **Ya no aplican** (eran de la 0.4.5): el contador «Párrafos adaptados» que no se actualizaba y el nombre «Estado del análisis ARASAAC» de la tarjeta de estado. La tarjeta ya no existe.
 
 ## Comprobado antes de congelar (27/12/2026, versión 0.4.10)
