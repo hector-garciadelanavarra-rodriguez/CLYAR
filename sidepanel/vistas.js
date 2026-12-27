@@ -238,18 +238,28 @@
     return acordeon(`${pref}-${id}`, ico, col, tit, cuerpo(), destacada ? { open: true } : { grupo });
   }
 
+  // (0.4.10) «Tamaño de letra» y «Regla de lectura»: dentro de «Personalizar la lectura» o, con
+  // letraALaVista (lib/config.js), a la vista bajo las herramientas. Cada control sale una sola vez.
+  const tamanoLetra = () => seg('typo.size', [[100, '100%'], [115, '115%'], [130, '130%'], [160, '160%'], [200, '200%']], 'Tamaño de letra', { num: true });
+  const reglaLectura = () => toggle('ruler', 'Regla de lectura', 'Una banda de color acompaña la línea');
+  const aLaVista = (pref) => `
+    <section class="tarjeta a-la-vista" id="${pref}-a-la-vista" aria-label="Tamaño de letra y regla de lectura">
+      ${tamanoLetra()}
+      ${reglaLectura()}
+    </section>`;
+
   // «Personalizar la lectura»: lo mismo en los 3 perfiles (cada perfil trae sus valores al elegirlo)
-  const personalizar = (pref, abierto) =>
+  const personalizar = (pref, abierto, fuera = false) =>
     acordeon(`${pref}-personalizar`, 'Tт', 'verde', 'Personalizar la lectura', `
       ${toggle('typo.enabled', 'Aplicar la letra a la página')}
-      ${seg('typo.size', [[100, '100%'], [115, '115%'], [130, '130%'], [160, '160%'], [200, '200%']], 'Tamaño de letra', { num: true })}
+      ${fuera ? '' : tamanoLetra()}
       ${ajusteAncho()}
       ${seg('typo.font', [['original', 'Original'], ['atkinson', 'Atkinson'], ['opendyslexic', 'OpenDyslexic'], ['verdana', 'Verdana']], 'Tipo de letra')}
       ${rango('typo.lineHeight', 1.2, 2.4, 0.1, 'Interlineado', 'x')}
       ${toggle('typo.spacing', 'Espaciado de letras amplio', 'Letras y palabras más separadas')}
       ${toggle('typo.boldKeywords', 'Negrita en palabras clave', 'Ayuda a leer «en diagonal»')}
       ${seg('typo.align', [['izquierda', 'Alinear a la izquierda'], ['original', 'Como la página']], 'Alineación', { sub: 'Sin justificar' })}
-      ${toggle('ruler', 'Regla de lectura', 'Una banda de color acompaña la línea')}
+      ${fuera ? '' : reglaLectura()}
       ${seg('regla.color', [['celeste', '<i class="mues" style="background:#7dd3fc"></i>Celeste'], ['amarillo', '<i class="mues" style="background:#facc15"></i>Amarillo'], ['rosa', '<i class="mues" style="background:#f9a8d4"></i>Rosa'], ['verde', '<i class="mues" style="background:#86efac"></i>Verde']], 'Color de la regla')}
       ${seg('regla.lineas', [[1, '1 línea'], [2, '2 líneas'], [3, '3 líneas']], 'Altura de la regla', { num: true })}
       ${toggle('filtro.antirreflejo', 'Fondo cálido antirreflejo', 'Reduce el brillo del blanco puro')}
@@ -267,7 +277,8 @@
       ${titulo('Herramientas')}
       ${destacadas.map((id) => herramienta(id, pref, perfil, { destacada: true })).join('')}
       ${acordeon(`${pref}-mas`, '➕', 'azul', 'Más ayudas', resto.map((id) => herramienta(id, pref, perfil, { grupo: `${pref}-mas-g` })).join(''), { badge: `<span class="titulo-extra">${resto.length}</span>` })}
-      ${personalizar(pref, !!o.personalizarAbierto)}`;
+      ${o.letraALaVista ? aLaVista(pref) : ''}
+      ${personalizar(pref, !!o.personalizarAbierto, !!o.letraALaVista)}`;
   }
 
   // ================================================================ VISTAS
@@ -351,11 +362,11 @@
             <button type="button" class="btn btn-sec" data-preset="oscuro">🌙 Modo oscuro</button>
           </div>
           <div class="pestanas" role="tablist">
-            <button type="button" role="tab" data-tab="plantillas" aria-selected="true">Plantillas y daltonismo</button>
-            <button type="button" role="tab" data-tab="hex" aria-selected="false">Personalizado (HEX)</button>
+            <button type="button" role="tab" data-tab="hex" aria-selected="true">Personalizado (HEX)</button>
+            <button type="button" role="tab" data-tab="plantillas" aria-selected="false">Plantillas y daltonismo</button>
           </div>
-          <div data-panel="plantillas" class="temas-grid">${Object.entries(temas).map(muestra).join('')}</div>
-          <div data-panel="hex" hidden>
+          <div data-panel="plantillas" class="temas-grid" hidden>${Object.entries(temas).map(muestra).join('')}</div>
+          <div data-panel="hex">
             ${color('contrast.bg', 'Color de fondo', 'Superficie de lectura')}
             ${color('contrast.fg', 'Texto principal', 'Cuerpo del contenido')}
             ${color('contrast.link', 'Hipervínculos', 'Enlaces y referencias')}
@@ -363,6 +374,7 @@
           <div class="contraste-check" id="con-check" aria-live="polite"></div>
           <div class="nota-ajuste" id="con-ajuste" aria-live="polite" hidden></div>
           <div class="vista-previa" id="con-preview">Vista previa: <u>enlace resaltado</u> <mark class="pv-kw">palabra clave</mark> <span class="chip">En vivo</span></div>
+          ${acordeon('con-mas-color', '🎨', 'morado', 'Más opciones de color', `
           <div class="opcion col">
             <span class="opcion-txt" id="t-paleta">Color de acento<small>Foco, enlaces del texto, palabras clave y colores que no se pueden ajustar</small></span>
             <div class="paletas" role="radiogroup" aria-labelledby="t-paleta">
@@ -370,7 +382,7 @@
             </div>
           </div>
           ${toggle('estilos.tarjetas', 'Tarjetas de noticia', 'Enmarca las noticias relacionadas (foto y titular) con un recuadro')}
-          ${toggle('estilos.coloresWeb', 'Adaptar colores de la web', 'Conserva los colores de la web (p. ej. el rojo de un periódico) con contraste suficiente')}
+          ${toggle('estilos.coloresWeb', 'Adaptar colores de la web', 'Conserva los colores de la web (p. ej. el rojo de un periódico) con contraste suficiente')}`)}
         </section>
         <section class="tarjeta seccion-num">
           <h2 class="sec-tit">2. Tamaño y tipo de letra</h2>

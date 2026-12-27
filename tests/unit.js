@@ -503,6 +503,46 @@ prueba('paridad: los 3 perfiles de lectura tienen los mismos controles y nombres
   for (const a of ['resumir', 'resumir-pagina', 'resumen-completo', 'esquema', 'simplificar-seleccion', 'simplificar', 'vocab', 'comparar', 'voz', 'abrir-pictos', 'elegir-archivo', 'guardar']) cierto(base.acciones.includes(a), `falta la acción ${a}`);
   for (const a of ['typo.size', 'typo.font', 'typo.lineHeight', 'typo.spacing', 'typo.boldKeywords', 'typo.align', 'ruler', 'filtro.antirreflejo', 'focus', 'hideDistractions', 'pausas']) cierto(base.ajustes.includes(a), `falta el ajuste ${a}`);
   igual(base.alternos, ['resaltar']);
+  // (0.4.10) Cada ajuste sale una sola vez en cada perfil (sin controles duplicados)
+  for (const [id, html] of Object.entries(vistas)) {
+    for (const a of base.ajustes) {
+      const n = (html.match(new RegExp(`data-set="${a.replace(/\./g, '\\.')}"`, 'g')) || []).length;
+      cierto(n === 1, `${id}: «${a}» sale ${n} veces`);
+    }
+  }
+});
+prueba('0.4.10 · H2: tamaño de letra y regla a la vista en LF y TDAH; Dislexia igual', () => {
+  const V = ctxPanel.ClyarVistas;
+  const partes = (html, pref) => {
+    const acc = html.slice(html.indexOf(`id="${pref}-personalizar"`), html.indexOf('</details>', html.indexOf(`id="${pref}-personalizar"`)));
+    const vista = html.includes(`id="${pref}-a-la-vista"`) ? html.slice(html.indexOf(`id="${pref}-a-la-vista"`), html.indexOf('</section>', html.indexOf(`id="${pref}-a-la-vista"`))) : '';
+    return { acc, vista, k: (t) => html.indexOf(t) };
+  };
+  for (const [id, pref] of [['lectura', 'lf'], ['tdah', 'td']]) {
+    const html = V[id]({}).main;
+    const { acc, vista, k } = partes(html, pref);
+    for (const a of ['typo.size', 'ruler']) {
+      cierto(vista.includes(`data-set="${a}"`), `${id}: «${a}» a la vista`);
+      cierto(!acc.includes(`data-set="${a}"`), `${id}: «${a}» ya no va en «Personalizar la lectura»`);
+    }
+    cierto(k(`id="${pref}-mas"`) < k(`id="${pref}-a-la-vista"`) && k(`id="${pref}-a-la-vista"`) < k(`id="${pref}-personalizar"`), `${id}: bajo las herramientas y antes de «Personalizar la lectura»`);
+    cierto(!/id="[a-z]+-personalizar" open/.test(html), `${id}: «Personalizar la lectura» sigue plegado`);
+    for (const a of ['typo.font', 'typo.lineHeight', 'regla.color', 'regla.lineas', 'pausas']) cierto(acc.includes(`data-set="${a}"`), `${id}: «${a}» sigue en «Personalizar la lectura»`);
+  }
+  const dx = V.dislexia({}).main;
+  const { acc, vista } = partes(dx, 'dx');
+  igual(vista, '', 'Dislexia: sin bloque a la vista');
+  cierto(acc.includes('data-set="typo.size"') && acc.includes('data-set="ruler"') && /id="dx-personalizar" open/.test(dx), 'Dislexia: todo en «Personalizar la lectura», abierto');
+});
+prueba('0.4.10 · H3: Alto Contraste, «Personalizado (HEX)» primero y lo secundario plegado', () => {
+  const html = ctxPanel.ClyarVistas.contraste({ temasPropios: {} }).main;
+  const sec1 = html.slice(html.indexOf('1. Esquema de color'), html.indexOf('2. Tamaño y tipo de letra'));
+  cierto(sec1.indexOf('data-tab="hex" aria-selected="true"') >= 0 && sec1.indexOf('data-tab="hex"') < sec1.indexOf('data-tab="plantillas"'), 'HEX primero y elegida');
+  cierto(/data-tab="plantillas" aria-selected="false"/.test(sec1) && /data-panel="plantillas" class="temas-grid" hidden/.test(sec1) && /data-panel="hex">/.test(sec1), 'paneles: HEX visible, plantillas oculto');
+  const mas = sec1.slice(sec1.indexOf('id="con-mas-color"'));
+  cierto(sec1.includes('id="con-mas-color" ') && !/id="con-mas-color" open/.test(sec1), '«Más opciones de color» plegado');
+  for (const t of ['data-paleta=', 'data-set="estilos.tarjetas"', 'data-set="estilos.coloresWeb"']) cierto(mas.includes(t), `«${t}» dentro de «Más opciones de color»`);
+  for (const t of ['contrast.bg', 'contrast.fg', 'contrast.link']) cierto(sec1.indexOf(`data-set="${t}"`) < sec1.indexOf('id="con-mas-color"'), `«${t}» a la vista`);
 });
 prueba('paridad: cada perfil destaca lo suyo y Alto Contraste sigue siendo solo visual', () => {
   const V = ctxPanel.ClyarVistas;

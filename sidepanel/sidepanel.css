@@ -253,6 +253,8 @@ html[data-modo="teclado"] .resultado-titulo:focus-visible { outline: 3px solid v
 .sec-tit { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 1em; }
 .seccion-num { display: flex; flex-direction: column; gap: 10px; }
 .seccion-num > .sec-tit { margin-bottom: 0; }
+/* (0.4.10) Tamaño de letra y regla de lectura a la vista, bajo las herramientas (LF y TDAH) */
+.a-la-vista { display: flex; flex-direction: column; gap: 10px; }
 .pestanas { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border-radius: 9px; background: #f1f5f9; }
 .pestanas button { padding: 7px 6px; border: 0; border-radius: 7px; background: transparent; font-weight: 700; cursor: pointer; font-size: .9em; }
 .pestanas button[aria-selected="true"] { background: var(--tarjeta); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
