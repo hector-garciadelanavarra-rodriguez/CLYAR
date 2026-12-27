@@ -252,7 +252,7 @@ Solo actúan con un tema de color puesto («Aplicar colores a la página»).
 Lo que se cambia en **Alto Contraste** (colores, letra, bordes, puntero, brillo) se guarda solo, en `personal` dentro de `chrome.storage.local`. Se aplica también a Lectura Fácil, Dislexia y Foco TDAH, en la página y en el propio panel. "Restablecer" desde Alto Contraste borra esa personalización.
 
 ## Evaluar el motor de texto (`tests/`)
-- `tests/corpus/`: 31 textos en español (noticias, un reportaje con entrevista, legal, privacidad, errores, recetas y fichas). Las fuentes y licencias están en `tests/corpus/FUENTES.md`.
+- `tests/corpus/`: 34 textos en español (noticias, un reportaje con entrevista, legal, privacidad, errores, recetas y fichas). Las fuentes y licencias están en `tests/corpus/FUENTES.md`.
 - `tests/referencias/`: 10 adaptaciones a Lectura Fácil escritas a mano.
 - `node tests/evaluar.js --md`:
   - compara la línea base 0.4.1 con el código actual;

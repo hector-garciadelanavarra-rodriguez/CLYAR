@@ -735,7 +735,8 @@ prueba('resumen completo: todos los apartados, en orden, extractivo y sin anáfo
         });
       }
       const pct = (100 * r.palabras.resumen) / r.palabras.original;
-      cierto(pct >= 8 && pct <= 25, `${et}: longitud ${pct.toFixed(1)} % (8-25 %)`);
+      // (0.4.11) Los de menos de 1.000 palabras (31 y 33) dan más frases por apartado: hasta el 30 %
+      cierto(pct >= 8 && pct <= 30, `${et}: longitud ${pct.toFixed(1)} % (8-30 %)`);
     }
   }
   // El formato de la ventana (array con apartado + títulos) da lo mismo que el texto con «##»
@@ -751,6 +752,34 @@ prueba('resumen completo: todos los apartados, en orden, extractivo y sin anáfo
   const C = ctx.ClyarCalidad;
   cierto(!C.revisar('No obstante, el club fichó al portero en 2011.', 'El club fichó al portero en 2011.', 'lectura').problemas.some((p) => p.tipo === 'negacion_perdida'), '«No obstante» no cuenta como negación');
   cierto(C.revisar('El club no fichó al portero en 2011.', 'El club fichó al portero en 2011.', 'lectura').problemas.some((p) => p.tipo === 'negacion_perdida'), 'un «no» quitado sí es negación perdida');
+});
+
+prueba('0.4.11 · H6: en una noticia, el resumen completo es claramente más largo que el corto', () => {
+  const R = ctx.ClyarResumen;
+  const contar = (s) => s.split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w)).length;
+  const palabras = (s) => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+  const txt = leer('tests/corpus/34_general_noticia_larga.txt');
+  const entrada = txt.trim().split(/\n+/);
+  const n = ctx.ClyarConfig.resumen.completo.noticia;
+  for (const perfil of ['lectura', 'dislexia', 'tdah']) {
+    const c = R.resumirCompleto(txt, { perfil });
+    const r = R.resumir(txt, { perfil });
+    const corto = contar([r.idea, ...r.puntos].join(' '));
+    cierto(c.palabras.original < n.palabras, 'el texto es una noticia (menos de 1.000 palabras)');
+    cierto(c.palabras.resumen >= 1.6 * corto, `${perfil}: completo ${c.palabras.resumen}, corto ${corto} (≥ 1,6 veces)`);
+    const parte = c.palabras.resumen / c.palabras.original;
+    cierto(parte >= 0.15 && parte <= n.maxParte, `${perfil}: ${(100 * parte).toFixed(1)} % de la noticia (15-30 %)`);
+    igual(c.idea, r.idea, `${perfil}: misma idea que el corto`);
+    for (const a of c.apartados) {
+      for (const f of a.frases) {
+        const orig = new Set(palabras(entrada[f.p]));
+        cierto(palabras(f.texto).every((w) => orig.has(w)), `${perfil}: sin palabras nuevas en «${f.texto.slice(0, 50)}»`);
+        cierto(contar(f.texto) <= ctx.ClyarConfig.resumen.techoAmpliado, `${perfil}: ninguna frase de más de 45 palabras`);
+      }
+      // Lectura Fácil: una frase de más de 30 palabras solo si es la única del apartado
+      if (perfil === 'lectura') cierto(a.frases.length === 1 || a.frases.every((f) => contar(f.texto) <= ctx.ClyarConfig.resumen.techo), 'Lectura Fácil: frases de 30 palabras o menos');
+    }
+  }
 });
 
 prueba('«Desde entonces…», «Entonces…», «Allí…», «Después de eso…»: con su frase anterior o fuera', () => {

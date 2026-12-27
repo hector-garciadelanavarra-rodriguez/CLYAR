@@ -1,6 +1,6 @@
 # Corpus de evaluación de CLYAR
 
-33 textos en español para medir la calidad del resumen y de la adaptación a Lectura Fácil (`tests/evaluar.js`) y los criterios del resumen por perfil (`tests/resumen.js`).
+34 textos en español para medir la calidad del resumen y de la adaptación a Lectura Fácil (`tests/evaluar.js`) y los criterios del resumen por perfil (`tests/resumen.js`).
 
 - **Formato**: un archivo `.txt` en UTF-8 por texto, con un párrafo por línea. (0.4.9) Los textos con apartados (32 y 33) marcan cada título con una línea `## Título` (o `### Título` para un subapartado), como los h2/h3 de una página; las pruebas los leen como apartados y no los resumen ni los adaptan.
 - **Referencias**: `tests/referencias/` tiene, para 10 textos, una adaptación a Lectura Fácil escrita a mano. Sirve para comparar, no es la única respuesta buena.
@@ -45,3 +45,4 @@
 | `31_reportaje_futbolista.txt` | Reportaje con entrevista | 810 |  | Redactado por el equipo (0.4.7) imitando un reportaje deportivo real: incisos iniciales, paréntesis con fechas, aposiciones, citas, preguntas y frases que empiezan por «Aunque», «Porque», «Ya que», «Pues» o «De ahí que». Nombres, clubes y cifras ficticios. |
 | `32_wiki_courtois.txt` | Artículo largo con apartados | 2768 |  | Wikipedia, «Thibaut Courtois», texto del artículo con sus apartados (sin referencias, notas, fichas ni tablas), tal como lo toma CLYAR de la página. https://es.wikipedia.org/wiki/Thibaut_Courtois (revisión 176546055, 08/12/2026). Licencia CC BY-SA 4.0. Es el caso real del fallo del resumen visto en la 0.4.8. |
 | `33_reportaje_apartados.txt` | Reportaje con apartados | 895 |  | Redactado por el equipo (0.4.9) con 6 apartados («## Título»), cifras, fechas, citas, anáforas («Su…», «Aquella…», «Este dato…») y conectores («Sin embargo», «Por eso», «Aunque»). Nombres, lugares y cifras ficticios. |
+| `34_general_noticia_larga.txt` | Noticia larga | 761 |  | Redactado por el equipo (0.4.11) imitando una noticia de periódico de unas 800 palabras sin apartados, con frases cortas y frases de más de 30 palabras: mide si el resumen completo se diferencia del corto. Nombres, lugares y cifras ficticios. |

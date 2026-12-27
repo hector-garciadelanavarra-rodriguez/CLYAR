@@ -291,6 +291,8 @@ function medirCompleto(t, r, perfil) {
     return tokens(f.texto).filter((w) => !orig.has(w));
   });
   const textos = [r.idea, ...frases.map((f) => f.texto)];
+  // (0.4.11) Un dato quitado de una frase no se pierde si sale en otra del resumen («El Niño», «Tudela»)
+  const queda = [...r.datos, textos.join('\n')];
   return {
     corto: false,
     principales: principales ? principales.length : 0,
@@ -298,7 +300,7 @@ function medirCompleto(t, r, perfil) {
     enOrden: ps.every((p, i) => i === 0 || ps[i - 1] <= p),
     anaforas: frases.filter((f) => ANAFORA_C.test(f.texto) && !(f.ant && f.ant.p === f.p)).length,
     anadidas,
-    graves: textos.flatMap((p) => revisarPunto(p, fo, r.datos, perfil)),
+    graves: textos.flatMap((p) => revisarPunto(p, fo, queda, perfil)),
     citas: textos.filter((p) => CITA.test(p)).length,
     cortes: textos.filter((p) => CORTE_ABREV.test(p.trim())),
     pct: (100 * r.palabras.resumen) / r.palabras.original,
@@ -322,7 +324,7 @@ function agregarCompleto(filas) {
     'Cortes en abreviatura': String(sumar(con, (f) => f.cortes.length)),
     'Longitud media %': (sumar(con, (f) => f.pct) / Math.max(1, con.length)).toFixed(1),
     'Longitud mín.-máx. %': pcts.length ? `${Math.min(...pcts).toFixed(1)}-${Math.max(...pcts).toFixed(1)}` : '—',
-    'En 10-20 %': `${pcts.filter((p) => p >= 10 && p <= 20).length}/${con.length}`
+    'En 10-30 %': `${pcts.filter((p) => p >= 10 && p <= 30).length}/${con.length}`
   };
 }
 
