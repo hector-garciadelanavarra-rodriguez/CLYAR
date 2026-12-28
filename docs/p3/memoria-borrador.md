@@ -7,7 +7,7 @@
 - **Versiones**:
   - **0.4.9** (tag `p3-evaluacion-2`): la que usó el equipo evaluador experto en la primera ronda, el 14/12/2026.
   - **0.4.10** (tag `p3-usuarios`): corrige los problemas H1-H4 de la primera ronda (sección 6) y mejora los avisos de error de los colores. Queda como registro.
-  - **0.4.11** (tag `p3-evaluacion-3` [PENDIENTE: se crea cuando el equipo la compruebe en su Chrome]): la de la segunda ronda de expertos y la de los usuarios. Trata H5, H6, el ítem 11 y la saturación del panel (secciones 6 y 7).
+  - **0.4.11** (tag `p3-evaluacion-3`): la de la segunda ronda de expertos y la de los usuarios. Trata H5, H6, el ítem 11 y la saturación del panel (secciones 6 y 7).
   - Qué hace y qué no cada versión: [`alcance-version.md`](alcance-version.md).
 - **Enlace público al prototipo**: [PENDIENTE: D1. (a) el prototipo de la Práctica 2, si existe; si no, (b) preguntar al profesor si vale la carpeta del proyecto más un vídeo].
 

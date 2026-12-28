@@ -1,6 +1,6 @@
 # CLYAR · Alcance de la versión que se evalúa (Práctica 3)
 
-- **Versión que se evalúa ahora**: 0.4.11 (`manifest.json`), con el tag de git **`p3-evaluacion-3`**: la usan la segunda ronda del equipo evaluador experto (E1-E6) y los usuarios. El tag `p3-evaluacion-3` se crea cuando el equipo la haya comprobado en su Chrome. Para volver a ella: `git checkout p3-evaluacion-3`.
+- **Versión que se evalúa ahora**: 0.4.11 (`manifest.json`), con el tag de git **`p3-evaluacion-3`**: la usan la segunda ronda del equipo evaluador experto (E1-E6) y los usuarios. Tag creado el 28/12/2026 sobre `ad42515`, tras comprobarla el equipo en su Chrome. Para volver a ella: `git checkout p3-evaluacion-3`.
 - **Versión anterior**: 0.4.10, tag `p3-usuarios`. Estaba prevista para los usuarios y queda como registro.
   - El tag se creó el 27/12/2026, después de que el equipo comprobara la 0.4.10 en su Chrome: el nombre del periódico visible con los temas claros (El Periódico), los subtítulos de «Resumir selección» y «Simplificar selección», el tamaño de letra y la regla a la vista en Lectura Fácil y Foco TDAH, «Personalizado (HEX)» primero en Alto Contraste, los errores de color junto a su campo y la pregunta antes de sustituir «Mi tema». Es el commit `51971b6` («0.4.10 · cierre»).
 - **Versión de la primera ronda de expertos**: 0.4.9, tag **`p3-evaluacion-2`** (14/12/2026). La memoria indica la versión de cada participante.

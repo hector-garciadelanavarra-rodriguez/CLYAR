@@ -3,7 +3,7 @@
 > Plantilla. Rellena cada **[…]** con datos reales de las sesiones. No inventes resultados ni participantes. Si un dato no se recogió, escribe «No se recogió» y por qué.
 
 ## 1. Qué se evaluó
-- **Versión**: CLYAR 0.4.11, congelada con el tag de git `p3-evaluacion-3` (commit […]). El equipo evaluador experto usó la 0.4.9 en la primera ronda (tag `p3-evaluacion-2`) y la 0.4.11 en la segunda; qué cambió: [`docs/p3/autoevaluacion-heuristicas.md`](../docs/p3/autoevaluacion-heuristicas.md). Alcance: [`docs/p3/alcance-version.md`](../docs/p3/alcance-version.md). El tag `p3-evaluacion` (0.4.5) es solo un registro. Si algún participante usó otra versión, se indica en la tabla de participantes.
+- **Versión**: CLYAR 0.4.11, congelada con el tag de git `p3-evaluacion-3` (commit `ad42515`). El equipo evaluador experto usó la 0.4.9 en la primera ronda (tag `p3-evaluacion-2`) y la 0.4.11 en la segunda; qué cambió: [`docs/p3/autoevaluacion-heuristicas.md`](../docs/p3/autoevaluacion-heuristicas.md). Alcance: [`docs/p3/alcance-version.md`](../docs/p3/alcance-version.md). El tag `p3-evaluacion` (0.4.5) es solo un registro. Si algún participante usó otra versión, se indica en la tabla de participantes.
 - **Tareas críticas** (pasos y mensajes en [`docs/p3/flujos.md`](../docs/p3/flujos.md)):
   - T1 Resumir un texto seleccionado (README, tarea 1);
   - T2 Simplificar una página web completa (README, tarea 3);
