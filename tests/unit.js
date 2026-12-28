@@ -535,6 +535,8 @@ prueba('0.4.11: tarjetas de perfil sin normas ni abreviaturas', () => {
   const t = require('fs').readFileSync(require('path').join(__dirname, '../lib/profiles.js'), 'utf8');
   const et = [...t.matchAll(/etiqueta: '([^']*)'/g)].map((m) => m[1]);
   if (et.length !== 4) throw new Error('etiquetas: ' + et.length);
+  const esperadas = ['', 'Letra y espaciado más claros', 'Guía visual', '']; // lectura, dislexia, tdah, contraste
+  if (et.join('|') !== esperadas.join('|')) throw new Error('etiquetas: ' + et.join(' | '));
   const mal = et.filter((x) => /UNE|\d|\./.test(x));
   if (mal.length) throw new Error('norma o abreviatura: ' + mal.join(', '));
 });
