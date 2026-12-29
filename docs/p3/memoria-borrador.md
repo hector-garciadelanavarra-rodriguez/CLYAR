@@ -13,8 +13,30 @@
 
 ## 2. Objetivos de la evaluación
 - Comprobar si las 3 tareas críticas se completan sin ayuda: **T1** resumir un texto seleccionado, **T2** simplificar una página completa y volver al original, **T3** poner unos colores propios y guardarlos con un contraste suficiente. Pasos, pantallas y mensajes: [`flujos.md`](flujos.md).
-- Medir la satisfacción con el SUS (objetivo: más de 68) y con los ítems propios de la encuesta.
+- Medir la satisfacción con el SUS y con los ítems propios de la encuesta.
 - Encontrar problemas de usabilidad, clasificarlos con las heurísticas de Nielsen y una severidad de 0 a 4, y decidir cuáles se corrigen.
+
+**Objetivos medibles con usuarios** (propuesta del equipo, fijada antes de las sesiones):
+
+| Qué se mide | Objetivo |
+|---|---|
+| T1 · Resumir una selección | Al menos 4 de 5 usuarios la completan en 90 s o menos, con 1 error como máximo cada uno |
+| T2 · Simplificar y ver el original | Al menos 4 de 5 la completan en 120 s o menos |
+| T3 · Colores propios | Al menos 4 de 5 la completan en 180 s o menos, y todos ven el aviso «Se lee mal» antes de corregir los colores |
+| SUS | Media de más de 68 |
+| Ítems 26-30 | Media de 4 o más, sobre 5, en cada ítem, sin contar «No aplica» |
+
+«Completar» es cumplir el criterio de éxito de la sección 4; en T2 incluye quitar la simplificación. Un éxito parcial no cuenta. Con 5 usuarios, 4 de 5 es el 80 %: un 90 % exigiría que lo lograran los 5.
+
+**Comprobación con lo que ya se sabe.** Las acciones mínimas salen del informe de los expertos (0.4.9), para alguien que ya conoce CLYAR. Los tiempos son los de la primera ronda (sección 5.5); los de E1 están redondeados a minutos.
+
+| Tarea | Acciones mínimas | Tiempos de los expertos | ¿Es razonable el objetivo? |
+|---|---|---|---|
+| T1 | 3 | E1: 120 s. E5: 40 s, con éxito parcial | Sí, pero es exigente: E1 no lo habría cumplido. El error de E5 fue pulsar «Simplificar selección»; desde la 0.4.10, cada botón explica qué hace |
+| T2 | 4 | E1: 120 s | Sí, sin margen: E1 tardó justo el límite |
+| T3 | 7 (en la 0.4.11, 6, porque los colores propios ya salen elegidos), y 2 más para corregir el texto y los enlaces | E1: 60 s. E3: 60 s y 12 acciones | Sí, con mucho margen. Los 180 s son también el tiempo máximo de la tarea, así que quien la completa cumple siempre el tiempo |
+
+E4 no anotó tiempos en estas tres tareas. Son muy pocos datos, y de expertos: sirven para ver que los objetivos no son imposibles, no para predecir el resultado. En la primera ronda el SUS medio fue 50,0, y de los ítems 26-30 solo el 27 («pude volver al texto original») quedó por debajo de 4, con 3,3.
 
 ## 3. Participantes
 - **Evaluación experta, primera ronda** (0.4.9): 6 evaluadores de otro equipo de la asignatura (E1-E6). Datos válidos solo de una parte (ver 5.1). Se dejó así: no se han pedido los datos que faltan.
@@ -173,6 +195,7 @@ Además de las heurísticas de Nielsen, el panel y los cambios de color se han c
 [PENDIENTE: Fase 2]
 - Participantes y versión de cada uno (todos con el tag `p3-evaluacion-3`, salvo que se indique).
 - Por tarea: éxito (sí / parcial / no), tiempo, errores, mensajes de validación vistos, ayudas del moderador. Plantilla: [`../../usabilidad/plantilla-informe.md`](../../usabilidad/plantilla-informe.md).
+- Cada objetivo de la sección 2: cumplido o no, con su dato.
 - SUS de cada usuario (calculadora: [`../../usabilidad/calculadora-sus.html`](../../usabilidad/calculadora-sus.html)), media, mediana y rango.
 - Problemas nuevos y si se repiten H1-H6.
 - Si se usaron las páginas de reserva, con quién y por qué.

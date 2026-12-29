@@ -51,6 +51,16 @@ Asigna el código del participante (U1, U2…) y apúntalo **solo** así en la h
   - T3: guarda unos colores con la comprobación «✓ Se lee bien»;
   - **parcial**: completa la tarea con un resultado distinto del pedido (por ejemplo, resume solo un párrafo) o tras varios errores;
   - **no** (fracaso): no la completa en **3 minutos** o no sabe seguir. A los 3 minutos se para y se pasa a la siguiente.
+- **Objetivos medibles** (propuesta del equipo; no se leen al participante):
+  - T1: al menos 4 de 5 usuarios la completan en **90 s** o menos, con **1 error** como máximo cada uno;
+  - T2: al menos 4 de 5 en **120 s** o menos;
+  - T3: al menos 4 de 5 en **180 s** o menos, y **todos** ven el aviso «Se lee mal» antes de corregir los colores;
+  - SUS medio de más de 68, e ítems 26-30 con una media de 4 o más cada uno.
+- **Cómo medirlos**:
+  - no pares la tarea al llegar a 90 o 120 s: el máximo sigue siendo 3 minutos. Si la completa después, es un éxito, pero no cuenta para el objetivo;
+  - el tiempo empieza cuando termina de leer la tarea y acaba cuando la da por terminada, como con los expertos. Para el reloj mientras carga la noticia y mientras decide sobre el aviso de cookies;
+  - cuenta como error pulsar algo que no sirve para la tarea o recibir un aviso porque falta algo (por ejemplo, texto sin seleccionar). En T3, «Se lee mal» no es un error: los colores están elegidos para que salga;
+  - en T3, escribe en comentarios «vio Se lee mal: sí» o «no». La columna del mensaje de validación no basta, porque también vale para el aviso de la «#». Si elige una plantilla sin escribir los colores, el aviso no sale: anota «no» y por qué.
 - Mensajes que pueden salir de forma natural (están en [`../docs/p3/flujos.md`](../docs/p3/flujos.md)):
   - T1: «El texto es muy corto para resumirlo…», si selecciona el pie de foto, el titular o un solo párrafo corto;
   - T3: «✗ A este código de color le falta «#» delante…», si escribe el código sin «#». Se queda junto al campo hasta que lo corrige;

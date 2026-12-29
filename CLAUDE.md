@@ -1092,6 +1092,9 @@ Detalle en la Parte B del plan de la tanda 1.8 (ruta en «1.8»). Las fases 1-5 
   - D1: preguntar al profesor por el enlace público si no hay prototipo de la P2;
   - D3: **resuelta**. La primera ronda se queda como está; falta la segunda, completa y nueva, de E1-E6 con la 0.4.11;
   - encuesta: **hecho**. El Google Forms de los usuarios tiene los mismos 30 ítems que `usabilidad/encuesta.md` (comprobado por el usuario); los 25 de los expertos son a propósito (sin las abiertas 21-25);
+  - **Objetivos medibles con usuarios** (29/12/2026, propuesta del equipo; memoria, sección 2, guía del moderador y plantilla del informe, 4.2): T1 ≥ 4 de 5 en ≤ 90 s con ≤ 1 error; T2 ≥ 4 de 5 en ≤ 120 s; T3 ≥ 4 de 5 en ≤ 180 s y todos ven «Se lee mal» antes de corregir; SUS > 68; ítems 26-30 con media ≥ 4.
+    - Comprobado con el camino mínimo (3, 4 y 7 acciones) y los tiempos de la primera ronda: ninguno es imposible. T1 es exigente (E1, 120 s; E5, 40 s con éxito parcial); T2, sin margen (E1, 120 s); T3, holgado (E1 y E3, 60 s), y sus 180 s coinciden con el máximo por tarea, así que el tiempo no añade nada al éxito.
+    - Lo que precisó Claude (por confirmar): los ítems 26-30, cada uno por separado (en la primera ronda el 27 dio 3,3); el reloj se para con la carga y el aviso de cookies; qué cuenta como error; «vio Se lee mal» se anota en comentarios (el CSV no cambia);
   - Fase 2: 5 usuarios U1-U5 con `p3-evaluacion-3`, o el número real explicado;
   - Fase 3: borrador en `docs/p3/memoria-borrador.md` (commit «P3 · borradores de la memoria»), con huecos `[PENDIENTE: …]` (D1, D2, segunda ronda, usuarios, anexos). La memoria final, en PDF accesible; la revisa alguien del equipo que no la escribió. Lo que la práctica pide sobre cómo se desarrolló el proyecto va solo en la memoria del equipo, nunca en el repo;
   - El Periódico: el icono de menú, arreglado en la 0.4.11; el de usuario (tema claro) y «Suscríbete…» (tema oscuro), límites documentados.

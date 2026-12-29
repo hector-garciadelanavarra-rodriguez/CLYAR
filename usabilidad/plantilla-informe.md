@@ -21,6 +21,7 @@
   - T2: la página se simplifica, ve el original de un párrafo y quita la simplificación;
   - T3: guarda unos colores con la comprobación «✓ Se lee bien»;
   - parcial: resultado distinto del pedido o tras varios errores; no: no la completa en 3 minutos o no sabe seguir.
+- **Objetivos medibles**: los de la tabla 4.2, propuestos por el equipo antes de las sesiones. Cómo se miden: [`guia-moderador.md`](guia-moderador.md), apartado 3.
 
 ## 3. Participantes
 Solo con códigos. Sin nombres, correos, teléfonos, DNI ni nada que permita identificar a nadie.
@@ -48,6 +49,18 @@ Las dos últimas columnas de la hoja de observación. Sirven para decidir si se 
 |---|---|---|---|
 | U1 | […] / […] / […] | […] | […] / […] / […] |
 | U… | […] | […] | […] |
+
+### 4.2 Objetivos medibles
+«Completar» es un éxito («sí»); el parcial no cuenta. Si no hubo 5 participantes, usa el 80 % y dilo aquí: […]
+
+| Objetivo | Resultado | ¿Cumplido? (sí / no) |
+|---|---|---|
+| T1: al menos 4 de 5 la completan en 90 s o menos, con 1 error como máximo cada uno | […] de […] | […] |
+| T2: al menos 4 de 5 la completan en 120 s o menos | […] de […] | […] |
+| T3: al menos 4 de 5 la completan en 180 s o menos | […] de […] | […] |
+| T3: todos ven el aviso «Se lee mal» antes de corregir los colores | […] de […] | […] |
+| SUS medio de más de 68 (apartado 5.1) | […] | […] |
+| Ítems 26-30: media de 4 o más en cada uno (apartado 5.3) | 26: […] · 27: […] · 28: […] · 29: […] · 30: […] | […] |
 
 ## 5. Cuestionario
 ### 5.1 SUS (ítems 1-10)
