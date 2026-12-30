@@ -7,3 +7,17 @@ desktop.ini
 *.tmp
 # Salidas temporales de las pruebas
 tests/salida/
+# Dependencias, editores, registros y claves
+node_modules/
+.vscode/
+.idea/
+*.log
+.env
+.env.*
+# Capturas y paquetes
+capturas/
+screenshots/
+*.zip
+# Informes de evaluadores y participantes (llevan nombres)
+*.docx
+*.pdf

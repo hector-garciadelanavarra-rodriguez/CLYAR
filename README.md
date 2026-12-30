@@ -4,12 +4,26 @@ Extensión de Chrome de la práctica de IPO (equipo C-02). Ayuda a leer textos d
 
 > **Estado del proyecto:** ver [`CLAUDE.md`](CLAUDE.md) (versión actual, decisiones, pendientes y cómo probar). Se actualiza con cada cambio.
 
-## Instalar (2 minutos)
-1. Abre `chrome://extensions`.
-2. Activa **Modo de desarrollador** (arriba a la derecha).
-3. Pulsa **Cargar descomprimida** y elige esta carpeta (`proyecto_1`).
+## Instalar desde el repositorio (2 minutos)
+1. Descarga el código de [GitHub](https://github.com/hector-garciadelanavarra-rodriguez/CLYAR). Es un repositorio privado: hace falta iniciar sesión con una cuenta que tenga acceso.
+   - **Sin git**: elige la versión en el menú de ramas y tags (la actual es `p3-evaluacion-3`), pulsa **Code → Download ZIP** y descomprímelo en una carpeta fija.
+   - **Con git**: `git clone https://github.com/hector-garciadelanavarra-rodriguez/CLYAR.git` y, dentro de la carpeta, `git checkout p3-evaluacion-3`.
+2. Abre `chrome://extensions` y activa **Modo de desarrollador** (arriba a la derecha).
+3. Pulsa **Cargar descomprimida** y elige la carpeta que contiene `manifest.json`.
 4. Fija el icono de CLYAR con la chincheta 📌 y púlsalo: se abre el panel lateral con los 4 perfiles.
 5. Pulsa un perfil para ver sus opciones; púlsalo otra vez para cerrarlo. Cada perfil tiene una guía corta con *Saltar tutorial*.
+
+Después de instalar o actualizar CLYAR, recarga las páginas que tengas abiertas.
+
+### Qué tag corresponde a cada versión
+| Tag | Versión | Para qué |
+|---|---|---|
+| `p3-evaluacion-3` | **0.4.11** (la actual) | Segunda ronda de expertos y pruebas con usuarios |
+| `p3-usuarios` | 0.4.10 | Registro: iba a ser la de los usuarios y la sustituyó la 0.4.11 |
+| `p3-evaluacion-2` | 0.4.9 | Primera ronda de expertos (14/12/2026) |
+| `p3-evaluacion` | 0.4.5 | Registro: primera versión con los materiales de evaluación |
+
+La rama `main` tiene la misma extensión que `p3-evaluacion-3`, con la documentación más reciente.
 
 Para probar con el artículo de ejemplo (`demo/articulo.html`) abriéndolo como archivo, activa en la tarjeta de la extensión **"Permitir el acceso a URLs de archivo"**: sin ese permiso CLYAR no puede actuar en páginas `file://`. También funciona en cualquier noticia real.
 
@@ -284,7 +298,7 @@ Lo que se cambia en **Alto Contraste** (colores, letra, bordes, puntero, brillo)
 - Errores del background: enlace *service worker* en `chrome://extensions`.
 
 ## Pendiente / fuera del prototipo
-- **Publicación en GitHub y en la Chrome Web Store: no se hará.** CLYAR es de uso local.
+- **Chrome Web Store: no se publicará.** El código está en un repositorio privado de GitHub y la extensión se instala a mano.
 - Versión móvil (fuera del alcance según el documento).
 - Sugerencias de otros usuarios (Req. 13): necesitaría un servidor.
 - Hacer preguntas al texto: función posterior.

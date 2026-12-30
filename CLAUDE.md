@@ -16,7 +16,7 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
 ## Qué es
 - Extensión de Chrome (Manifest V3) para la práctica de **IPO** de la UFV, curso 2026-2027, **equipo C-02** de 6 personas.
 - Sirve para leer textos densos: resume, simplifica a Lectura Fácil, muestra pictogramas ARASAAC y adapta la tipografía, el contraste y el foco.
-- **Uso local, sin publicar.** La publicación en GitHub y en la Chrome Web Store **no se hará** (decisión del 02/12/2026).
+- **Código en GitHub, en un repositorio privado** (decisión del 30/12/2026, para que el profesor pueda verlo; sustituye a la del 02/12/2026 de no publicar en GitHub): https://github.com/hector-garciadelanavarra-rodriguez/CLYAR. La **Chrome Web Store sigue descartada**.
 - Tiene **4 perfiles**: Lectura Fácil, Dislexia, Foco TDAH y Alto Contraste.
 - Toda la interfaz está **en español**, y el usuario escribe en español.
 
@@ -32,8 +32,11 @@ No dejes la sesión con cambios sin reflejar aquí. Esta regla también se aplic
 - **Diagnosticar antes de tocar código** («no adivines»): reproducir el fallo y explicar la causa antes de cambiar nada.
 - Si pide ver el código o los diffs, mostrarlo completo y literal.
 - Hacer commits de git solo si lo pide.
-  - Desde el 24/11/2026 la carpeta es un **repositorio git local** (rama `main`, sin remoto ni push).
-  - **Desde el 03/12/2026 el proyecto está en `C:\Users\Administrador\proyectos\proyecto_1`**, fuera de OneDrive, con su `.git` dentro. Todo es local; no hay nube ni scripts de copia (ver «Copia de seguridad»).
+  - Desde el 24/11/2026 la carpeta es un repositorio git (rama `main`). **Desde el 30/12/2026 tiene remoto**: `origin` = https://github.com/hector-garciadelanavarra-rodriguez/CLYAR.git, privado.
+    - Subidos: `main` y los 4 tags (`p3-evaluacion`, `p3-evaluacion-2`, `p3-usuarios`, `p3-evaluacion-3`). La rama `cliente` es solo local: no subirla sin que el usuario lo pida.
+    - La visibilidad y los colaboradores los lleva **solo el usuario**. Antes de subir, comprobar que sigue siendo privado (sin sesión, la API de GitHub debe dar 404).
+    - Revisión previa de todo el historial: sin claves, informe de EcoPantry ni datos de participantes. El usuario aceptó subir tal cual lo que sí hay: su correo de la universidad como autor, 20 commits antiguos con línea de coautoría y estas notas. **Volver a valorarlo antes de hacerlo público.**
+  - **Desde el 03/12/2026 el proyecto está en `C:\Users\Administrador\proyectos\proyecto_1`**, fuera de OneDrive, con su `.git` dentro. No hay scripts de copia; la única copia en la nube es la de GitHub (ver «Copia de seguridad»).
   - El usuario autorizó **un commit por fase** del plan 0.5.0 y, el 02/12/2026, **un commit por punto** de cada etapa (0.4.4, 0.4.5, 0.5.0).
   - **Commits sin línea de coautoría** y **nunca reescribir el historial** (03/12/2026).
   - Antes de cada etapa: **plan corto y esperar su OK**. Al terminar: qué cambió, archivos, pruebas, capturas y qué no se pudo verificar.
@@ -1082,7 +1085,7 @@ Detalle en la Parte B del plan de la tanda 1.8 (ruta en «1.8»). Las fases 1-5 
   - **Siguiente**: bloque P3 y luego Etapa 3 (0.5.0), cada uno con plan y OK del usuario.
 
 ## Copia de seguridad
-- **Qué copiar**: la carpeta `C:\Users\Administrador\proyectos\proyecto_1` **completa**. Incluye `.git`, es decir, todo el historial. La copia la hace el usuario a mano, a un disco externo, cuando quiere. No hay scripts ni copias en la nube.
+- **Qué copiar**: la carpeta `C:\Users\Administrador\proyectos\proyecto_1` **completa**. Incluye `.git`, es decir, todo el historial. La copia la hace el usuario a mano, a un disco externo, cuando quiere. No hay scripts. GitHub (privado) guarda `main` y los 4 tags, pero no la rama `cliente`: no sustituye a esta copia.
 - **Restaurar**: copiar la carpeta de vuelta (a la misma ruta u otra) y abrirla en VS Code; `git log` y `git status` funcionan tal cual.
   - Si cambia la ruta, al cargar la extensión en Chrome cambia su ID: se pierden los datos guardados de CLYAR (ajustes, historial…) y hay que volver a asignar el atajo.
 - **Copias antiguas que el usuario borrará a mano cuando lo decida** (no tocarlas):
@@ -1134,7 +1137,7 @@ Detalle en la Parte B del plan de la tanda 1.8 (ruta en «1.8»). Las fases 1-5 
 - **Funding Choices** (`fundingchoicesmessages.google.com`, bloqueado): falta comprobarlo en una web que lo use como aviso de cookies, para ver que no rompe el consentimiento.
 - **Prioridad C**, solo si quedan huecos: puntuación de anuncios y barridos extra.
 - **Manual del usuario en Marca**, con el consentimiento dado por él: anuncios ocultos, fotos visibles y vídeo reproduciéndose.
-- **Publicación en GitHub y Chrome Web Store: no se hará** (decisión del 02/12/2026; uso local).
+- **GitHub**: hecho el 30/12/2026, en privado; falta que el usuario invite al profesor. **Chrome Web Store: no se hará.**
 
 ## Pruebas
 - **Motor de texto, dentro del proyecto, en `tests/`** (desde 0.5.0 en curso):
