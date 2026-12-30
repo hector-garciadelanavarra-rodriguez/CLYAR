@@ -150,6 +150,18 @@ Un plan corto por bloque y **parar tras cada bloque hasta el OK del usuario**. C
   - **Etapa 3: no empezar hasta que el usuario lo diga.** Entonces, en una **rama `etapa-3`**: `main` y el tag `p3-evaluacion` quedan intactos, y las pruebas con usuarios se hacen con la versión del tag. Los commits de `main` posteriores al tag solo tocan documentación y herramientas (los archivos de la extensión son idénticos); el tag no se mueve.
 - **No verificado**: el perfil de Chrome aparte; los clics de «Quitar» y «Cargar descomprimida»; nada en el Chrome del usuario.
 
+## Versión de cliente 1.0.0 (30/12/2026) · rama `cliente`
+- **Pedido del usuario**: dejar la extensión terminada para dársela a un cliente; lo que no esté hecho, fuera. Se hizo **sin tocar `main` ni la versión en evaluación** (tag `p3-evaluacion-3`).
+- **Dónde**: rama `cliente` (commit `2e931c7`), en el worktree `C:\Users\Administrador\proyectos\clyar-cliente`. Se entrega el zip `C:\Users\Administrador\Downloads\CLYAR-1.0.0.zip` (`git archive`), no la carpeta: su `.git` es solo un enlace a este repo. La rama no se fusiona con `main`.
+- **Mismo comportamiento que la 0.4.11.** Cambia:
+  - fuera: `CLAUDE.md`, `docs/`, `usabilidad/`, `tests/`, las demos de prueba y las imágenes sin usar;
+  - fuera, opciones apagadas y código sin uso: compresión fase 2, `reparar`, `permitir`, `verbosRepetidos`, `colapsarHuecos`, `tarjetasAcento`, `etiquetaTarjetaVisible`, `embeddings`, `simular`/`distancia`, `ClyarConfig.aplicar`, CSS sin uso y migraciones desde versiones ≤ 0.4.5;
+  - `lib/mock.js` → `lib/texto.js` (`ClyarMock` → `ClyarTexto`);
+  - comentarios sin historia interna, README para el cliente, `LICENCIAS.md` y `manifest.json` 1.0.0 (número elegido por Claude). Sin permisos nuevos.
+- **Comprobado** frente a la 0.4.11: 952 resultados del motor (34 textos × perfiles × tareas) idénticos; `test-igual` 21 casos, 0 diferencias; batería CDP sin fallos; `contrastes.js` y `colores.js` (con las funciones de simulación de `main`) sin fallos; `unit.js` 48/57, y los 9 fallos son de lo quitado y de la huella; el zip en un perfil limpio (`clyar-pruebas\cliente-zip.mjs`): 4 perfiles, resumen, PDF y página idéntica al quitarlo, 0 errores.
+- **Ojo**: los pictogramas de ARASAAC son CC BY-NC-SA (sin uso comercial). Si el cliente les da ese uso, hace falta su permiso. No se han incluido las mejoras de velocidad propuestas el 29/12/2026.
+- Si cambia algo en `main` que deba llegar al cliente, hay que pasarlo a la rama `cliente` y rehacer el zip.
+
 ## Versión 0.4.11 (27/12/2026) · segunda ronda de expertos y usuarios
 - **Decisión del usuario (27/12/2026; manda sobre «no tocar código hasta los usuarios»)**: antes de las sesiones con usuarios se hace la 0.4.11 con lo pendiente de los expertos y de la autoevaluación. Va a EcoPantry para una **segunda ronda** y es también la que prueban U1-U5. `p3-usuarios` queda como registro de la 0.4.10. La Etapa 3 (0.5.0) sigue fuera.
 - **D3, resuelta (27/12/2026)**: la primera ronda se queda como está, con sus huecos explicados (E2 simulado; E4-E6 incompletos); **no se piden sus datos**. La segunda ronda es una evaluación completa nueva de los 6 (E1-E6) con la 0.4.11.
